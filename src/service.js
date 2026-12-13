@@ -4,6 +4,7 @@ import { clusterRequests } from './engine/cluster.js';
 import { rankSuspects } from './engine/rank.js';
 import { buildPacket } from './engine/packet.js';
 import { getSampleWorkspace } from './engine/sample.js';
+import { verifyOutcomes } from './engine/outcome.js';
 
 export const CACHE_TTL_MS = 6 * 60 * 60 * 1000;
 
@@ -62,7 +63,9 @@ function analyze(items, links = [], nowISO = null, staleDays = 14, availMap = {}
       if (typeof until === 'string' && todayStr && until >= todayStr) holder.awayUntil = until;
     }
   }
-  return { clusters, packets, coverage: { requests: clusterSource.length, bugs: bugSource.length, capped: items.length >= 300 } };
+  const itemsByKey = Object.fromEntries(items.map((i) => [i.key, i]));
+  const outcomes = verifyOutcomes(clusters, bugSource, itemsByKey);
+  return { clusters, packets, outcomes, coverage: { requests: clusterSource.length, bugs: bugSource.length, capped: items.length >= 300 } };
 }
 
 // Curated Teamwork Graph query (no registration needed). Relay connection,
@@ -164,7 +167,7 @@ export function createService({ jiraClient, kvs, now = () => Date.now(), teamwor
   return {
     async getDashboard(projectKey, accountId) {
       const loaded = await loadWorkspace(projectKey);
-      const { clusters, packets, source, coverage, staleDays, availability } = loaded;
+      const { clusters, packets, source, coverage, staleDays, availability, outcomes } = loaded;
       const twg =
         source === 'sample'
           ? { twgStatus: null, viewerTeams: [] }
@@ -196,6 +199,7 @@ export function createService({ jiraClient, kvs, now = () => Date.now(), teamwor
         source,
         generatedAt: new Date(now()).toISOString(),
         coverage,
+        outcomes: outcomes || [],
         recentActions: await getRecentActions(),
         staleDays: staleDays ?? 14,
         availability: availability || {},
@@ -220,6 +224,7 @@ export function createService({ jiraClient, kvs, now = () => Date.now(), teamwor
         source: data.source,
         cluster,
         packet: cluster ? data.packets[cluster.id] : null,
+        outcomes: data.outcomes || [],
       };
     },
 
