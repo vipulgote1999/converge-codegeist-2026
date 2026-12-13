@@ -11,6 +11,7 @@ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../
 const URL = process.env.CONVERGE_UI_URL || 'http://localhost:3000';
 const SHOT = path.join(repoRoot, 'test/e2e/last-run.png');
 const HERO = path.join(repoRoot, 'docs/images/dashboard-sample.png');
+const PANEL_SHOT = path.join(repoRoot, 'docs/images/panel-sample.png');
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -80,6 +81,15 @@ try {
   mkdirSync(path.dirname(HERO), { recursive: true });
   await page.screenshot({ path: HERO });
   console.log(`  ok - hero screenshot: ${HERO}`);
+
+  // Cycle 18: issue-panel mode via ?panel= simulation + screenshot asset.
+  const panelPage = await browser.newPage({ viewport: { width: 430, height: 800 } });
+  await panelPage.goto(`${URL}/?panel=SUP-101`, { waitUntil: 'networkidle', timeout: 30000 });
+  await expectVisible(panelPage, panelPage.getByText(/Issue panel · mode: panel/), 'panel mode renders locally via ?panel=');
+  await expectVisible(panelPage, panelPage.locator('#converge-escalate'), 'panel packet shows escalate action');
+  await panelPage.screenshot({ path: PANEL_SHOT });
+  console.log(`  ok - panel screenshot: ${PANEL_SHOT}`);
+  await panelPage.close();
 
   await page.locator('#converge-escalate').click();
   console.log('  ok - clicked #converge-escalate');
