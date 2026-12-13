@@ -42,10 +42,23 @@ export function buildHandoverChecklist(packet, cluster) {
       : { label: 'Decision drift', status: 'ok', detail: 'no drifted decisions' },
   );
 
+  // Dynamic next step (cycle 48): derived from the packet's top signal.
+  let nextStep = 'Escalate (confirm-gated) or nudge if stale — see actions below';
+  if (signals.some((s) => s.type === 'promise-missed')) {
+    nextStep = 'Nudge the owner and update the customer on the missed promise';
+  } else if (signals.some((s) => s.type === 'promise-at-risk')) {
+    nextStep = 'Confirm the planned ship date still holds before promising again';
+  } else if (drift > 0) {
+    nextStep = 'Confirm with the decision owner which decision stands';
+  } else if (!cluster.matchedBugKey) {
+    nextStep = 'Review the weak/no match manually before escalating';
+  } else if (signals.some((s) => s.type === 'stale-cluster')) {
+    nextStep = 'Nudge the assignee, then escalate';
+  }
   items.push({
     label: 'Next step',
     status: 'ok',
-    detail: 'Escalate (confirm-gated) or nudge if stale — see actions below',
+    detail: nextStep,
   });
 
   return {
