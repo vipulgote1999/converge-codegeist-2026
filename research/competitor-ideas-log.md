@@ -503,6 +503,16 @@ Every adopted idea below is implemented from scratch in Converge's engine.
   already our eval/preflight pattern; vertical sample packs don't fit
   our Business Teams category. No build from either.
 
+## Cycle 45 adopted (2026-12-13, dev-env deploy) + ShakeFix reviewed
+
+- **Receipt freshness** (ReadyCheck's stale-approval concept, our hash
+  receipts): `verifyReceipt` also parses the Generated line and reports
+  age + fresh (≤24h) / stale, so a verified-but-old receipt is labelled
+  as such instead of presented as current truth.
+- **ShakeFix reviewed** (Apache-2.0): proof-with-misses honesty and
+  scope-gate concepts already parallel our eval sabotage + escalate
+  preview/audit; no further build.
+
 ## Explicitly not adopted (recorded for later cycles)
 
 - Decision registry / TWG connector publishing (Precedent's core) — heavy,
