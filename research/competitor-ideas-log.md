@@ -309,6 +309,16 @@ Every adopted idea below is implemented from scratch in Converge's engine.
   re-recording live per `docs/demo-script.md`. TWG connector remains
   deferred per the cycle-7 spike.
 
+## Cycle 26 adopted (2026-12-13, v2.29.0) — UI polish
+
+- **Visual hierarchy pass** (user-requested with ui-styling/ui-ux skills;
+  adapted to Forge): Atlaskit-token styling (not Tailwind/shadcn — the
+  app lives inside Jira's iframe, host tokens are the correct system):
+  summary stat strip (clusters/stale/outcomes), severity-accented cluster
+  cards, timeline-styled evidence chain, styled form controls, primary
+  escalation button, dark-mode-safe muted-text tokens. No text/locator
+  changes; e2e + Lighthouse gate the change.
+
 ## Explicitly not adopted (recorded for later cycles)
 
 - Decision registry / TWG connector publishing (Precedent's core) — heavy,
