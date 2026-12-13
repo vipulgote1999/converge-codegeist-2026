@@ -180,6 +180,22 @@ export default function App() {
         confirming={confirming}
         setConfirming={setConfirming}
       />
+      {/* Debug footer: proves which exact bundle/mode this browser runs.
+          If escalate says "sample mode" in live use, screenshot THIS line. */}
+      <footer
+        style={{
+          marginTop: 20, paddingTop: 8, borderTop: '1px solid #dfe1e6',
+          fontSize: 11, color: '#626f86',
+        }}
+      >
+        Converge {typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : 'dev'}
+        {' · built '}{typeof __BUILD_TIME__ !== 'undefined' ? __BUILD_TIME__ : 'dev'}
+        {' · mode='}{mode}
+        {' · source='}{data?.source || 'n/a'}
+        {' · project='}{currentProjectKey}
+        {' · twg='}{data?.twgStatus ?? 'n/a'}
+        {' · generated='}{data?.generatedAt || 'n/a'}
+      </footer>
     </main>
   );
 }
