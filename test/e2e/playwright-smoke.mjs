@@ -132,6 +132,9 @@ try {
   await expectVisible(page, page.getByText(/All 3 knowledge holders/), 'what-if full absence warning visible');
 
   await expectVisible(page, page.getByText(/Engine quality/), 'in-product eval quality panel visible');
+  // Heading locator (not getByText): the digest textarea also contains this
+  // phrase and is first in DOM order while its <details> is closed.
+  await expectVisible(page, page.locator('h3', { hasText: 'Suspect blast radius' }), 'suspect blast radius section visible');
   await expectVisible(page, page.getByText(/maya \(1 cluster\)/), 'what-if chip shows holder workload');
   // Threshold was raised to 30d above; restore 14d so the digest lists SUP-104.
   await page.locator('select[aria-label="Stale threshold days"]').selectOption('14');
