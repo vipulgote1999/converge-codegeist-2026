@@ -163,6 +163,15 @@ test('cluster: stale tiers prefix Critical / Very stale by age', () => {
   assert.ok(plain.signals.find((s) => s.type === 'stale-cluster').detail.startsWith('No update'));
 });
 
+test('cluster: due-soon fires within 3d, not beyond, not when done', () => {
+  const now = '2026-12-13T09:00:00Z';
+  const base = { key: 'D-1', summary: 'Checkout payment timeout', description: 'payment timeout checkout', org: 'Acme', area: 'checkout', createdAt: '2026-12-10T09:00:00Z' };
+  const sig = (req) => clusterRequests([req], [], now)[0].signals.find((s) => s.type === 'due-soon');
+  assert.ok(sig({ ...base, duedate: '2026-12-15', status: 'Open' }).detail.includes('due in 2d'));
+  assert.equal(sig({ ...base, duedate: '2026-12-24', status: 'Open' }), undefined);
+  assert.equal(sig({ ...base, duedate: '2026-12-15', status: 'Done' }), undefined);
+});
+
 test('packet: chain carries evidence at every hop; drift + holders present', () => {
   const clusters = clusterRequests(requests, bugs);
   const checkout = clusters.find((c) => c.requestKeys.includes('SUP-1'));
