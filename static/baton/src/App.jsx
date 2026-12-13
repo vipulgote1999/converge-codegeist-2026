@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import ClusterInbox from './components/ClusterInbox.jsx';
 import WhatIfPanel from './components/WhatIfPanel.jsx';
 import evalBaseline from '../../../eval/baseline.json';
-import { buildDigestText, buildReleaseNotesText, verifyReceipt } from '../../../src/engine/receipt.js';
+import { buildDigestText, buildReleaseNotesText, verifyReceipt, buildFaqText } from '../../../src/engine/receipt.js';
 import { releaseGate } from '../../../src/engine/outcome.js';
 import { decisionImpact } from '../../../src/engine/drift.js';
 import { blastRadius } from '../../../src/engine/blast.js';
@@ -621,6 +621,19 @@ export default function App() {
             ))}
           </ul>
         </section>
+      )}
+      {mode !== 'panel' && (
+        <details style={{ margin: '8px 0 16px' }}>
+          <summary style={{ cursor: 'pointer', fontWeight: 600 }}>Answer-once FAQ (copyable)</summary>
+          <textarea
+            readOnly
+            aria-label="Answer-once FAQ plain text"
+            rows={10}
+            onFocus={(e) => e.target.select()}
+            style={{ width: '100%', fontFamily: 'monospace', fontSize: 12, padding: 8, marginTop: 6 }}
+            value={buildFaqText(data?.clusters || [], data?.packets || {}, data?.generatedAt || null)}
+          />
+        </details>
       )}
       <PacketView
         packet={packet}
