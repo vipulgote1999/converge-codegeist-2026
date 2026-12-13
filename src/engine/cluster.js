@@ -108,9 +108,11 @@ export function clusterRequests(requests = [], bugs = [], nowISO = null, staleDa
       if (latest) {
         const days = Math.floor((new Date(nowISO) - new Date(latest)) / 86400000);
         if (days >= staleDays) {
+          // Sprint Scout-style tiers (cycle 21), our thresholds.
+          const tier = days >= 60 ? 'Critical — ' : days >= 30 ? 'Very stale — ' : '';
           signals.push({
             type: 'stale-cluster',
-            detail: `No update in ${days}d — may need a nudge`,
+            detail: `${tier}No update in ${days}d — may need a nudge`,
           });
         }
       }
