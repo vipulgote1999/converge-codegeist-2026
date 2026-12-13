@@ -146,6 +146,16 @@ export default function App() {
         <p style={{ color: '#626f86', fontSize: 13 }}>Issue panel · mode: {mode}</p>
       )}
       <SampleBanner source={data?.source} onSwitch={switchProject} />
+      {data?.twgStatus === 'unavailable' && (
+        <p style={{ color: '#626f86', fontSize: 13 }}>
+          Teamwork Graph context unavailable — your site admin may not have granted graph scopes yet.
+        </p>
+      )}
+      {data?.viewerTeams?.length > 0 && (
+        <p style={{ color: '#626f86', fontSize: 13 }}>
+          Your teams (Teamwork Graph): {data.viewerTeams.join(', ')}
+        </p>
+      )}
       {error && <p style={{ color: '#ae2e24' }}>{error}</p>}
 
       {mode !== 'panel' && (
