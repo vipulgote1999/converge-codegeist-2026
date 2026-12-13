@@ -84,7 +84,7 @@ export default function PacketView({ packet, cluster, onEscalate, escalateResult
         </span>
       )}
       {escalateResult && (
-        <p>
+        <p role="status">
           ✓ Escalated: bug <strong>{escalateResult.bugKey}</strong> linked to{' '}
           {escalateResult.linkedRequests.join(', ')}
           {escalateResult.sample ? ' (sample mode — nothing was written)' : ''}.
@@ -123,7 +123,7 @@ export default function PacketView({ packet, cluster, onEscalate, escalateResult
         </p>
       )}
       {stale && nudgeStage === 'done' && nudgeResult && (
-        <p>
+        <p role="status">
           {nudgeResult.nudged
             ? `✓ Nudged ${nudgeResult.issueKey}${nudgeResult.sample ? ' (sample mode — nothing was written)' : ''}.`
             : `Nudge already sent recently — next allowed ${nudgeResult.nextAllowedAt || 'soon'}.`}
