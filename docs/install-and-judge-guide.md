@@ -122,6 +122,9 @@
 - **v2.28.0 (competitor cycle 24, 2026-12-13):** promise-at-risk preventive
   slip detection (planned fix-version date vs promised duedate). UI badge
   `2.5.0+85691ae`.
+- **v2.29.0 (UI polish cycle 26, 2026-12-13):** stat strip, severity-accented
+  cards, timeline evidence chain, styled controls, dark-safe tokens.
+  Lighthouse a11y re-verified 1.0. UI badge `2.5.0+888d230`.
 
 ## For the team — production deploy checklist (Task 8, needs Atlassian login)
 
