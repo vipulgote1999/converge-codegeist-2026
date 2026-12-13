@@ -145,6 +145,9 @@
   (drift signals grouped by decision ref; dashboard + digest).
 - **Cycle 38 (2026-12-13) — DEVELOPMENT ONLY:** answer-once FAQ from
   duplicate clusters (copyable Q&A). Dev badge `2.5.0+a36b0ab`.
+- **Cycle 39 (2026-12-13) — DEVELOPMENT ONLY:** Monte Carlo absence
+  rehearsal (seeded 1000-run full-loss probabilities). Dev badge
+  `2.5.0+34e6201`.
 - **Cycle 36 (2026-12-13) — DEVELOPMENT ONLY:** escalation readiness score
   (advisory 0-100 with penalty reasons in the packet).
 - **Cycle 35 (2026-12-13) — DEVELOPMENT ONLY:** attention-priority inbox
