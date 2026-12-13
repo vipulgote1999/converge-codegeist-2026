@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildReceiptText, buildDigestText, buildMarkdownReceipt, receiptHash } from '../src/engine/receipt.js';
+import { buildReceiptText, buildDigestText, buildMarkdownReceipt, receiptHash, buildReleaseNotesText } from '../src/engine/receipt.js';
 import { getSampleWorkspace } from '../src/engine/sample.js';
 import { clusterRequests } from '../src/engine/cluster.js';
 import { rankSuspects } from '../src/engine/rank.js';
@@ -101,6 +101,20 @@ test('digest: outcomes section lists verdicts', () => {
   });
   assert.ok(text.includes('Post-release outcomes:'));
   assert.ok(text.includes('ENG-214 (v2.14.0): still-open'));
+});
+
+test('release notes: groups by version with shipped/still-open/cant-check', () => {
+  const text = buildReleaseNotesText([
+    { bugKey: 'ENG-180', version: 'v2.13.0', verdict: 'verified', detail: 'bug closed in v2.13.0 and clustered requests done' },
+    { bugKey: 'ENG-214', version: 'v2.14.0', verdict: 'still-open', detail: 'bug still In Progress after v2.14.0' },
+    { bugKey: 'ENG-999', version: null, verdict: 'cannot-check', detail: 'no fix version recorded' },
+  ], '2026-12-13T10:00:00Z');
+  assert.ok(text.includes('## v2.13.0'));
+  assert.ok(text.includes('Shipped:\n- ENG-180'));
+  assert.ok(text.includes('Still open:\n- ENG-214'));
+  assert.ok(text.includes("Can't verify yet:"));
+  assert.ok(/Receipt-ID: #[0-9a-f]{8}$/.test(text.trim()));
+  assert.ok(buildReleaseNotesText([]).includes('No fix-version outcomes'));
 });
 
 test('receipt: null packet degrades gracefully', () => {
