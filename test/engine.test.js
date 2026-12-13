@@ -152,6 +152,17 @@ test('cluster: promise-missed fires only for past duedate + not done', () => {
   assert.ok(c.signals.find((s) => s.type === 'promise-missed').detail.includes('12d overdue'));
 });
 
+test('cluster: stale tiers prefix Critical / Very stale by age', () => {
+  const now = '2026-12-13T09:00:00Z';
+  const mk = (updatedAt) => [{ key: 'T-1', summary: 'Checkout payment timeout', description: 'payment timeout checkout', org: 'Acme', area: 'checkout', createdAt: '2026-09-01T09:00:00Z', updatedAt }];
+  const crit = clusterRequests(mk('2026-10-09T09:00:00Z'), [], now)[0];
+  assert.ok(crit.signals.find((s) => s.type === 'stale-cluster').detail.startsWith('Critical — '));
+  const very = clusterRequests(mk('2026-11-08T09:00:00Z'), [], now)[0];
+  assert.ok(very.signals.find((s) => s.type === 'stale-cluster').detail.startsWith('Very stale — '));
+  const plain = clusterRequests(mk('2026-11-20T09:00:00Z'), [], now)[0];
+  assert.ok(plain.signals.find((s) => s.type === 'stale-cluster').detail.startsWith('No update'));
+});
+
 test('packet: chain carries evidence at every hop; drift + holders present', () => {
   const clusters = clusterRequests(requests, bugs);
   const checkout = clusters.find((c) => c.requestKeys.includes('SUP-1'));
