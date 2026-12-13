@@ -1,6 +1,6 @@
-# Baton — Devpost submission copy (paste-ready; bracketed items filled at submit time)
+# Converge — Devpost submission copy (paste-ready; bracketed items filled at submit time)
 
-**Project title:** Baton — support escalations that arrive engineering-ready
+**Project title:** Converge — support escalations that arrive engineering-ready
 
 **Category:** Apps for Business Teams
 **Bonus prize claimed:** Best Agents — Rovo/Assignable agents
@@ -12,7 +12,7 @@ steps for judges.
 ## Elevator pitch (< 120 chars on the form, expand if allowed)
 
 Same bug, three customers, three tickets, three agents working blind.
-Baton clusters duplicate support escalations across orgs and turns them
+Converge clusters duplicate support escalations across orgs and turns them
 into one engineering bug — with receipts.
 
 ## The problem
@@ -27,7 +27,7 @@ and Confluence pages. Meanwhile the "knowledge risk radar" genre of apps
 scores how fragile the org's knowledge is; it doesn't produce the linked,
 triaged escalation anyone can act on.
 
-## What Baton does
+## What Converge does
 
 - **Clusters** incoming Jira/JSM requests by symptom signature (deterministic
   text overlap + organisation + area), so duplicates from different customers
@@ -69,11 +69,11 @@ tested (22 tests in-repo), with the Rovo agent as the explanation layer.
 
 ## Judging walkthrough for reviewers (2 minutes)
 
-1. Install via the link below (site admin), open **Apps → Baton**.
+1. Install via the link below (site admin), open **Apps → Converge**.
 2. Stay in sample mode: note the SUP-101/102/103 cluster (3 orgs).
 3. Expand the evidence chain to PR-812 and CONF-77; check "who knows".
 4. Escalate → Confirm; observe the linked-bug result (sample writes nothing).
-5. Optional: Rovo chat → Baton agent → ask "What is escalating right now?"
+5. Optional: Rovo chat → Converge agent → ask "What is escalating right now?"
 6. Optional live mode: enter your project key in the banner and analyse it.
 
 ## Links
@@ -88,6 +88,6 @@ tested (22 tests in-repo), with the Rovo agent as the explanation layer.
 Support operations is the buyer: agents and support leads in marketing/
 sales-adjacent service teams feel duplicate-escalation pain daily, and the
 impact is arithmetic — duplicate triage minutes and time-to-link — not
-anecdote. Baton is deliberately *not* another risk-score radar: it
+anecdote. Converge is deliberately *not* another risk-score radar: it
 writes back (links, comments, a filed escalation), which is the artifact
 both sides of the support/engineering boundary actually work from.
