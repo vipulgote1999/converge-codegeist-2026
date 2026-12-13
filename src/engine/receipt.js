@@ -142,7 +142,7 @@ export function buildDigestText({ clusters = [], packets = {}, sweep = null, sta
     lines.push('');
     lines.push('Knowledge holders by load:');
     for (const w of workload) {
-      lines.push(`- ${w.person}: ${w.clusterCount} cluster(s), ${w.bugCount} as bug assignee`);
+      lines.push(`- ${w.person}: ${w.clusterCount} cluster(s), ${w.bugCount} as bug assignee${w.clusterCount >= 2 ? ' — overloaded' : ''}`);
     }
   }
   if (generatedAt) lines.push(`\nGenerated: ${generatedAt}`);
