@@ -34,7 +34,7 @@ function toChanges(bugs) {
   return changes;
 }
 
-function analyze(items, links = [], nowISO = null, staleDays = 14) {
+function analyze(items, links = [], nowISO = null, staleDays = 14, availMap = {}) {
   const bugs = items.filter(isBug);
   const requests = items.filter((i) => !isBug(i));
   const clusterSource = requests;
@@ -52,6 +52,15 @@ function analyze(items, links = [], nowISO = null, staleDays = 14) {
       links,
       requests: clusterSource,
     });
+  }
+  // Availability enrichment (cycle 13): flag holders who are away (still
+  // in the future by date string compare, YYYY-MM-DD lexicographic works).
+  const todayStr = (nowISO || '').slice(0, 10);
+  for (const packet of Object.values(packets)) {
+    for (const holder of packet.contextHolders || []) {
+      const until = availMap[holder.person];
+      if (typeof until === 'string' && todayStr && until >= todayStr) holder.awayUntil = until;
+    }
   }
   return { clusters, packets, coverage: { requests: clusterSource.length, bugs: bugSource.length, capped: items.length >= 300 } };
 }
@@ -116,35 +125,46 @@ export function createService({ jiraClient, kvs, now = () => Date.now(), teamwor
     }
   }
 
+  async function getAvailabilityMap() {
+    try {
+      const rec = kvs ? await kvs.get('baton:availability') : null;
+      return rec && typeof rec === 'object' && !Array.isArray(rec) ? rec : {};
+    } catch {
+      return {};
+    }
+  }
+
   async function loadWorkspace(projectKey) {
     if (!projectKey || projectKey === 'sample') {
       const ws = getSampleWorkspace();
       const staleDays = await getStaleDays('sample');
-      return { ...analyze(ws.requests.concat(ws.bugs), ws.links, new Date(now()).toISOString(), staleDays), source: 'sample', staleDays };
+      const availMap = await getAvailabilityMap();
+      return { ...analyze(ws.requests.concat(ws.bugs), ws.links, new Date(now()).toISOString(), staleDays, availMap), source: 'sample', staleDays, availability: availMap };
     }
 
     // 1) LIVE permission check first — never serve cache (or settings) to a
     // user who lost access. Settings/cache KVS reads happen only after this.
     await jiraClient.getProject(projectKey);
     const staleDays = await getStaleDays(projectKey);
+    const availMap = await getAvailabilityMap();
 
     // 2) KVS cache (normalized items only; comment bodies are never stored).
     const cacheKey = `converge:issues:${projectKey}`;
     const cached = kvs ? await kvs.get(cacheKey) : null;
     if (cached && now() - cached.at < CACHE_TTL_MS) {
-      return { ...analyze(cached.items, [], new Date(now()).toISOString(), staleDays), source: 'live-cache', staleDays };
+      return { ...analyze(cached.items, [], new Date(now()).toISOString(), staleDays, availMap), source: 'live-cache', staleDays, availability: availMap };
     }
 
     // 3) Fresh fetch, then cache the normalized items.
     const items = await jiraClient.searchProjectIssues(projectKey);
     if (kvs) await kvs.set(cacheKey, { at: now(), items });
-    return { ...analyze(items, [], new Date(now()).toISOString(), staleDays), source: 'live', staleDays };
+    return { ...analyze(items, [], new Date(now()).toISOString(), staleDays, availMap), source: 'live', staleDays, availability: availMap };
   }
 
   return {
     async getDashboard(projectKey, accountId) {
       const loaded = await loadWorkspace(projectKey);
-      const { clusters, packets, source, coverage, staleDays } = loaded;
+      const { clusters, packets, source, coverage, staleDays, availability } = loaded;
       const twg =
         source === 'sample'
           ? { twgStatus: null, viewerTeams: [] }
@@ -172,6 +192,7 @@ export function createService({ jiraClient, kvs, now = () => Date.now(), teamwor
         coverage,
         recentActions: await getRecentActions(),
         staleDays: staleDays ?? 14,
+        availability: availability || {},
         sweep,
         ...twg,
       };
@@ -183,7 +204,7 @@ export function createService({ jiraClient, kvs, now = () => Date.now(), teamwor
         ? getSampleWorkspace()
         : null;
       const data = ws
-        ? { ...analyze(ws.requests.concat(ws.bugs), ws.links, new Date(now()).toISOString(), await getStaleDays(projectKey)), source: 'sample' }
+        ? { ...analyze(ws.requests.concat(ws.bugs), ws.links, new Date(now()).toISOString(), await getStaleDays(projectKey), await getAvailabilityMap()), source: 'sample' }
         : await loadWorkspace(projectKey);
       const cluster =
         data.clusters.find((c) => c.requestKeys.includes(issueKey)) ||
@@ -353,6 +374,28 @@ export function createService({ jiraClient, kvs, now = () => Date.now(), teamwor
         if (kvs) await kvs.set(`baton:settings:${key}`, { staleDays: days, at: now() });
       } catch { /* best-effort persistence */ }
       return { projectKey: key, staleDays: days };
+    },
+
+    /**
+     * Self-only availability (cycle 13). accountId MUST come from trusted
+     * invocation context (resolver/action), never from user payload fields
+     * other than the date itself. until=null/'' clears.
+     */
+    async setMyAvailability(accountId, until) {
+      if (!accountId) throw new Error('accountId required (from trusted context)');
+      const map = await getAvailabilityMap();
+      if (until === null || until === undefined || until === '') {
+        delete map[accountId];
+      } else {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(until) || Number.isNaN(Date.parse(until))) {
+          throw new Error(`until must be YYYY-MM-DD or null (got ${until})`);
+        }
+        map[accountId] = until;
+      }
+      try {
+        if (kvs) await kvs.set('baton:availability', map);
+      } catch { /* best-effort persistence */ }
+      return { accountId, awayUntil: map[accountId] || null };
     },
   };
 }
