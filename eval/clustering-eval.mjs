@@ -8,7 +8,7 @@ import { clusterRequests } from '../src/engine/cluster.js';
 import { pairwiseMetrics, bugMatchMetrics } from '../src/engine/eval.js';
 import { getSampleWorkspace } from '../src/engine/sample.js';
 import { CASES } from './cases.mjs';
-import { rotateBugTexts, scrambleRequestTexts } from './sabotage.mjs';
+import { rotateBugTexts, scrambleRequestTexts, rotateOrgLabels } from './sabotage.mjs';
 
 const F1_GATE = 0.8;
 const ACC_GATE = 0.8;
@@ -66,6 +66,9 @@ const sabotageBug = aggregate(rotateBugTexts(allCases).map(evaluateCase));
 const sabotageText = aggregate(scrambleRequestTexts(allCases).map(evaluateCase));
 const sabotageDetected =
   sabotageBug.bm.accuracy < ACC_GATE && sabotageText.f1 < F1_GATE;
+// Control (cycle 46): harmless org rotation must NOT degrade metrics.
+const control = aggregate(rotateOrgLabels(allCases).map(evaluateCase));
+const controlGreen = control.f1 >= F1_GATE && control.bm.accuracy >= ACC_GATE;
 
 const lines = [];
 lines.push('# Converge clustering eval scorecard');
@@ -90,8 +93,9 @@ lines.push('');
 lines.push(`- Rotated bug texts: bug-match accuracy drops to **${sabotageBug.bm.accuracy}** (must be < ${ACC_GATE})`);
 lines.push(`- Scrambled request texts: pairwise F1 drops to **${sabotageText.f1.toFixed(3)}** (must be < ${F1_GATE})`);
 lines.push(`- Sabotage detected: **${sabotageDetected ? 'YES' : 'NO'}**`);
+lines.push(`- Control (org labels rotated): F1 **${control.f1.toFixed(3)}** · accuracy **${control.bm.accuracy}** — stays green: **${controlGreen ? 'YES' : 'NO'}**`);
 lines.push('');
-const pass = aggF1 >= F1_GATE && aggBm.accuracy >= ACC_GATE && sabotageDetected;
+const pass = aggF1 >= F1_GATE && aggBm.accuracy >= ACC_GATE && sabotageDetected && controlGreen;
 lines.push(`**Gate: ${pass ? 'PASS' : 'FAIL'}**`);
 lines.push('');
 
