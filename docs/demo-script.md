@@ -17,6 +17,16 @@ Narration notes in *italics*; on-screen actions in plain text.
 | 7 | 3:40–4:10 | Issue panel on SUP-101 (if recorded) or back to dashboard zoom on cluster row. | *The panel lives where agents already work — on the request itself — so the next duplicate is recognised in seconds, not after three separate escalations.* |
 | 8 | 4:10–4:30 | End card: "Converge — time-to-link: seconds, with receipts." + category line. | *Support gets one escalation. Engineering gets one bug with its evidence. Customers get one fix. That's context doing work.* |
 
+## Generated B-roll (fast path, cycle 44)
+
+`node scripts/record-demo.mjs` records the core flow headlessly to
+`docs/demo/converge-demo.webm` (~26s, 1280×800, silent): dashboard →
+evidence receipt expand → escalate+confirm → stale nudge → what-if
+toggles → markdown receipt. Options:
+- Add voiceover over the B-roll in any editor (YouTube trims/audio, OBS, or CapCut), reading the narration column above (shots 2–5 condensed).
+- Or re-record live per the shot list below for the full narrated cut.
+Upload whichever version you use as **public** on YouTube and paste the link into `docs/submission.md`.
+
 ## Recording checklist
 
 - [ ] Fresh clean site, app installed from the Sharing link (rehearsal passed).
