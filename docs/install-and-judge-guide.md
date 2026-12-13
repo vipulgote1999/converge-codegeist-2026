@@ -105,6 +105,8 @@
 - **v2.21.0 (competitor cycle 17, 2026-12-13):** accessibility pass —
   Lighthouse a11y 0.95→**1.0** (lang, focus-visible, live regions, target
   sizes, reduced motion). UI badge `2.5.0+ae8353b`.
+- **v2.22.0 (competitor cycle 18, 2026-12-13):** panel-mode local simulation
+  (`?panel=<KEY>`) + generated panel screenshot. UI badge `2.5.0+449e0d1`.
 
 ## For the team — production deploy checklist (Task 8, needs Atlassian login)
 
