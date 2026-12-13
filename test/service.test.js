@@ -178,6 +178,30 @@ test('settings: live setStaleThreshold permission-checks the project first', asy
   assert.ok(client.calls.includes('getProject:ABC'));
 });
 
+test('audit: escalate+nudge recorded with actor, dashboard surfaces recentActions', async () => {
+  const svc = createService({ jiraClient: fakeClient(), kvs: fakeKvs(), now: () => 1000000 });
+  await svc.escalate({ requestKey: 'SUP-101', actor: 'acct-1' });
+  await svc.nudge({ issueKey: 'SUP-104', projectKey: 'sample', actor: 'acct-2' });
+  const dash = await svc.getDashboard('sample');
+  assert.equal(dash.recentActions.length, 2);
+  assert.equal(dash.recentActions[0].action, 'nudge');
+  assert.equal(dash.recentActions[0].actor, 'acct-2');
+  assert.equal(dash.recentActions[1].action, 'escalate');
+  assert.equal(dash.recentActions[1].actor, 'acct-1');
+  assert.equal(dash.recentActions[1].sample, true);
+  assert.ok(dash.recentActions[1].issueKeys.includes('SUP-101'));
+});
+
+test('audit: list capped at 50, newest first', async () => {
+  const kvs = fakeKvs();
+  kvs.map.set('baton:audit', Array.from({ length: 50 }, (_, i) => ({ action: `old-${i}` })));
+  const svc = createService({ jiraClient: fakeClient(), kvs, now: () => 1000000 });
+  await svc.nudge({ issueKey: 'SUP-104', projectKey: 'sample' });
+  const list = kvs.map.get('baton:audit');
+  assert.equal(list.length, 50);
+  assert.equal(list[0].action, 'nudge');
+});
+
 test('normalizeIssue: ADF text flattened, comment bodies dropped, authors kept', () => {
   const raw = {
     key: 'SUP-7',
