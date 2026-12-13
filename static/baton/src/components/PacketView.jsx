@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import EvidenceReceipt from './EvidenceReceipt.jsx';
 import { buildReceiptText, buildMarkdownReceipt } from '../../../../src/engine/receipt.js';
+import { escalationReadiness } from '../../../../src/engine/readiness.js';
 
 export default function PacketView({ packet, cluster, onEscalate, escalateResult, confirming, setConfirming, onNudge, generatedAt }) {
   const [nudgeStage, setNudgeStage] = useState('idle');
@@ -20,6 +21,23 @@ export default function PacketView({ packet, cluster, onEscalate, escalateResult
     <div>
       <h3 style={{ marginTop: 0 }}>Evidence packet</h3>
       {packet.symptom && <p><strong>Symptom:</strong> {packet.symptom}</p>}
+      {(() => {
+        const r = escalationReadiness(packet, cluster);
+        return (
+          <p style={{ fontSize: 14 }}>
+            Escalation readiness:{' '}
+            <strong
+              style={{
+                color: r.band === 'Ready' ? '#216e4e' : r.band === 'Caution' ? '#974f00' : '#ae2e24',
+              }}
+            >
+              {r.score}/100 ({r.band})
+            </strong>
+            {r.reasons.length ? ` — ${r.reasons.join(' · ')}` : ''}
+            <span className="cv-muted"> (advisory — escalate still posts after confirm)</span>
+          </p>
+        );
+      })()}
 
       <h4>How Converge connected this (evidence chain)</h4>
       <ol className="cv-evidence-chain">
