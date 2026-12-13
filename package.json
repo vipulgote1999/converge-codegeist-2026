@@ -1,9 +1,9 @@
 {
-  "name": "baton-forge",
+  "name": "converge-forge",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Baton \u2014 support escalations that arrive engineering-ready (Codegeist 2026)",
+  "description": "Converge \u2014 support escalations that arrive engineering-ready (Codegeist 2026)",
   "engines": {
     "node": ">=22"
   },
