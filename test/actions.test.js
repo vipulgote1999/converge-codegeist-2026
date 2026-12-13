@@ -9,6 +9,18 @@ test('action searchClusters: sample dashboard search by org finds checkout clust
   assert.ok(res.clusters[0].requestKeys.includes('SUP-101'));
 });
 
+test('action searchClusters: natural symptom words rank the right cluster first', async () => {
+  const res = await searchClusters({ query: 'checkout timeout', projectKey: 'sample' });
+  assert.ok(res.clusters.length >= 1);
+  assert.ok(res.clusters[0].requestKeys.includes('SUP-101'));
+  assert.ok(res.clusters[0].matchScore >= 0.5);
+});
+
+test('action searchClusters: nonsense query returns silence (empty)', async () => {
+  const res = await searchClusters({ query: 'nonexistentxyzzy', projectKey: 'sample' });
+  assert.equal(res.clusters.length, 0);
+});
+
 test('action searchClusters: by bug key', async () => {
   const res = await searchClusters({ query: 'ENG-214', projectKey: 'sample' });
   assert.equal(res.clusters[0].matchedBugKey, 'ENG-214');
