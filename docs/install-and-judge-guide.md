@@ -44,6 +44,12 @@
 - Sample data seeded into the live site via `scripts/seed-sample.mjs`:
   project **CONVERGEDE**, issues CONVERGEDE-1..6 (4 Tasks + 2 Bugs mirroring
   the Northwind workspace) for live-mode testing.
+- **v2.6.0 (competitor cycle 1, 2026-12-13):** match-quality labels
+  (weak matches flagged), stale-cluster signal, coverage disclosure in the
+  debug footer, sample/live suspect-hop parity. See
+  `research/competitor-ideas-log.md`. Debug footer badge in this build:
+  `2.5.0+d1b761d` (package version lags platform minor by design of the
+  auto-increment; the git SHA is the precise build identifier).
 
 ## For the team — production deploy checklist (Task 8, needs Atlassian login)
 
