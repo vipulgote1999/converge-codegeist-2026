@@ -99,6 +99,7 @@ export function clusterRequests(requests = [], bugs = [], nowISO = null, staleDa
     }
     // Staleness (Context Radar concept, our logic): quiet cluster = escalation
     // value decays; surface it as a signal, never silently drop the cluster.
+    let staleIdleDays = 0;
     if (nowISO) {
       const latest = sorted
         .map((m) => m.updatedAt || m.createdAt)
@@ -107,6 +108,7 @@ export function clusterRequests(requests = [], bugs = [], nowISO = null, staleDa
         .at(-1);
       if (latest) {
         const days = Math.floor((new Date(nowISO) - new Date(latest)) / 86400000);
+        staleIdleDays = days;
         if (days >= staleDays) {
           // Sprint Scout-style tiers (cycle 21), our thresholds.
           const tier = days >= 60 ? 'Critical — ' : days >= 30 ? 'Very stale — ' : '';
@@ -173,7 +175,17 @@ export function clusterRequests(requests = [], bugs = [], nowISO = null, staleDa
         }
       }
     }
+    // Attention priority (cycle 35, our scoring): most urgent first.
+    let attentionScore = 0;
+    for (const s of signals) {
+      if (s.type === 'promise-missed') attentionScore = Math.max(attentionScore, 90);
+      else if (s.type === 'promise-at-risk') attentionScore = Math.max(attentionScore, 70);
+      else if (s.type === 'due-soon') attentionScore = Math.max(attentionScore, 40);
+      else if (s.type === 'stale-cluster')
+        attentionScore = Math.max(attentionScore, Math.min(60, staleIdleDays));
+    }
     return {
+      attentionScore,
       id: `c-${sorted[0].key}`,
       requestKeys: sorted.map((m) => m.key),
       orgs,
@@ -189,6 +201,7 @@ export function clusterRequests(requests = [], bugs = [], nowISO = null, staleDa
   });
   clusters.sort(
     (a, b) =>
+      (b.attentionScore || 0) - (a.attentionScore || 0) ||
       b.orgs.length - a.orgs.length ||
       String(a.firstSeenAt || '').localeCompare(String(b.firstSeenAt || '')),
   );
