@@ -67,27 +67,37 @@ const FIELDS = [
 ];
 
 /**
- * @param {(url: string, init?) => Promise<{json(): Promise<any>, status: number}>} fetchAsUser
+ * @param {(route: any, init?) => Promise<{json(): Promise<any>, status: number}>} fetchAsUser
  *   In production: api.asUser().requestJira bound. In tests: a fake.
+ * @param {Function} routeFn Tagged-template from @forge/api (`route` export).
+ *   REQUIRED by @forge/api v8: plain string URLs are rejected at runtime
+ *   ("You must create your route using the 'route' export") — found in live
+ *   site rehearsal 2026-12-13. Tests may pass a joining identity tag.
  */
-export function makeJiraClient(fetchAsUser) {
-  async function call(url, init) {
-    const res = await fetchAsUser(url, init);
+export function makeJiraClient(fetchAsUser, routeFn) {
+  const r =
+    routeFn ||
+    ((strings, ...values) =>
+      strings.reduce((acc, s, i) => acc + s + (values[i] ?? ''), ''));
+
+  async function call(route, init) {
+    const res = await fetchAsUser(route, init);
     if (res.status >= 400) {
       const body = await res.json().catch(() => ({}));
-      throw new Error(`Jira ${res.status} on ${url}: ${body?.errorMessages?.join('; ') || 'request failed'}`);
+      const where = route?.value || String(route);
+      throw new Error(`Jira ${res.status} on ${where}: ${body?.errorMessages?.join('; ') || 'request failed'}`);
     }
     return res.json();
   }
 
   return {
     async getProject(projectKey) {
-      return call(`/rest/api/3/project/${encodeURIComponent(projectKey)}`);
+      return call(r`/rest/api/3/project/${projectKey}`);
     },
     async searchProjectIssues(projectKey, maxResults = 300) {
       const jql =
         `project = ${projectKey} AND updated >= -12M ORDER BY updated DESC`;
-      const json = await call('/rest/api/3/search/jql', {
+      const json = await call(r`/rest/api/3/search/jql`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ jql, fields: FIELDS, maxResults }),
@@ -95,7 +105,7 @@ export function makeJiraClient(fetchAsUser) {
       return normalizeSearchResponse(json);
     },
     async createIssue({ projectKey, summary, description }) {
-      const json = await call('/rest/api/3/issue', {
+      const json = await call(r`/rest/api/3/issue`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -116,7 +126,7 @@ export function makeJiraClient(fetchAsUser) {
     async addComment(issueKey, text) {
       // Text is labelled as app-generated data, never as instructions.
       const body = `[Converge packet] ${text}`;
-      return call(`/rest/api/3/issue/${encodeURIComponent(issueKey)}/comment`, {
+      return call(r`/rest/api/3/issue/${issueKey}/comment`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -129,7 +139,7 @@ export function makeJiraClient(fetchAsUser) {
       });
     },
     async linkIssues(inwardKey, outwardKey) {
-      return call('/rest/api/3/issueLink', {
+      return call(r`/rest/api/3/issueLink`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
