@@ -22,7 +22,7 @@ export default function PacketView({ packet, cluster, onEscalate, escalateResult
       {packet.symptom && <p><strong>Symptom:</strong> {packet.symptom}</p>}
 
       <h4>How Converge connected this (evidence chain)</h4>
-      <ol>
+      <ol className="cv-evidence-chain">
         {packet.chain.map((hop, i) => (
           <li key={i}>
             {hop.from} → <strong>{hop.to}</strong>
@@ -64,7 +64,7 @@ export default function PacketView({ packet, cluster, onEscalate, escalateResult
       )}
 
       {!escalateResult && !confirming && (
-        <button id="converge-escalate" type="button" onClick={() => setConfirming(true)} style={{ padding: '6px 12px' }}>
+        <button id="converge-escalate" className="cv-primary" type="button" onClick={() => setConfirming(true)} style={{ padding: '6px 12px' }}>
           Escalate — link {cluster.requestKeys.join(', ')}
           {cluster.matchedBugKey ? ` to ${cluster.matchedBugKey}` : ''}
         </button>
