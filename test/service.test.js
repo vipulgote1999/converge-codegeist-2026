@@ -8,6 +8,7 @@ function fakeClient(overrides = {}) {
   return {
     calls,
     async getProject(key) { calls.push(`getProject:${key}`); return { key }; },
+    async listProjects() { calls.push('listProjects'); return overrides.projects || []; },
     async searchProjectIssues(key) {
       calls.push(`search:${key}`);
       return overrides.items || [];
@@ -127,6 +128,34 @@ test('nudge live mode: comments once, then cooldown blocks repeats', async () =>
   const again = await svc.nudge({ issueKey: 'ABC-1', projectKey: 'ABC' });
   assert.equal(again.nudged, false);
   assert.equal(client.calls.filter((c) => c === 'comment:ABC-1').length, 1);
+});
+
+test('sweep: stale clusters recorded per project and surfaced on dashboard', async () => {
+  const items = [
+    { key: 'ABC-1', summary: 'Checkout payment timeout', description: 'payment timeout checkout', org: 'Acme', area: 'checkout', issueType: 'Task', createdAt: '2026-10-20T09:00:00Z', updatedAt: '2026-11-01T09:00:00Z', fixVersions: [] },
+    { key: 'ABC-9', summary: 'Payment gateway checkout timeout', description: 'checkout payment timeout gateway', org: null, area: 'checkout', issueType: 'Bug', assignee: 'maya', commenters: [], createdAt: '2026-10-21T08:00:00Z', updatedAt: '2026-11-02T08:00:00Z', fixVersions: [] },
+  ];
+  const client = fakeClient({ items, projects: [{ key: 'ABC' }] });
+  const kvs = fakeKvs();
+  const now = () => Date.parse('2026-12-13T09:00:00Z');
+  const svc = createService({ jiraClient: client, kvs, now });
+
+  const res = await svc.runStalenessSweep();
+  assert.equal(res.projectsScanned, 1);
+  assert.equal(res.staleTotal, 1);
+  const rec = kvs.map.get('baton:sweep:ABC');
+  assert.ok(rec.staleClusters[0].requestKeys.includes('ABC-1'));
+  assert.ok(!JSON.stringify(rec).includes('Checkout payment timeout'), 'keys only, no issue text stored');
+
+  const dash = await svc.getDashboard('ABC');
+  assert.equal(dash.sweep.staleCount, 1);
+  assert.ok(dash.sweep.at.startsWith('2026-12-13'));
+});
+
+test('sweep: dashboard sweep is null for sample mode', async () => {
+  const svc = createService({ jiraClient: fakeClient(), kvs: fakeKvs() });
+  const dash = await svc.getDashboard('sample');
+  assert.equal(dash.sweep, null);
 });
 
 test('normalizeIssue: ADF text flattened, comment bodies dropped, authors kept', () => {
