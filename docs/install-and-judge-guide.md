@@ -60,6 +60,10 @@
   per project in KVS; dashboard shows "Daily sweep: N stale clusters" in
   live mode once the first run lands (trigger starts ~5 min after deploy,
   then daily). UI badge `2.5.0+621cd51`.
+- **v2.9.0 (competitor cycle 4, 2026-12-13):** copyable plain-text evidence
+  receipt per packet (select-to-copy textarea + clipboard button). TWG
+  write connector evaluated and deferred with evidence (see
+  `research/competitor-ideas-log.md`). UI badge `2.5.0+31713b3`.
 
 ## For the team — production deploy checklist (Task 8, needs Atlassian login)
 
