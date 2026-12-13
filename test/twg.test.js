@@ -49,6 +49,17 @@ test('twg: failure or empty result degrades to unavailable, never throws', async
   assert.ok(dash.clusters.length >= 0); // dashboard itself unaffected
 });
 
+test('twg: successful-but-empty read is inconclusive, never unavailable-as-finding', async () => {
+  const svc = createService({
+    jiraClient: fakeClient(),
+    kvs: memKvs(),
+    teamworkGraphFn: async () => ({ data: { atlassianUserInTeams: { edges: [] } } }),
+  });
+  const dash = await svc.getDashboard('ABC', 'acct-empty');
+  assert.equal(dash.twgStatus, 'inconclusive');
+  assert.deepEqual(dash.viewerTeams, []);
+});
+
 test('twg: sample mode never calls Teamwork Graph', async () => {
   let calls = 0;
   const svc = createService({
