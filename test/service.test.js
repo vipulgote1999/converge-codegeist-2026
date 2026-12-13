@@ -158,6 +158,26 @@ test('sweep: dashboard sweep is null for sample mode', async () => {
   assert.equal(dash.sweep, null);
 });
 
+test('settings: stale threshold defaults to 14, persists per project, validates input', async () => {
+  const svc = createService({ jiraClient: fakeClient(), kvs: fakeKvs() });
+  const before = await svc.getDashboard('sample');
+  assert.equal(before.staleDays, 14);
+
+  const saved = await svc.setStaleThreshold('sample', 7);
+  assert.deepEqual(saved, { projectKey: 'sample', staleDays: 7 });
+  const after = await svc.getDashboard('sample');
+  assert.equal(after.staleDays, 7);
+
+  await assert.rejects(() => svc.setStaleThreshold('sample', 10), /must be one of 7, 14, 30/);
+});
+
+test('settings: live setStaleThreshold permission-checks the project first', async () => {
+  const client = fakeClient();
+  const svc = createService({ jiraClient: client, kvs: fakeKvs() });
+  await svc.setStaleThreshold('ABC', 30);
+  assert.ok(client.calls.includes('getProject:ABC'));
+});
+
 test('normalizeIssue: ADF text flattened, comment bodies dropped, authors kept', () => {
   const raw = {
     key: 'SUP-7',
