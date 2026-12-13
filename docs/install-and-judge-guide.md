@@ -112,6 +112,9 @@
   UI badge `2.5.0+5ee1652`.
 - **v2.24.0 (competitor cycle 20, 2026-12-13):** promise-missed signal
   (overdue duedate + not done; nudge-eligible). UI badge `2.5.0+177ec7a`.
+- **v2.25.0 (competitor cycle 21, 2026-12-13):** agent-write policy
+  kill-switch (per-project KVS setting, blocked writes explained) +
+  stale tiers (Critical ≥60d / Very stale ≥30d). UI badge `2.5.0+0fa4984`.
 
 ## For the team — production deploy checklist (Task 8, needs Atlassian login)
 
