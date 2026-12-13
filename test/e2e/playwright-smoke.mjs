@@ -105,6 +105,12 @@ try {
   }
   console.log('  ok - receipt text contains header + verdict');
 
+  // Cycle 5: what-if absence simulation over sample holders.
+  await page.locator('#whatif-person-maya').click();
+  await page.locator('#whatif-person-omar').click();
+  await page.locator('#whatif-person-priya').click();
+  await expectVisible(page, page.getByText(/All 3 knowledge holders/), 'what-if full absence warning visible');
+
   await page.screenshot({ path: SHOT, fullPage: true });
   console.log(`[e2e] PASS — screenshot: ${SHOT}`);
 } finally {
