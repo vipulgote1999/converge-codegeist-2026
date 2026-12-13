@@ -88,6 +88,10 @@
   escalate/nudge writes (KVS, capped 50, actor from trusted context) +
   generated Devpost hero screenshot (`docs/images/dashboard-sample.png`).
   UI badge `2.5.0+f23b87d`.
+- **v2.16.0 (competitor cycle 11, 2026-12-13):** Markdown receipt format
+  (coding-agent-ready) + Receipt-ID content hash on text/markdown/digest
+  receipts. UI badge `2.5.0+17ab914`. Still pending: user hard-refresh
+  screenshot (badge + sweep record).
 
 ## For the team — production deploy checklist (Task 8, needs Atlassian login)
 
