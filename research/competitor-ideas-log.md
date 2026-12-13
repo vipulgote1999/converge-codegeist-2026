@@ -319,6 +319,20 @@ Every adopted idea below is implemented from scratch in Converge's engine.
   escalation button, dark-mode-safe muted-text tokens. No text/locator
   changes; e2e + Lighthouse gate the change.
 
+## Cycle 27 adopted (2026-12-13, v2.29.0) + DELTA reviewed
+
+- **TWG scope honesty tri-state** (AssureLoop's scope-ledger concept —
+  theirs is a full evidence ledger; ours is the same honesty rule in our
+  enrichment path): `enrichWithTeams` now returns `ok` (rows returned —
+  scope proven), `inconclusive` (read succeeded, zero rows — empty graph
+  proves nothing), or `unavailable` (read failed / no context). UI copy
+  differs per state instead of one blanket "unavailable" message.
+- **DELTA reviewed** (MIT): deterministic simulation + human-signed
+  approval gate via `jira:workflowValidator`. Not adopted: blocking Done
+  transitions on judge sites is hostile if misconfigured; our
+  confirm-gated writes + audit already enforce human approval on our
+  write paths without gating unrelated workflows.
+
 ## Explicitly not adopted (recorded for later cycles)
 
 - Decision registry / TWG connector publishing (Precedent's core) — heavy,
