@@ -11,6 +11,7 @@ export function getSampleWorkspace() {
       area: 'checkout',
       issueType: 'Service Request',
       createdAt: '2026-12-10T09:00:00Z',
+      duedate: '2026-12-15', // near-term promise: due-soon demo (cycle 23)
     },
     {
       key: 'SUP-102',
