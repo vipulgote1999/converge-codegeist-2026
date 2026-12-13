@@ -8,7 +8,7 @@ import { tokenize } from './signature.js';
  * @param {{assignee?, commenters?: string[], area?}} bug
  * @param {string} symptomTopTerm
  */
-function contextHolders(bug, symptomTopTerm) {
+function contextHolders(bug, symptomTerm) {
   if (!bug) return [];
   const holders = [];
   const seen = new Set();
@@ -18,7 +18,7 @@ function contextHolders(bug, symptomTopTerm) {
     holders.push({
       person,
       role,
-      question: `What usually breaks first in ${bug.area || 'this area'} around "${symptomTopTerm}"?`,
+      question: `What usually breaks first in ${bug.area || 'this area'} when "${symptomTerm}" shows up?`,
     });
   };
   push(bug.assignee, 'bug-assignee');
@@ -87,7 +87,10 @@ export function buildPacket({ cluster, bug = null, suspects = [], links = [], re
     chain,
     timeline,
     driftSignals,
-    contextHolders: contextHolders(bug, symptomTerms[0] || 'this symptom'),
+    contextHolders: contextHolders(
+      bug,
+      symptomTerms.find((t) => t !== (bug?.area || '')) || symptomTerms[0] || 'this symptom',
+    ),
     verifiedStamp: {
       against: topSuspect?.ref || null,
       asOf: cluster.firstSeenAt,
