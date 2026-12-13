@@ -3,6 +3,41 @@
 // problem for the clustered customer requests?
 const DONE_RE = /done|resolved|closed/i;
 
+/**
+ * Fail-closed release gate (cycle 32, MedTrace-inspired concept):
+ * BLOCKED on partial coverage or any still-open outcome; UNKNOWN when
+ * nothing can be checked; CLEAR only when tracked fixes verify.
+ */
+export function releaseGate(outcomes = [], coverage = {}) {
+  if (coverage?.capped) {
+    return {
+      status: 'blocked',
+      detail: 'partial coverage (fetch capped at 300) — gate fails closed',
+    };
+  }
+  const stillOpen = outcomes.filter((o) => o.verdict === 'still-open');
+  if (stillOpen.length) {
+    return {
+      status: 'blocked',
+      detail: `${stillOpen.length} bug(s) still open after their fix version`,
+    };
+  }
+  const unknown = outcomes.filter((o) => o.verdict === 'cannot-check');
+  if (!outcomes.length || unknown.length === outcomes.length) {
+    return {
+      status: 'unknown',
+      detail: outcomes.length ? 'no outcome can be checked yet' : 'no outcome data yet',
+    };
+  }
+  if (unknown.length) {
+    return {
+      status: 'unknown',
+      detail: `${unknown.length} outcome(s) cannot be checked`,
+    };
+  }
+  return { status: 'clear', detail: 'all tracked fixes verified' };
+}
+
 export function verifyOutcomes(clusters = [], bugs = [], itemsByKey = {}) {
   const outcomes = [];
   for (const bug of bugs) {
