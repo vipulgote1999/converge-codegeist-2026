@@ -72,6 +72,12 @@
   scorecard (`npm run eval`, F1 1.000 / bug-match 8/8 on labelled cases)
   which found + fixed a merge-precision flaw (≥3 shared terms required).
   UI badge `2.5.0+b6b4ea5`.
+- **v2.12.0 (competitor cycle 7, 2026-12-13):** configurable stale
+  threshold (7/14/30 days per project, KVS settings, permission-checked
+  write; dashboard select). TWG write connector evaluated in
+  `research/twg-connector-spike.md` and deferred with evidence. UI badge
+  `2.5.0+41835ff`. Still pending: user hard-refresh screenshot (badge +
+  sweep record).
 
 ## For the team — production deploy checklist (Task 8, needs Atlassian login)
 
