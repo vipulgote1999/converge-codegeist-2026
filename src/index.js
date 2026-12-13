@@ -50,6 +50,11 @@ resolver.define('setStaleThreshold', async ({ payload }) => {
   return service.setStaleThreshold(payload?.projectKey || 'sample', payload?.staleDays);
 });
 
+resolver.define('setMyAvailability', async (req) => {
+  // accountId from trusted context only — payload can never set others' dates.
+  return service.setMyAvailability(req.context?.accountId, req.payload?.until ?? null);
+});
+
 export const handler = resolver.getDefinitions();
 
 // --- Rovo actions (also exposed via rovo:mcp in Task 7) ---
