@@ -17,18 +17,15 @@
 // used. Idempotent: seeded issues carry the label `converge-sample` and a
 // re-run skips creation unless you pass --force.
 import { getSampleWorkspace } from '../src/engine/sample.js';
+import { pathToFileURL } from 'node:url';
 
 const BASE = (process.env.JIRA_BASE || 'https://agentstestingvipul.atlassian.net').replace(/\/$/, '');
 const EMAIL = process.env.JIRA_EMAIL;
 const TOKEN = process.env.JIRA_API_TOKEN;
 const FORCE = process.argv.includes('--force');
 
-if (!EMAIL || !TOKEN) {
-  console.error('Missing JIRA_EMAIL and/or JIRA_API_TOKEN.');
-  console.error('Create a standard API token at https://id.atlassian.com/manage/api-tokens');
-  console.error('(the Forge CLI scoped token used for `forge login` does NOT work for Jira REST).');
-  process.exit(2);
-}
+// Env presence is checked inside main() so importing this module in tests
+// (sanitizeProjectKey) has no side effects.
 
 const auth = Buffer.from(`${EMAIL}:${TOKEN}`).toString('base64');
 
@@ -60,11 +57,44 @@ function adf(text) {
   };
 }
 
+/**
+ * Jira project keys: 2-10 chars, uppercase letters/digits/underscore,
+ * must start with a letter. 'converge-demo' -> 'CONVERGEDE'.
+ */
+export function sanitizeProjectKey(input, fallback = 'CD') {
+  let key = String(input || '')
+    .toUpperCase()
+    .replace(/[^A-Z0-9_]/g, '');
+  if (!key) key = fallback;
+  if (/^[0-9]/.test(key)) key = `P${key}`;
+  if (key.length < 2) key = `${key}X`;
+  return key.slice(0, 10);
+}
+
 async function firstProjectKey() {
   const projects = await jira('/rest/api/3/project');
-  const first = projects?.[0];
-  if (!first) throw new Error('No projects found on this site. Create a project in Jira first (Create project → Team-managed software).');
-  return first.key;
+  return projects?.[0]?.key || null;
+}
+
+async function ensureProject(rawKey) {
+  const key = sanitizeProjectKey(rawKey);
+  // Exists already?
+  try {
+    await jira(`/rest/api/3/project/${encodeURIComponent(key)}`);
+    console.log(`[seed] using existing project ${key}`);
+    return key;
+  } catch { /* fall through to create */ }
+  console.log(`[seed] creating project ${key}…`);
+  await jira('/rest/api/3/project', {
+    method: 'POST',
+    body: JSON.stringify({
+      key,
+      name: 'Converge Demo',
+      projectTypeKey: 'software',
+    }),
+  });
+  console.log(`[seed] created project ${key}`);
+  return key;
 }
 
 async function alreadySeeded(projectKey) {
@@ -77,7 +107,29 @@ async function alreadySeeded(projectKey) {
 }
 
 async function main() {
-  const projectKey = process.env.JIRA_PROJECT_KEY || (await firstProjectKey());
+  if (!EMAIL || !TOKEN) {
+    throw new Error(
+      'Missing JIRA_EMAIL and/or JIRA_API_TOKEN. Create a standard API token ' +
+      'at https://id.atlassian.com/manage/api-tokens (the Forge CLI scoped ' +
+      'token used for `forge login` does NOT work for Jira REST).',
+    );
+  }
+  // Env key → ensure it exists. No env key → first project, or auto-create
+  // 'CD'. (Fixed 2026-12-13: fresh sites have no project, which used to fail
+  // the seed before any ticket was created.)
+  const requested = process.env.JIRA_PROJECT_KEY;
+  let projectKey;
+  if (requested) {
+    projectKey = await ensureProject(requested);
+  } else {
+    const existing = await firstProjectKey();
+    if (existing) {
+      console.log(`[seed] using first project ${existing}`);
+      projectKey = existing;
+    } else {
+      projectKey = await ensureProject('CD');
+    }
+  }
   console.log(`[seed] project: ${projectKey} on ${BASE}`);
 
   if (!FORCE && (await alreadySeeded(projectKey)) > 0) {
@@ -117,7 +169,10 @@ async function main() {
   console.log('[seed] Now open Apps → Converge in Jira, enter project key', projectKey, 'in the banner, and analyse live.');
 }
 
-main().catch((e) => {
+const isDirectRun =
+  process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
+
+if (isDirectRun) main().catch((e) => {
   console.error('[seed] FAILED:', e.message);
   if (/401|403/.test(e.message)) {
     console.error('[seed] Hint: use a standard Atlassian API token (https://id.atlassian.com/manage/api-tokens) for the same account that is a site admin.');
