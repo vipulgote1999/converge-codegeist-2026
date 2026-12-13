@@ -38,12 +38,12 @@ resolver.define('getIssuePanel', async ({ payload }) => {
   return service.getIssuePanel(payload?.issueKey);
 });
 
-resolver.define('escalate', async ({ payload }) => {
-  return service.escalate(payload || {});
+resolver.define('escalate', async (req) => {
+  return service.escalate({ ...(req.payload || {}), actor: req.context?.accountId });
 });
 
-resolver.define('nudge', async ({ payload }) => {
-  return service.nudge(payload || {});
+resolver.define('nudge', async (req) => {
+  return service.nudge({ ...(req.payload || {}), actor: req.context?.accountId });
 });
 
 resolver.define('setStaleThreshold', async ({ payload }) => {
@@ -126,7 +126,7 @@ export async function sweepStale() {
   }
 }
 
-export async function nudgeAssignee(payload = {}) {
+export async function nudgeAssignee(payload = {}, context = {}) {
   if (payload.confirmed !== true) {
     return {
       error: 'Confirmation required: only nudge stale clusters, describe it first, retry with confirmed=true after an explicit yes.',
@@ -135,11 +135,12 @@ export async function nudgeAssignee(payload = {}) {
   const result = await service.nudge({
     issueKey: payload.issueKey,
     projectKey: payload.projectKey || 'sample',
+    actor: context?.accountId,
   });
   return truncateStrings(result);
 }
 
-export async function createEscalation(payload = {}) {
+export async function createEscalation(payload = {}, context = {}) {
   if (payload.confirmed !== true) {
     return {
       error: 'Confirmation required: describe the exact linkage to the user and only retry with confirmed=true after an explicit yes.',
@@ -149,6 +150,7 @@ export async function createEscalation(payload = {}) {
     requestKey: payload.requestKey,
     bugKey: payload.bugKey || undefined,
     projectKey: payload.projectKey || 'sample',
+    actor: context?.accountId,
   });
   return truncateStrings(result);
 }
