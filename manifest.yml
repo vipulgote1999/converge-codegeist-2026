@@ -75,6 +75,27 @@ modules:
           type: boolean
           required: true
           description: "Must be true only after the user explicitly confirmed the described linkage."
+    - key: nudge-assignee
+      name: Nudge assignee
+      function: nudgeFn
+      actionVerb: CREATE
+      description: Post a polite status-request comment on a stale escalation (quiet for over two weeks). Rate-limited to once per issue per 7 days. WRITE action — only call for clusters with a stale-cluster signal, after describing it and receiving the user's explicit confirmation, then pass confirmed=true.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: "The stale request issue to nudge, e.g. SUP-104."
+        projectKey:
+          title: Jira project key
+          type: string
+          required: false
+          description: "Jira project key, or 'sample' for the demo workspace."
+        confirmed:
+          title: User confirmed
+          type: boolean
+          required: true
+          description: "Must be true only after the user explicitly confirmed the nudge."
   rovo:mcp:
     - key: converge-mcp
       name: Converge MCP
@@ -82,6 +103,7 @@ modules:
         - search-clusters
         - get-packet
         - create-escalation
+        - nudge-assignee
   rovo:agent:
     - key: converge-agent
       name: Converge Escalation Assistant
@@ -95,6 +117,7 @@ modules:
         - search-clusters
         - get-packet
         - create-escalation
+        - nudge-assignee
   function:
     - key: resolver
       handler: index.handler
@@ -104,6 +127,8 @@ modules:
       handler: index.getPacket
     - key: createEscalationFn
       handler: index.createEscalation
+    - key: nudgeFn
+      handler: index.nudgeAssignee
 resources:
   - key: main
     path: static/baton/build
