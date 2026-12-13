@@ -1,6 +1,7 @@
 import { collectPeopleWithLoad } from './whatif.js';
 import { blastRadius } from './blast.js';
 import { releaseGate } from './outcome.js';
+import { decisionImpact } from './drift.js';
 
 /** djb2 fingerprint (8 hex chars) — pin a receipt to its exact content. */
 export function receiptHash(text) {
@@ -117,6 +118,14 @@ export function buildDigestText({ clusters = [], packets = {}, sweep = null, sta
     }
     const gate = releaseGate(outcomes, coverage);
     lines.push(`Release gate: ${gate.status.toUpperCase()} — ${gate.detail}`);
+  }
+  const implicated = decisionImpact(clusters, packets);
+  if (implicated.length) {
+    lines.push('');
+    lines.push('Implicated decisions:');
+    for (const d of implicated) {
+      lines.push(`- ${d.ref}: ${d.clusterIds.length} cluster(s)${d.bugKeys.length ? `, bugs ${d.bugKeys.join(', ')}` : ''} — ${d.details.join(' · ')}`);
+    }
   }
   const workload = collectPeopleWithLoad(packets);
   if (workload.length) {
