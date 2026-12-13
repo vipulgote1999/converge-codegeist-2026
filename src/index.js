@@ -8,6 +8,7 @@ const api = apiPkg.default || apiPkg;
 import { kvs } from '@forge/kvs';
 import { makeJiraClient } from './jira/client.js';
 import { createService } from './service.js';
+import { publishPackets } from './twg/publish.js';
 import { tokenize } from './engine/signature.js';
 
 // @forge/api v8 requires Route objects (tagged-template `route` export);
@@ -137,6 +138,35 @@ export async function getPacket(payload = {}) {
     return { error: `No packet for cluster ${payload.clusterId}`, availableClusters: dash.clusters.map((c) => c.id) };
   }
   return { notice: DATA_NOTICE, packet: truncateStrings(packet) };
+}
+
+// --- TWG connector (phase 1, dev-env verified before any production push) ---
+function unwrapConnectorEvent(event) {
+  return event?.body || event?.payload || event || {};
+}
+
+export async function connectorValidate(event) {
+  const p = unwrapConnectorEvent(event);
+  const projectKey = String(p.configProperties?.projectKey || '').trim();
+  if (!projectKey) throw new Error('projectKey is required');
+  await appJiraClient.getProject(projectKey);
+  return { statusCode: 200 };
+}
+
+export async function connectorOnChange(event) {
+  const p = unwrapConnectorEvent(event);
+  if (p.action === 'DELETED') return { statusCode: 200 };
+  const projectKey = String(p.configProperties?.projectKey || '').trim();
+  if (!projectKey || !p.connectionId) return { statusCode: 200 };
+  const result = await publishPackets({
+    connectionId: p.connectionId,
+    projectKey,
+    cloudId: event?.context?.cloudId,
+    appId: '89de854b-aa06-4617-b863-e6d8944ae5bc',
+    getDashboard: (pk) => appService.getDashboard(pk),
+  });
+  console.log('[converge-twg] published', JSON.stringify(result));
+  return { statusCode: 200 };
 }
 
 export async function sweepStale() {
