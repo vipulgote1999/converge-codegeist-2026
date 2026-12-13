@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import ClusterInbox from './components/ClusterInbox.jsx';
 import WhatIfPanel from './components/WhatIfPanel.jsx';
 import evalBaseline from '../../../eval/baseline.json';
-import { buildDigestText, buildReleaseNotesText } from '../../../src/engine/receipt.js';
+import { buildDigestText, buildReleaseNotesText, verifyReceipt } from '../../../src/engine/receipt.js';
 import { blastRadius } from '../../../src/engine/blast.js';
 import PacketView from './components/PacketView.jsx';
 import SampleBanner from './components/SampleBanner.jsx';
@@ -63,6 +63,8 @@ export default function App() {
   const [currentProjectKey, setCurrentProjectKey] = useState('sample');
   const [localStaleDays, setLocalStaleDays] = useState(14);
   const [awayDate, setAwayDate] = useState('');
+  const [verifyText, setVerifyText] = useState('');
+  const [verifyResult, setVerifyResult] = useState(null);
   const [localAgentWrites, setLocalAgentWrites] = useState(true);
   const [confirming, setConfirming] = useState(false);
   const [escalateResult, setEscalateResult] = useState(null);
@@ -524,6 +526,45 @@ export default function App() {
             ))}
           </ul>
         </section>
+      )}
+      {mode !== 'panel' && (
+        <details style={{ margin: '8px 0 16px' }}>
+          <summary style={{ cursor: 'pointer', fontWeight: 600 }}>Verify a receipt</summary>
+          <p className="cv-muted" style={{ fontSize: 13 }}>
+            Paste any Converge receipt (text, markdown, or digest) — we recompute its Receipt-ID in your browser.
+          </p>
+          <textarea
+            aria-label="Paste receipt to verify"
+            rows={8}
+            value={verifyText}
+            onChange={(e) => {
+              setVerifyText(e.target.value);
+              setVerifyResult(null);
+            }}
+            placeholder="Paste receipt text here…"
+            style={{ width: '100%', fontFamily: 'monospace', fontSize: 12, padding: 8 }}
+          />
+          <p>
+            <button
+              id="converge-verify-receipt"
+              type="button"
+              onClick={() => setVerifyResult(verifyReceipt(verifyText))}
+              style={{ padding: '6px 12px' }}
+            >
+              Verify receipt
+            </button>
+          </p>
+          {verifyResult && (
+            <p role="status" style={{ fontSize: 14 }}>
+              {verifyResult.status === 'match' &&
+                `✓ Receipt verified — Receipt-ID #${verifyResult.actualId} matches its content.`}
+              {verifyResult.status === 'mismatch' &&
+                `✗ Mismatch — content hashes to #${verifyResult.expectedId}, receipt claims #${verifyResult.actualId}.`}
+              {verifyResult.status === 'no-id' &&
+                'No Receipt-ID line found — paste a full Converge receipt including its final Receipt-ID line.'}
+            </p>
+          )}
+        </details>
       )}
       {mode !== 'panel' && data?.outcomes?.length > 0 && (
         <details style={{ margin: '8px 0 16px' }}>
