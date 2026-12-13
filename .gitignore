@@ -1,0 +1,4 @@
+.firecrawl/
+node_modules/
+.superpowers/
+.env
