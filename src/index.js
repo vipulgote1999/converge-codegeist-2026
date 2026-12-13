@@ -36,6 +36,10 @@ resolver.define('escalate', async ({ payload }) => {
   return service.escalate(payload || {});
 });
 
+resolver.define('nudge', async ({ payload }) => {
+  return service.nudge(payload || {});
+});
+
 export const handler = resolver.getDefinitions();
 
 // --- Rovo actions (also exposed via rovo:mcp in Task 7) ---
