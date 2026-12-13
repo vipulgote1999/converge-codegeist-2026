@@ -51,6 +51,10 @@ resolver.define('setStaleThreshold', async ({ payload }) => {
   return service.setStaleThreshold(payload?.projectKey || 'sample', payload?.staleDays);
 });
 
+resolver.define('setAgentWrites', async (req) => {
+  return service.setAgentWrites(req.payload?.projectKey || 'sample', req.payload?.enabled);
+});
+
 resolver.define('setMyAvailability', async (req) => {
   // accountId from trusted context only — payload can never set others' dates.
   return service.setMyAvailability(req.context?.accountId, req.payload?.until ?? null);
