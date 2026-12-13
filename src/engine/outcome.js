@@ -8,18 +8,24 @@ const DONE_RE = /done|resolved|closed/i;
  * BLOCKED on partial coverage or any still-open outcome; UNKNOWN when
  * nothing can be checked; CLEAR only when tracked fixes verify.
  */
-export function releaseGate(outcomes = [], coverage = {}) {
+export function releaseGate(outcomes = [], coverage = {}, exceptions = {}, todayStr = new Date().toISOString().slice(0, 10)) {
   if (coverage?.capped) {
     return {
       status: 'blocked',
       detail: 'partial coverage (fetch capped at 300) — gate fails closed',
     };
   }
+  const isExcepted = (bugKey) => {
+    const ex = exceptions?.[bugKey];
+    return typeof ex?.until === 'string' && ex.until >= todayStr;
+  };
   const stillOpen = outcomes.filter((o) => o.verdict === 'still-open');
-  if (stillOpen.length) {
+  const unexplained = stillOpen.filter((o) => !isExcepted(o.bugKey));
+  const explained = stillOpen.filter((o) => isExcepted(o.bugKey));
+  if (unexplained.length) {
     return {
       status: 'blocked',
-      detail: `${stillOpen.length} bug(s) still open after their fix version`,
+      detail: `${unexplained.length} unexplained still-open bug(s) after their fix version`,
     };
   }
   const unknown = outcomes.filter((o) => o.verdict === 'cannot-check');
@@ -35,7 +41,12 @@ export function releaseGate(outcomes = [], coverage = {}) {
       detail: `${unknown.length} outcome(s) cannot be checked`,
     };
   }
-  return { status: 'clear', detail: 'all tracked fixes verified' };
+  return {
+    status: 'clear',
+    detail: explained.length
+      ? `all tracked fixes verified (${explained.length} explained exception(s) active)`
+      : 'all tracked fixes verified',
+  };
 }
 
 export function verifyOutcomes(clusters = [], bugs = [], itemsByKey = {}) {
