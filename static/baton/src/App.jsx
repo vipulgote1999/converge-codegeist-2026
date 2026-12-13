@@ -4,6 +4,7 @@ import WhatIfPanel from './components/WhatIfPanel.jsx';
 import evalBaseline from '../../../eval/baseline.json';
 import { buildDigestText, buildReleaseNotesText, verifyReceipt } from '../../../src/engine/receipt.js';
 import { releaseGate } from '../../../src/engine/outcome.js';
+import { decisionImpact } from '../../../src/engine/drift.js';
 import { blastRadius } from '../../../src/engine/blast.js';
 import PacketView from './components/PacketView.jsx';
 import SampleBanner from './components/SampleBanner.jsx';
@@ -228,6 +229,7 @@ export default function App() {
   if (error && !data) return <main style={{ padding: 16 }}><p>{error}</p></main>;
 
   const blast = blastRadius(data?.clusters || [], data?.packets || {});
+  const driftIndex = decisionImpact(data?.clusters || [], data?.packets || {});
 
   const selected =
     data?.clusters?.find((c) => c.id === selectedId) ||
@@ -603,6 +605,22 @@ export default function App() {
             value={buildReleaseNotesText(data.outcomes, data?.generatedAt || null)}
           />
         </details>
+      )}
+      {mode !== 'panel' && driftIndex.length > 0 && (
+        <section style={{ margin: '16px 0' }}>
+          <h3 style={{ marginBottom: 4 }}>Decisions implicated</h3>
+          <ul style={{ fontSize: 14, marginTop: 0 }}>
+            {driftIndex.map((d) => (
+              <li key={d.ref}>
+                <strong>{d.ref}</strong> — {d.clusterIds.length} cluster{d.clusterIds.length === 1 ? '' : 's'}
+                {d.bugKeys.length ? ` · bugs ${d.bugKeys.join(', ')}` : ''}
+                <div className="cv-muted" style={{ fontSize: 13 }}>
+                  {d.details.join(' · ')}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
       <PacketView
         packet={packet}
