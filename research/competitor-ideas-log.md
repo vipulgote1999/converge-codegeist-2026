@@ -252,6 +252,18 @@ Every adopted idea below is implemented from scratch in Converge's engine.
   and becomes nudge-eligible alongside stale clusters. Normalizer now
   carries `duedate`; sample + seed data carry a missed promise on SUP-104.
 
+## Cycle 21 adopted (2026-12-13, v2.24.0)
+
+- **Agent-write policy switch** (JeeraGuard's revocable per-agent write
+  policy concept, our implementation): per-project `agentWrites` setting
+  in the existing KVS settings record; when off, escalate/nudge return
+  `blocked` without writing (UI explains, agent prompt instructed to say
+  so). No approval queue ( theirs) — our confirm+audit already covers
+  review; this is the kill-switch half.
+- **Stale tiers** (Sprint Scout's critical/very-stale tiering concept, our
+  thresholds): stale signal detail prefixes Critical (≥60d) / Very stale
+  (≥30d) before the day count.
+
 ## Explicitly not adopted (recorded for later cycles)
 
 - Decision registry / TWG connector publishing (Precedent's core) — heavy,
