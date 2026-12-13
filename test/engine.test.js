@@ -137,6 +137,21 @@ test('outcome: verified / still-open / cannot-check verdicts', () => {
   assert.equal(out[0].verdict, 'still-open'); // sorted worst-first
 });
 
+test('cluster: promise-missed fires only for past duedate + not done', () => {
+  const now = '2026-12-13T09:00:00Z';
+  const base = { key: 'P-1', summary: 'Checkout payment timeout', description: 'payment timeout checkout', org: 'Acme', area: 'checkout', createdAt: '2026-12-10T09:00:00Z' };
+  const hasPromise = (req) =>
+    clusterRequests([req], [], now)[0].signals.some((s) => s.type === 'promise-missed');
+
+  assert.equal(hasPromise({ ...base, duedate: '2026-12-01', status: 'In Progress' }), true);
+  assert.equal(hasPromise({ ...base, duedate: '2026-12-20', status: 'Open' }), false);
+  assert.equal(hasPromise({ ...base, duedate: '2026-12-01', status: 'Done' }), false);
+  assert.equal(hasPromise({ ...base, status: 'Open' }), false);
+
+  const [c] = clusterRequests([{ ...base, duedate: '2026-12-01', status: 'Open' }], [], now);
+  assert.ok(c.signals.find((s) => s.type === 'promise-missed').detail.includes('12d overdue'));
+});
+
 test('packet: chain carries evidence at every hop; drift + holders present', () => {
   const clusters = clusterRequests(requests, bugs);
   const checkout = clusters.find((c) => c.requestKeys.includes('SUP-1'));
