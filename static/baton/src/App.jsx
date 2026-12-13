@@ -47,6 +47,7 @@ export default function App() {
   const [selectedId, setSelectedId] = useState(null);
   const [panelCluster, setPanelCluster] = useState(null);
   const [panelPacket, setPanelPacket] = useState(null);
+  const [currentProjectKey, setCurrentProjectKey] = useState('sample');
   const [confirming, setConfirming] = useState(false);
   const [escalateResult, setEscalateResult] = useState(null);
   const [error, setError] = useState(null);
@@ -93,6 +94,7 @@ export default function App() {
       try {
         const bridge = await import('@forge/bridge');
         applyData(await bridge.invoke('getDashboard', { projectKey }));
+        setCurrentProjectKey(projectKey);
       } catch (e) {
         setError(`Live analysis unavailable: ${e?.message || e}`);
       }
@@ -113,16 +115,25 @@ export default function App() {
     }
     try {
       const bridge = await import('@forge/bridge');
+      // Pass the actual analysed project key. Omitting it made the backend
+      // default to sample mode, so live escalations wrote nothing
+      // (found in site rehearsal screenshot, 2026-12-13).
+      const projectKey =
+        data.source === 'sample'
+          ? 'sample'
+          : currentProjectKey !== 'sample'
+            ? currentProjectKey
+            : cluster.requestKeys[0].split('-')[0];
       const res = await bridge.invoke('escalate', {
         requestKey: cluster.requestKeys[0],
         bugKey: cluster.matchedBugKey || undefined,
-        projectKey: data.source === 'sample' ? 'sample' : undefined,
+        projectKey,
       });
       setEscalateResult(res);
     } catch (e) {
       setError(`Escalation failed: ${e?.message || e}`);
     }
-  }, [data, mode, selectedId]);
+  }, [data, mode, selectedId, currentProjectKey]);
 
   if (mode === 'loading') return <main style={{ padding: 16 }}>Loading Converge…</main>;
   if (error && !data) return <main style={{ padding: 16 }}><p>{error}</p></main>;
