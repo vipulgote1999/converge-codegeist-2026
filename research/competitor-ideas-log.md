@@ -151,6 +151,16 @@ Every adopted idea below is implemented from scratch in Converge's engine.
   to `docs/images/dashboard-sample.png` for the submission gallery
   (presentation is 20% of judging; assets should be reproducible).
 
+## Cycle 11 adopted (2026-12-13, v2.16.0)
+
+- **Markdown packet format** (Context Pack's coding-agent brief concept,
+  our builder): receipt section toggles Plain text / Markdown; markdown
+  variant is structured for pasting into coding agents.
+- **Receipt content hash** (TPIL's pinned-receipt concept, our simple
+  djb2 fingerprint): text + digest receipts end with `Receipt-ID: #<hash>`
+  over their own body, so a pasted receipt is verifiably unedited.
+- TWG write connector remains deferred per the cycle-7 spike.
+
 ## Explicitly not adopted (recorded for later cycles)
 
 - Decision registry / TWG connector publishing (Precedent's core) — heavy,
