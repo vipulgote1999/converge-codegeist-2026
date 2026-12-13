@@ -39,6 +39,7 @@ export function getSampleWorkspace() {
       issueType: 'Service Request',
       createdAt: '2026-12-10T12:05:00Z',
       updatedAt: '2026-11-20T12:05:00Z', // stale on purpose: demo nudges (cycle 2)
+      duedate: '2026-12-01', // promised date already passed: demo promise-missed (cycle 20)
     },
   ];
 
