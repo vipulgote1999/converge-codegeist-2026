@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import EvidenceReceipt from './EvidenceReceipt.jsx';
 import { buildReceiptText, buildMarkdownReceipt } from '../../../../src/engine/receipt.js';
 import { escalationReadiness } from '../../../../src/engine/readiness.js';
+import { buildHandoverChecklist } from '../../../../src/engine/handover.js';
 
 export default function PacketView({ packet, cluster, onEscalate, escalateResult, confirming, setConfirming, onNudge, generatedAt }) {
   const [nudgeStage, setNudgeStage] = useState('idle');
@@ -39,6 +40,23 @@ export default function PacketView({ packet, cluster, onEscalate, escalateResult
         );
       })()}
 
+      {(() => {
+        const cl = buildHandoverChecklist(packet, cluster);
+        if (!cl.items.length) return null;
+        return (
+          <div>
+            <h4>Handover checklist</h4>
+            <ul style={{ fontSize: 14, marginTop: 0 }}>
+              {cl.items.map((it, i) => (
+                <li key={i}>
+                  {it.status === 'ok' ? '✓' : it.status === 'watch' ? '⚠' : '✗'}{' '}
+                  <strong>{it.label}</strong> — {it.detail}
+                </li>
+              ))}
+            </ul>
+          </div>
+        );
+      })()}
       <h4>How Converge connected this (evidence chain)</h4>
       <ol className="cv-evidence-chain">
         {packet.chain.map((hop, i) => (
