@@ -37,7 +37,12 @@ function computeLocal() {
       });
     }
     void items;
-    return { clusters, packets: products, source: 'sample' };
+    return {
+      clusters,
+      packets: products,
+      source: 'sample',
+      coverage: { requests: ws.requests.length, bugs: ws.bugs.length, capped: false },
+    };
   });
 }
 
@@ -188,6 +193,11 @@ export default function App() {
           Your teams (Teamwork Graph): {data.viewerTeams.join(', ')}
         </p>
       )}
+      {data?.sweep && (
+        <p style={{ color: '#626f86', fontSize: 13 }}>
+          Daily sweep: {data.sweep.staleCount} stale cluster{data.sweep.staleCount === 1 ? '' : 's'} · last run {data.sweep.at}
+        </p>
+      )}
       {error && <p style={{ color: '#ae2e24' }}>{error}</p>}
 
       {mode !== 'panel' && (
@@ -221,6 +231,8 @@ export default function App() {
         {data?.coverage
           ? `${data.coverage.requests} requests / ${data.coverage.bugs} bugs${data.coverage.capped ? ' (fetch capped at 300 — partial coverage)' : ''}`
           : 'n/a'}
+        {' · sweep='}
+        {data?.sweep ? `${data.sweep.staleCount} stale @ ${String(data.sweep.at).slice(0, 10)}` : 'none'}
       </footer>
     </main>
   );
