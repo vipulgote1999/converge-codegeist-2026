@@ -77,6 +77,7 @@ try {
   await expectVisible(page, page.getByText(/Signature overlap with ENG-214/), 'evidence chain rendered');
   await expectVisible(page, page.getByText(/Who knows this/), 'context holders section visible');
   await expectVisible(page, page.getByText(/promised 2026-12-01/), 'promise-missed signal visible on SUP-104 card');
+  await expectVisible(page, page.getByText(/ships 2026-12-05 vs promised/), 'promise-at-risk slip visible on SUP-104 card');
   await expectVisible(page, page.getByText(/promised 2026-12-15/), 'due-soon signal visible on SUP-101 card');
 
   // Hero screenshot for the Devpost gallery (clean first-screen state).
