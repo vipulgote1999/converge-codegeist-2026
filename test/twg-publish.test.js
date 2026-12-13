@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { packetToDocumentObject } from '../src/twg/publish.js';
+import { packetToDocumentObject, storeConnection, TWG_CONNECTION_KEY } from '../src/twg/publish.js';
 import { getSampleWorkspace } from '../src/engine/sample.js';
 import { clusterRequests } from '../src/engine/cluster.js';
 import { rankSuspects } from '../src/engine/rank.js';
@@ -34,4 +34,31 @@ test('packetToDocumentObject: TWG Document shape with receipt text + workspace p
   assert.equal(doc['atlassian:document'].content.mimeType, 'text/plain');
   assert.ok(doc['atlassian:document'].content.text.includes('Converge evidence packet'));
   assert.ok(doc['atlassian:document'].content.text.includes('Receipt-ID: #'));
+});
+
+const fakeKvs = () => {
+  const m = new Map();
+  return {
+    map: m,
+    async get(k) { return m.get(k) || null; },
+    async set(k, v) { m.set(k, v); },
+    async delete(k) { m.delete(k); },
+  };
+};
+
+test('storeConnection: CREATED stores, DELETED clears, incomplete payloads ignored', async () => {
+  const kvs = fakeKvs();
+  const rec = await storeConnection(kvs, {
+    action: 'CREATED',
+    connectionId: 'conn-1',
+    configProperties: { projectKey: 'CONVERGEDE' },
+  });
+  assert.equal(rec.connectionId, 'conn-1');
+  assert.equal(kvs.map.get(TWG_CONNECTION_KEY).projectKey, 'CONVERGEDE');
+
+  assert.equal(await storeConnection(kvs, { action: 'CREATED', connectionId: 'x' }), null);
+  assert.equal(kvs.map.get(TWG_CONNECTION_KEY).connectionId, 'conn-1', 'incomplete payload does not clear');
+
+  assert.equal(await storeConnection(kvs, { action: 'DELETED', connectionId: 'conn-1' }), null);
+  assert.equal(kvs.map.has(TWG_CONNECTION_KEY), false);
 });
