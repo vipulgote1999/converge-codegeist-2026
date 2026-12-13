@@ -105,6 +105,42 @@ export function buildDigestText({ clusters = [], packets = {}, sweep = null, sta
 }
 
 /**
+ * Release-notes draft grouped by fix version (cycle 22), from outcome
+ * verdicts: verified bugs under Shipped, still-open listed separately,
+ * can't-check called out honestly. Same Receipt-ID pinning as receipts.
+ */
+export function buildReleaseNotesText(outcomes = [], generatedAt = null) {
+  const byVersion = new Map();
+  for (const o of outcomes) {
+    const v = o.version || 'no version';
+    if (!byVersion.has(v)) byVersion.set(v, []);
+    byVersion.get(v).push(o);
+  }
+  const lines = ['Release notes draft (from Converge outcome check)', ''];
+  if (!byVersion.size) lines.push('No fix-version outcomes to report yet.');
+  for (const [version, list] of [...byVersion.entries()].sort((a, b) => a[0].localeCompare(b[0]))) {
+    lines.push(`## ${version}`);
+    const shipped = list.filter((o) => o.verdict === 'verified');
+    const open = list.filter((o) => o.verdict === 'still-open');
+    const unknown = list.filter((o) => o.verdict === 'cannot-check');
+    lines.push('Shipped:');
+    if (shipped.length) for (const o of shipped) lines.push(`- ${o.bugKey}`);
+    else lines.push('- none yet');
+    if (open.length) {
+      lines.push('Still open:');
+      for (const o of open) lines.push(`- ${o.bugKey} — ${o.detail}`);
+    }
+    if (unknown.length) {
+      lines.push("Can't verify yet:");
+      for (const o of unknown) lines.push(`- ${o.bugKey} — ${o.detail}`);
+    }
+    lines.push('');
+  }
+  if (generatedAt) lines.push(`Generated: ${generatedAt}`);
+  return withReceiptId(lines.join('\n'));
+}
+
+/**
  * Markdown variant of the packet receipt (cycle 11): structured for pasting
  * into coding agents / docs. Same data, same hash pinning as plain text.
  */
