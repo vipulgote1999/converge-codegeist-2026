@@ -148,6 +148,9 @@
 - **Cycle 40 (2026-12-13) — DEVELOPMENT ONLY:** handover checklist per
   packet (owner/evidence/promise/freshness/drift/next step). Dev badge
   `2.5.0+1a9d493`.
+- **Cycle 41 (2026-12-13) — DEVELOPMENT ONLY:** unified activity ledger
+  (audit + outcome transitions + sweep, chronological). Dev badge
+  `2.5.0+29143c5`.
 - **Cycle 39 (2026-12-13) — DEVELOPMENT ONLY:** Monte Carlo absence
   rehearsal (seeded 1000-run full-loss probabilities). Dev badge
   `2.5.0+34e6201`.
