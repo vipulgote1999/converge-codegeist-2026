@@ -21,6 +21,18 @@
    enable the tools, then connect an MCP client to
    `https://mcp.atlassian.com/forge/<appId>`.
 
+## Deployment status (2026-12-13)
+
+- App **Converge** created under Developer Space "Vipul Dev"
+  (`7e483363-5cb1-4f93-93bb-66bd66a6645c`); app id
+  `89de854b-aa06-4617-b863-e6d8944ae5bc`.
+- `forge lint` → **No issues found** (after adding the required issuePanel icon).
+- **Production deploy v2.0.0 succeeded** (`forge deploy list` shows Success,
+  2026-12-13T13:56:57Z); eligible for Runs on Atlassian.
+- Console: https://developer.atlassian.com/console/myapps/89de854b-aa06-4617-b863-e6d8944ae5bc/manage/distribution
+- Remaining: enable Distribution → Sharing (anyone with link, Jira) in the
+  console to mint the judge install link, then clean-site rehearsal.
+
 ## For the team — production deploy checklist (Task 8, needs Atlassian login)
 
 Prereqs on the deploy machine: Node 22.24+ (CLI 16.1 requires ^22.23.4),
