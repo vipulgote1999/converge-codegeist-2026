@@ -371,6 +371,16 @@ Every adopted idea below is implemented from scratch in Converge's engine.
   needed since our sweep already runs daily. Production promotion still
   gated on user admin-configuration verification on the dev install.
 
+## Cycle 32 adopted (2026-12-13, v2.32.0) + OmniGuard reviewed
+
+- **Fail-closed release gate** (MedTrace's blocked-while-incomplete gate
+  concept, our rules): `releaseGate(outcomes, coverage)` → BLOCKED
+  (partial coverage at the 300-fetch cap, or any still-open outcome),
+  UNKNOWN (only can't-check data), CLEAR (tracked fixes verified).
+  Shown in the outcome section + digest. OmniGuard reviewed (MIT):
+  rescan-verification principle already maps to our cannot-check verdict;
+  no further build.
+
 ## Explicitly not adopted (recorded for later cycles)
 
 - Decision registry / TWG connector publishing (Precedent's core) — heavy,
