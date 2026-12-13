@@ -153,6 +153,14 @@ test('releaseGate: blocked on capped/still-open, unknown on unchecked, clear whe
   assert.equal(releaseGate(unchecked, {}).status, 'unknown');
   assert.equal(releaseGate([], {}).status, 'unknown');
   assert.equal(releaseGate([...verified, ...unchecked], {}).status, 'unknown');
+
+  const excepted = [{ bugKey: 'B-9', version: 'v9', verdict: 'still-open' }];
+  const active = { 'B-9': { until: '2026-12-20' } };
+  const expired = { 'B-9': { until: '2026-12-01' } };
+  const gateActive = releaseGate(excepted, {}, active, '2026-12-13');
+  assert.equal(gateActive.status, 'clear');
+  assert.ok(gateActive.detail.includes('explained exception'));
+  assert.equal(releaseGate(excepted, {}, expired, '2026-12-13').status, 'blocked');
 });
 
 test('cluster: promise-missed fires only for past duedate + not done', () => {
