@@ -32,6 +32,8 @@ test('receipt: contains header, chain with evidence, verdict, holders, stamp', (
   assert.ok(text.includes('Who knows this'));
   assert.ok(text.includes('maya'));
   assert.ok(text.includes('Verified against: PR-812'));
+  assert.ok(text.includes('Handover checklist:'));
+  assert.ok(text.includes('- [x] Owner identified: maya'));
   assert.ok(text.includes('Generated: 2026-12-13T10:00:00Z'));
 });
 
