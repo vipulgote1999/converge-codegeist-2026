@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import ClusterInbox from './components/ClusterInbox.jsx';
 import WhatIfPanel from './components/WhatIfPanel.jsx';
 import evalBaseline from '../../../eval/baseline.json';
-import { buildDigestText } from '../../../src/engine/receipt.js';
+import { buildDigestText, buildReleaseNotesText } from '../../../src/engine/receipt.js';
 import { blastRadius } from '../../../src/engine/blast.js';
 import PacketView from './components/PacketView.jsx';
 import SampleBanner from './components/SampleBanner.jsx';
@@ -456,6 +456,19 @@ export default function App() {
             ))}
           </ul>
         </section>
+      )}
+      {mode !== 'panel' && data?.outcomes?.length > 0 && (
+        <details style={{ margin: '8px 0 16px' }}>
+          <summary style={{ cursor: 'pointer', fontWeight: 600 }}>Release notes draft (copyable)</summary>
+          <textarea
+            readOnly
+            aria-label="Release notes draft plain text"
+            rows={10}
+            onFocus={(e) => e.target.select()}
+            style={{ width: '100%', fontFamily: 'monospace', fontSize: 12, padding: 8, marginTop: 6 }}
+            value={buildReleaseNotesText(data.outcomes, data?.generatedAt || null)}
+          />
+        </details>
       )}
       <PacketView
         packet={packet}
