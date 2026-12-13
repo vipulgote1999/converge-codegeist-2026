@@ -334,6 +334,27 @@ test('exceptions: set validates + persists, dashboard surfaces map, clear remove
   assert.equal(dash2.exceptions['ENG-214'], undefined);
 });
 
+test('escalate idempotency: repeat escalate posts nothing twice (sample + live)', async () => {
+  // Sample path
+  const svc = createService({ jiraClient: fakeClient(), kvs: fakeKvs() });
+  const first = await svc.escalate({ requestKey: 'SUP-101', projectKey: 'sample', actor: 'a' });
+  assert.equal(first.alreadyApplied, undefined);
+  const second = await svc.escalate({ requestKey: 'SUP-101', projectKey: 'sample', actor: 'a' });
+  assert.equal(second.alreadyApplied, true);
+  const dash = await svc.getDashboard('sample');
+  assert.equal(dash.recentActions.filter((a) => a.action === 'escalate').length, 1);
+
+  // Live path
+  const client = fakeClient({ items: liveItems });
+  const live = createService({ jiraClient: client, kvs: fakeKvs() });
+  const l1 = await live.escalate({ requestKey: 'SUP-1', projectKey: 'ABC' });
+  assert.equal(l1.sample, false);
+  const commentsAfterFirst = client.calls.filter((c) => c.startsWith('comment:')).length;
+  const l2 = await live.escalate({ requestKey: 'SUP-1', projectKey: 'ABC' });
+  assert.equal(l2.alreadyApplied, true);
+  assert.equal(client.calls.filter((c) => c.startsWith('comment:')).length, commentsAfterFirst);
+});
+
 test('normalizeIssue: ADF text flattened, comment bodies dropped, authors kept', () => {
   const raw = {
     key: 'SUP-7',
