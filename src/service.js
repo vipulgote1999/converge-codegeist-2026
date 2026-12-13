@@ -98,13 +98,23 @@ export function createService({ jiraClient, kvs, now = () => Date.now(), teamwor
     }
   }
   const ALLOWED_STALE_DAYS = [7, 14, 30];
-  async function getStaleDays(projectKey) {
+  async function getSettingsRecord(projectKey) {
     try {
       const rec = kvs ? await kvs.get(`baton:settings:${projectKey || 'sample'}`) : null;
-      return ALLOWED_STALE_DAYS.includes(rec?.staleDays) ? rec.staleDays : 14;
+      return rec && typeof rec === 'object' && !Array.isArray(rec) ? rec : {};
     } catch {
-      return 14;
+      return {};
     }
+  }
+
+  async function getStaleDays(projectKey) {
+    const rec = await getSettingsRecord(projectKey);
+    return ALLOWED_STALE_DAYS.includes(rec.staleDays) ? rec.staleDays : 14;
+  }
+
+  async function getAgentWrites(projectKey) {
+    const rec = await getSettingsRecord(projectKey);
+    return rec.agentWrites !== false;
   }
 
   // Append-only audit trail for writes (cycle 10). Best-effort: recording
@@ -202,6 +212,7 @@ export function createService({ jiraClient, kvs, now = () => Date.now(), teamwor
         outcomes: outcomes || [],
         recentActions: await getRecentActions(),
         staleDays: staleDays ?? 14,
+        agentWrites: await getAgentWrites(projectKey),
         availability: availability || {},
         sweep,
         ...twg,
@@ -237,6 +248,9 @@ export function createService({ jiraClient, kvs, now = () => Date.now(), teamwor
       const ws = getSampleWorkspace();
       const inSample =
         !projectKey || projectKey === 'sample' || ws.requests.some((r) => r.key === requestKey);
+      if (!(await getAgentWrites(projectKey))) {
+        return { blocked: true, reason: 'agent-writes-disabled', sample: inSample, bugKey: bugKey || null, linkedRequests: [], commentIds: [] };
+      }
       if (inSample) {
         const linkedRequests = ws.requests
           .filter((r) => r.area === 'checkout')
@@ -308,6 +322,9 @@ export function createService({ jiraClient, kvs, now = () => Date.now(), teamwor
         ws.requests.some((r) => r.key === issueKey) ||
         ws.bugs.some((b) => b.key === issueKey);
 
+      if (!(await getAgentWrites(projectKey))) {
+        return { blocked: true, reason: 'agent-writes-disabled', sample: inSample, nudged: false, issueKey };
+      }
       const cooldownKey = `baton:nudge:${issueKey}`;
       // Cooldown is best-effort: a KVS failure must never block a legitimate
       // nudge (degrade to no-record rather than throw).
@@ -391,9 +408,25 @@ export function createService({ jiraClient, kvs, now = () => Date.now(), teamwor
       const key = projectKey || 'sample';
       if (key !== 'sample') await jiraClient.getProject(key);
       try {
-        if (kvs) await kvs.set(`baton:settings:${key}`, { staleDays: days, at: now() });
+        if (kvs) {
+          const rec = await getSettingsRecord(key);
+          await kvs.set(`baton:settings:${key}`, { ...rec, staleDays: days, at: now() });
+        }
       } catch { /* best-effort persistence */ }
       return { projectKey: key, staleDays: days };
+    },
+
+    async setAgentWrites(projectKey, enabled) {
+      if (typeof enabled !== 'boolean') throw new Error('enabled must be a boolean');
+      const key = projectKey || 'sample';
+      if (key !== 'sample') await jiraClient.getProject(key);
+      try {
+        if (kvs) {
+          const rec = await getSettingsRecord(key);
+          await kvs.set(`baton:settings:${key}`, { ...rec, agentWrites: enabled, at: now() });
+        }
+      } catch { /* best-effort persistence */ }
+      return { projectKey: key, agentWrites: enabled };
     },
 
     /**
