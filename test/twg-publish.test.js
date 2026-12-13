@@ -8,7 +8,9 @@ import { buildPacket } from '../src/engine/packet.js';
 
 test('packetToDocumentObject: TWG Document shape with receipt text + workspace perms', () => {
   const ws = getSampleWorkspace();
-  const cluster = clusterRequests(ws.requests, ws.bugs)[0];
+  const cluster = clusterRequests(ws.requests, ws.bugs, '2026-12-13T09:00:00Z').find((c) =>
+    c.requestKeys.includes('SUP-101'),
+  );
   const bug = ws.bugs.find((b) => b.key === cluster.matchedBugKey) || null;
   const packet = buildPacket({
     cluster,
