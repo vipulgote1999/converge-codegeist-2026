@@ -74,6 +74,30 @@ export default function App() {
 
   useEffect(() => {
     (async () => {
+      // Local panel simulation: ?panel=<ISSUEKEY> renders the issue-panel
+      // branch against the local engine (e2e + screenshots, cycle 18).
+      const panelKey = new URLSearchParams(window.location.search).get('panel');
+      if (panelKey) {
+        try {
+          const d = await computeLocal();
+          const cluster =
+            d.clusters.find((c) => c.requestKeys.includes(panelKey)) ||
+            d.clusters.find((c) => c.matchedBugKey === panelKey) ||
+            null;
+          setMode('panel');
+          setPanelCluster(cluster);
+          setPanelPacket(cluster ? d.packets[cluster.id] : null);
+          setData({
+            ...d,
+            clusters: cluster ? [cluster] : [],
+            packets: cluster ? { [cluster.id]: d.packets[cluster.id] } : {},
+          });
+          setSelectedId(cluster?.id || null);
+        } catch (e) {
+          setError(String(e?.message || e));
+        }
+        return;
+      }
       try {
         const bridge = await import('@forge/bridge');
         const ctx = await bridge.getContext();
