@@ -493,6 +493,16 @@ Every adopted idea below is implemented from scratch in Converge's engine.
 - Fault Line (chaos drills) and Physis (impact analysis) reviewed:
   overlaps what-if/Monte Carlo/packet evidence already shipped; no build.
 
+## Cycle 44 adopted (2026-12-13, submission asset)
+
+- **Demo B-roll recording, fixed** (closes the cycle-25 gap): install the
+  Playwright ffmpeg build matching playwright-core (the 1011→1013 symlink
+  silently produced no WebM), record the full demo flow headlessly,
+  verify with ffprobe + a decoded frame. TwinForm (ServiceNow parity)
+  and Mise-en-place (kitchen governance) reviewed — parity proving is
+  already our eval/preflight pattern; vertical sample packs don't fit
+  our Business Teams category. No build from either.
+
 ## Explicitly not adopted (recorded for later cycles)
 
 - Decision registry / TWG connector publishing (Precedent's core) — heavy,
