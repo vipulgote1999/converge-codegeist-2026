@@ -10,6 +10,7 @@ import { escalationReadiness } from '../src/engine/readiness.js';
 import { simulateAbsenceRisk } from '../src/engine/montecarlo.js';
 import { decisionImpact } from '../src/engine/drift.js';
 import { buildHandoverChecklist } from '../src/engine/handover.js';
+import { buildLedger } from '../src/engine/ledger.js';
 import { verifyOutcomes, releaseGate } from '../src/engine/outcome.js';
 
 const requests = [
@@ -308,6 +309,23 @@ test('handover: checklist derives ok/watch/missing from packet signals', () => {
   const bare = buildHandoverChecklist({ chain: [{}], contextHolders: [], driftSignals: [] }, { signals: [] });
   assert.equal(bare.items.find((i) => i.label === 'Owner identified').status, 'missing');
   assert.equal(bare.items.find((i) => i.label === 'Evidence chain complete').status, 'watch');
+});
+
+test('ledger: merges actions/events/sweep chronologically, newest first', () => {
+  const ledger = buildLedger({
+    actions: [
+      { at: '2026-12-13T10:00:00Z', action: 'escalate', issueKeys: ['A-1'], bugKey: 'B-1', actor: 'acct-1' },
+      { at: '2026-12-11T10:00:00Z', action: 'nudge', issueKeys: ['A-2'], actor: 'acct-2', sample: true },
+    ],
+    events: [{ at: '2026-12-12T09:00:00Z', bugKey: 'B-9', from: 'verified', to: 'still-open' }],
+    sweep: { at: '2026-12-13T09:00:00Z', staleCount: 2 },
+  });
+  assert.equal(ledger.length, 4);
+  assert.ok(ledger[0].label.includes('escalate A-1 -> B-1 by acct-1'));
+  assert.ok(ledger[1].label.includes('daily sweep: 2 stale'));
+  assert.ok(ledger[2].label.includes('outcome B-9: verified -> still-open'));
+  assert.ok(ledger[3].label.includes('(sample)'));
+  assert.deepEqual(buildLedger({}), []);
 });
 
 test('packet: chain carries evidence at every hop; drift + holders present', () => {
