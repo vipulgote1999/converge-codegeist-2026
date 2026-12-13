@@ -61,7 +61,7 @@ export function buildReceiptText({ packet, cluster, generatedAt = null } = {}) {
  * Dashboard-level sweep digest (cycle 9): stale clusters + holder workload
  * as one copyable text block for standups/handover notes.
  */
-export function buildDigestText({ clusters = [], packets = {}, sweep = null, staleDays = 14, generatedAt = null } = {}) {
+export function buildDigestText({ clusters = [], packets = {}, sweep = null, staleDays = 14, generatedAt = null, outcomes = [] } = {}) {
   const stale = clusters.filter((c) => c.signals?.some((s) => s.type === 'stale-cluster'));
   const lines = [];
   lines.push('Converge sweep digest');
@@ -83,6 +83,13 @@ export function buildDigestText({ clusters = [], packets = {}, sweep = null, sta
     lines.push('Suspect blast radius (top suspect per cluster):');
     for (const b of blast) {
       lines.push(`- ${b.ref}: ${b.clusterCount} cluster(s), ${b.requestCount} request(s)`);
+    }
+  }
+  if (outcomes?.length) {
+    lines.push('');
+    lines.push('Post-release outcomes:');
+    for (const o of outcomes) {
+      lines.push(`- ${o.bugKey} (${o.version || 'no version'}): ${o.verdict} — ${o.detail}`);
     }
   }
   const workload = collectPeopleWithLoad(packets);
