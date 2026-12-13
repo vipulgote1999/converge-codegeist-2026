@@ -637,7 +637,10 @@ export default function App() {
           {verifyResult && (
             <p role="status" style={{ fontSize: 14 }}>
               {verifyResult.status === 'match' &&
-                `✓ Receipt verified — Receipt-ID #${verifyResult.actualId} matches its content.`}
+                `✓ Receipt verified — Receipt-ID #${verifyResult.actualId} matches its content.` +
+                  (verifyResult.generatedAt
+                    ? ` Generated ${verifyResult.generatedAt} (${verifyResult.fresh ? 'fresh <24h' : 'stale >24h — re-generate before relying'}).`
+                    : '')}
               {verifyResult.status === 'mismatch' &&
                 `✗ Mismatch — content hashes to #${verifyResult.expectedId}, receipt claims #${verifyResult.actualId}.`}
               {verifyResult.status === 'no-id' &&
