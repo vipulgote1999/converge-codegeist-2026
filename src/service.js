@@ -185,6 +185,14 @@ export function createService({ jiraClient, kvs, now = () => Date.now(), teamwor
     }
   }
 
+  async function getEffect(key) {
+    try { return kvs ? await kvs.get(key) : null; } catch { return null; }
+  }
+
+  async function setEffect(key, value) {
+    try { if (kvs) await kvs.set(key, value); } catch { /* best-effort */ }
+  }
+
   async function loadWorkspace(projectKey) {
     if (!projectKey || projectKey === 'sample') {
       const ws = getSampleWorkspace();
@@ -302,6 +310,11 @@ export function createService({ jiraClient, kvs, now = () => Date.now(), teamwor
         const linkedRequests = ws.requests
           .filter((r) => r.area === 'checkout')
           .map((r) => r.key);
+        const effectKey = `baton:effect:escalate:${bugKey || 'ENG-214'}:${[...linkedRequests].sort().join(',')}`;
+        if (await getEffect(effectKey)) {
+          return { sample: true, alreadyApplied: true, bugKey: bugKey || 'ENG-214', linkedRequests, commentIds: [] };
+        }
+        await setEffect(effectKey, { at: new Date(now()).toISOString(), actor: actor || 'unknown' });
         await recordAudit({
           action: 'escalate',
           issueKeys: linkedRequests,
@@ -333,6 +346,11 @@ export function createService({ jiraClient, kvs, now = () => Date.now(), teamwor
         });
       }
 
+      const effectKey = `baton:effect:escalate:${targetBugKey}:${[...cluster.requestKeys].sort().join(',')}`;
+      if (await getEffect(effectKey)) {
+        return { sample: false, alreadyApplied: true, bugKey: targetBugKey, linkedRequests: cluster.requestKeys, commentIds: [] };
+      }
+
       const commentIds = [];
       for (const key of cluster.requestKeys) {
         if (key !== targetBugKey) {
@@ -344,6 +362,7 @@ export function createService({ jiraClient, kvs, now = () => Date.now(), teamwor
         );
         if (res?.id) commentIds.push(res.id);
       }
+      await setEffect(effectKey, { at: new Date(now()).toISOString(), actor: actor || 'unknown' });
       await recordAudit({
         action: 'escalate',
         issueKeys: cluster.requestKeys,
