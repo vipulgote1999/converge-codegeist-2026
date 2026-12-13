@@ -5,6 +5,7 @@ import { clusterRequests } from '../src/engine/cluster.js';
 import { rankSuspects } from '../src/engine/rank.js';
 import { buildPacket } from '../src/engine/packet.js';
 import { simulateAbsence, collectPeople, collectPeopleWithLoad } from '../src/engine/whatif.js';
+import { blastRadius } from '../src/engine/blast.js';
 
 const requests = [
   {
@@ -139,6 +140,25 @@ test('packet: chain carries evidence at every hop; drift + holders present', () 
   assert.ok(packet.contextHolders.some((h) => h.person === 'maya' && h.question.includes('maya') === false));
   assert.ok(packet.contextHolders[0].question.length > 10);
   assert.equal(packet.verifiedStamp.against, 'PR-812');
+});
+
+test('blastRadius: groups clusters by top suspect, ignores suspect-less packets', () => {
+  const clusters = [
+    { id: 'c-1', requestKeys: ['A-1', 'A-2'], matchedBugKey: 'B-1' },
+    { id: 'c-2', requestKeys: ['A-3'], matchedBugKey: 'B-2' },
+    { id: 'c-3', requestKeys: ['A-4'], matchedBugKey: null },
+  ];
+  const packets = {
+    'c-1': { verifiedStamp: { against: 'PR-1' } },
+    'c-2': { verifiedStamp: { against: 'PR-1' } },
+    'c-3': { verifiedStamp: { against: null } },
+  };
+  const blast = blastRadius(clusters, packets);
+  assert.equal(blast.length, 1);
+  assert.equal(blast[0].ref, 'PR-1');
+  assert.equal(blast[0].clusterCount, 2);
+  assert.equal(blast[0].requestCount, 3);
+  assert.deepEqual(blast[0].bugKeys, ['B-1', 'B-2']);
 });
 
 test('whatif: assignee-only absence is partial, all holders out is full, none out is clean', () => {
