@@ -148,6 +148,8 @@
 - **Cycle 40 (2026-12-13) — DEVELOPMENT ONLY:** handover checklist per
   packet (owner/evidence/promise/freshness/drift/next step). Dev badge
   `2.5.0+1a9d493`.
+- **Cycle 42 (2026-12-13) — DEVELOPMENT ONLY:** outcome exceptions
+  (time-boxed accepted gaps; gate blocks only on unexplained).
 - **Cycle 41 (2026-12-13) — DEVELOPMENT ONLY:** unified activity ledger
   (audit + outcome transitions + sweep, chronological). Dev badge
   `2.5.0+29143c5`.
