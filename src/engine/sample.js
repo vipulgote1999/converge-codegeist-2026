@@ -38,6 +38,7 @@ export function getSampleWorkspace() {
       area: 'identity',
       issueType: 'Service Request',
       createdAt: '2026-12-10T12:05:00Z',
+      updatedAt: '2026-11-20T12:05:00Z', // stale on purpose: demo nudges (cycle 2)
     },
   ];
 
