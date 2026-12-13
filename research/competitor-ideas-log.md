@@ -244,6 +244,14 @@ Every adopted idea below is implemented from scratch in Converge's engine.
   (missing version/status data). Pure engine fn, computed in `analyze`,
   rendered as a dashboard section + digest lines.
 
+## Cycle 20 adopted (2026-12-13, v2.24.0)
+
+- **Promise-missed signal** (census whitespace: customer promises/support
+  dates ~4 entries; our engine logic): a cluster whose request duedate has
+  passed while not done gains a `promise-missed` signal with days overdue,
+  and becomes nudge-eligible alongside stale clusters. Normalizer now
+  carries `duedate`; sample + seed data carry a missed promise on SUP-104.
+
 ## Explicitly not adopted (recorded for later cycles)
 
 - Decision registry / TWG connector publishing (Precedent's core) — heavy,
