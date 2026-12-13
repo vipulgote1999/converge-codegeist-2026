@@ -68,7 +68,7 @@ async function main() {
     recordVideo: { dir: RAW_DIR, size: { width: 1280, height: 800 } },
   });
   const page = await context.newPage();
-  const beat = async (label, fn, pause = 1600) => {
+  const beat = async (label, fn, pause = 2800) => {
     console.log(`[demo] ${label}`);
     await fn();
     await sleep(pause);
@@ -77,9 +77,11 @@ async function main() {
   await beat('open dashboard (sample workspace)', async () => {
     await page.goto(URL, { waitUntil: 'networkidle', timeout: 30000 });
     await page.getByRole('heading', { name: 'Evidence packet' }).waitFor({ state: 'visible', timeout: 20000 });
-  }, 2200);
+  }, 3600);
 
   await beat('expand first evidence receipt', async () => {
+    // Attention ordering puts SUP-104 first; select the checkout cluster.
+    await page.locator('button', { hasText: 'SUP-101, SUP-102' }).click();
     await page.locator('summary', { hasText: 'Evidence — SUP-101' }).click();
   });
 
@@ -89,7 +91,7 @@ async function main() {
     await sleep(1200);
     await page.locator('#converge-confirm-escalate').click();
     await page.getByText(/Escalated: bug/).waitFor({ state: 'visible', timeout: 10000 });
-  }, 2000);
+  }, 3200);
 
   await beat('select stale SUP-104 cluster and nudge', async () => {
     await page.locator('button', { hasText: 'SUP-104 ·' }).click();
@@ -99,7 +101,7 @@ async function main() {
     await page.locator('#converge-confirm-nudge').waitFor({ state: 'visible', timeout: 10000 });
     await page.locator('#converge-confirm-nudge').click();
     await page.getByText(/Nudged SUP-104/).waitFor({ state: 'visible', timeout: 10000 });
-  }, 2000);
+  }, 3200);
 
   await beat('what-if: simulate maya+omar+priya away', async () => {
     await page.locator('#whatif-person-maya').scrollIntoViewIfNeeded();
@@ -107,13 +109,13 @@ async function main() {
     await page.locator('#whatif-person-omar').click();
     await page.locator('#whatif-person-priya').click();
     await page.getByText(/All 3 knowledge holders/).waitFor({ state: 'visible', timeout: 10000 });
-  }, 2000);
+  }, 3200);
 
   await beat('copyable receipt: markdown format', async () => {
     await page.locator('summary', { hasText: 'Copyable receipt' }).scrollIntoViewIfNeeded();
     await page.locator('summary', { hasText: 'Copyable receipt' }).click();
     await page.locator('#receipt-format-markdown').click();
-  }, 2200);
+  }, 3600);
 
   await beat('back to top: dashboard hero', async () => {
     await page.evaluate(() => window.scrollTo(0, 0));
