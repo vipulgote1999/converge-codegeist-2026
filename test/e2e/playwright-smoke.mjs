@@ -84,6 +84,15 @@ try {
   await expectVisible(page, page.getByText(/Escalated: bug/), 'escalation result visible');
   await expectVisible(page, page.getByText(/nothing was written/), 'sample-mode no-write notice visible');
 
+  // Cycle 2: stale cluster (SUP-104, quiet since Nov 20) exposes the nudge.
+  await page.locator('button', { hasText: 'SUP-104 ·' }).click();
+  console.log('  ok - selected stale SUP-104 cluster');
+  await expectVisible(page, page.locator('#converge-nudge'), 'nudge button appears for stale cluster');
+  await page.locator('#converge-nudge').click();
+  await expectVisible(page, page.locator('#converge-confirm-nudge'), 'nudge confirm appears');
+  await page.locator('#converge-confirm-nudge').click();
+  await expectVisible(page, page.getByText(/Nudged SUP-104/), 'nudge result visible');
+
   await page.screenshot({ path: SHOT, fullPage: true });
   console.log(`[e2e] PASS — screenshot: ${SHOT}`);
 } finally {
