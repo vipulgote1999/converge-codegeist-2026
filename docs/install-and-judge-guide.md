@@ -55,6 +55,11 @@
   KVS rate limit). Lint caught a >255-char action description en route —
   fixed before deploy. UI badge remains `2.5.0+80152c6` (UI code unchanged
   since that build; manifest/service-only delta).
+- **v2.8.0 (competitor cycle 3, 2026-12-13):** daily scheduled staleness
+  sweep (`scheduledTrigger`, app context) storing keys-only stale records
+  per project in KVS; dashboard shows "Daily sweep: N stale clusters" in
+  live mode once the first run lands (trigger starts ~5 min after deploy,
+  then daily). UI badge `2.5.0+621cd51`.
 
 ## For the team — production deploy checklist (Task 8, needs Atlassian login)
 
