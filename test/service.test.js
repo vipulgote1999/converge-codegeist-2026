@@ -79,6 +79,20 @@ test('escalate sample mode: performs no writes', async () => {
   assert.equal(client.calls.length, 0);
 });
 
+test('live mode: plain Jira Task items cluster and match bugs (not just JSM requests)', async () => {
+  const items = [
+    { key: 'ABC-1', summary: 'Checkout payment timeout', description: 'payment timeout checkout', org: 'Acme', area: 'checkout', issueType: 'Task', createdAt: '2026-12-10T09:00:00Z', fixVersions: [] },
+    { key: 'ABC-2', summary: 'Checkout fails payment timeout', description: 'checkout payment timeout', org: 'Globex', area: 'checkout', issueType: 'Story', createdAt: '2026-12-10T10:00:00Z', fixVersions: [] },
+    { key: 'ABC-9', summary: 'Payment gateway checkout timeout', description: 'checkout payment timeout gateway', org: null, area: 'checkout', issueType: 'Bug', assignee: 'maya', commenters: [], createdAt: '2026-12-11T08:00:00Z', fixVersions: [] },
+  ];
+  const svc = createService({ jiraClient: fakeClient({ items }), kvs: fakeKvs() });
+  const dash = await svc.getDashboard('ABC');
+  const cluster = dash.clusters.find((c) => c.requestKeys.includes('ABC-1'));
+  assert.ok(cluster, 'task cluster exists');
+  assert.ok(cluster.requestKeys.includes('ABC-2'));
+  assert.equal(cluster.matchedBugKey, 'ABC-9');
+});
+
 test('normalizeIssue: ADF text flattened, comment bodies dropped, authors kept', () => {
   const raw = {
     key: 'SUP-7',
