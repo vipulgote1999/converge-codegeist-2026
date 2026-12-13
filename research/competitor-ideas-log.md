@@ -161,6 +161,17 @@ Every adopted idea below is implemented from scratch in Converge's engine.
   over their own body, so a pasted receipt is verifiably unedited.
 - TWG write connector remains deferred per the cycle-7 spike.
 
+## Cycle 12 adopted (2026-12-13, dev-side + docs)
+
+- **Eval suite expansion** (continuing cycle 6's Precedent-eval thread):
+  four adversarial cases — billing-vs-checkout near-miss (shared generic
+  "payment"), exact duplicates across orgs, performance near-miss
+  (dashboard vs API slowness), and a weak-but-correct match for
+  calibration. Perfect scores on 5 tiny cases prove little; 9 cases with
+  deliberate near-misses is a more honest gate.
+- **Repo README** for reviewers: architecture, quickstart, provenance
+  (concepts inspired, no competitor code copied — see this log).
+
 ## Explicitly not adopted (recorded for later cycles)
 
 - Decision registry / TWG connector publishing (Precedent's core) — heavy,
