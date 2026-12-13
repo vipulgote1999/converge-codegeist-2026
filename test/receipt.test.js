@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildReceiptText } from '../src/engine/receipt.js';
+import { buildReceiptText, buildDigestText } from '../src/engine/receipt.js';
 import { getSampleWorkspace } from '../src/engine/sample.js';
 import { clusterRequests } from '../src/engine/cluster.js';
 import { rankSuspects } from '../src/engine/rank.js';
@@ -41,6 +41,32 @@ test('receipt: drift section only when drift signals exist', () => {
   const text = buildReceiptText({ packet, cluster });
   assert.ok(text.includes('Decision drift:'));
   assert.ok(text.includes('CONF-88'));
+});
+
+test('digest: lists stale clusters + workload, handles empty inputs', () => {
+  const ws = getSampleWorkspace();
+  const clusters = clusterRequests(ws.requests, ws.bugs, '2026-12-13T09:00:00Z');
+  const packets = {};
+  for (const c of clusters) {
+    packets[c.id] = buildPacket({
+      cluster: c,
+      bug: ws.bugs.find((b) => b.key === c.matchedBugKey) || null,
+      suspects: [],
+      links: ws.links,
+      requests: ws.requests,
+    });
+  }
+  const text = buildDigestText({
+    clusters,
+    packets,
+    staleDays: 14,
+    generatedAt: '2026-12-13T10:00:00Z',
+  });
+  assert.ok(text.startsWith('Converge sweep digest'));
+  assert.ok(text.includes('SUP-104'), 'stale password cluster listed');
+  assert.ok(text.includes('maya: 1 cluster(s), 1 as bug assignee'));
+  assert.ok(text.includes('Generated: 2026-12-13T10:00:00Z'));
+  assert.ok(buildDigestText({}).includes('No stale clusters'));
 });
 
 test('receipt: null packet degrades gracefully', () => {
