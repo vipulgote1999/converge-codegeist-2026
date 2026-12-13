@@ -1,0 +1,47 @@
+# Competitor ideas log — continuous improvement cycle 1 (2026-12-13)
+
+Policy (user-approved): steal small **concepts**, reimplement with our own
+logic/architecture. No codebase copying. MIT repos read for architecture
+ideas; no-licence repos are concepts-only (default all-rights-reserved).
+Every adopted idea below is implemented from scratch in Converge's engine.
+
+## Sources reviewed (READMEs fetched 2026-12-13)
+
+| Entry | Licence | Concepts noted |
+|---|---|---|
+| Precedent — github.com/demonjd2026-afk/precedent | MIT | Verbatim-quote grounding ("nothing recorded that cannot be quoted"); confidence floor with explicit silence ("checked N, found nothing"); human-confirmation before binding; daily staleness sweep; TWG connector publishing decisions; in-app eval scorecard |
+| Context Radar — github.com/wx123ai/context-radar | none (concepts only) | Stale-work radar (no update ≥ N days, grouped by assignee overload); one-click nudge with 7-day anti-spam in storage; configurable thresholds in project settings |
+| The Page Is Lying — github.com/himanshu748/the-page-is-lying | MIT | Claim verdicts (verified/contradicted/unknown) with file:line receipts; check receipt pins page version + indexed commit; partial-coverage disclosure; copyable plain-text receipt |
+| Keystone — github.com/adeelfalaksher/keystone-forge | MIT | (Cycle 0) sample workspace, pure engine, permission-before-cache — already adopted as patterns, reimplemented |
+| RampUp — github.com/Nourzm/rampup | none stated | Adaptive onboarding quizzes with calibrated question bank — roadmap only, doesn't fit escalation workflow in remaining days |
+
+## Adopted in cycle 1 (our implementations)
+
+1. **Match-quality labelling** (from Precedent's confidence floor, our logic):
+   clusters carry `matchQuality: strong|weak|none` from signature-overlap
+   confidence; weak matches are labelled in the UI instead of presented as
+   equals. Silence-as-outcome extends our existing "no bug matched" state.
+2. **Staleness signal** (from Context Radar, our logic): a cluster whose
+   latest activity is >14 days old gains a `stale-cluster` signal with the
+   day count, computed in the pure engine from `updatedAt` + injected `now`.
+   No nudge writes added (escalate comments already serve as the write-back).
+3. **Coverage transparency** (from The Page Is Lying, our logic): dashboard
+   returns `coverage {requests, bugs, capped}` (capped when the 300-issue
+   fetch limit binds) and the UI footer shows it — judges see when analysis
+   is partial instead of mistaking it for complete.
+4. **Parity fix found during review:** sample bugs now carry `fixVersions`
+   (mirroring the live normalizer), so site-mode sample packets include the
+   suspect-change hop exactly like local mode; the seed script sets the same
+   fixVersion on created bugs so live packets get a suspect hop too.
+5. **Decision-drift demo signal** (our original FollowThrough steal,
+   strengthened): sample workspace gains a contradicting decision link so
+   the packet's drift section is visible in the demo (Precedent's problem
+   space, our link-based mechanism — no decision extraction/registry).
+
+## Explicitly not adopted (recorded for later cycles)
+
+- Decision registry / TWG connector publishing (Precedent's core) — heavy,
+  and would collide with 5 "Precedent" entries + 28 decision-memory repos.
+- Scheduled daily sweeps — needs scheduled triggers + storage design; revisit post-freeze if time.
+- Nudge anti-spam storage, settings pages — Context Radar territory, low differentiation for us.
+- Onboarding quizzing (RampUp) — different product; revisit only as a post-hackathon direction.
