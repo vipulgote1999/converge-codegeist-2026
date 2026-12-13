@@ -8,7 +8,7 @@ const api = apiPkg.default || apiPkg;
 import { kvs } from '@forge/kvs';
 import { makeJiraClient } from './jira/client.js';
 import { createService } from './service.js';
-import { publishPackets } from './twg/publish.js';
+import { publishPackets, storeConnection, TWG_CONNECTION_KEY } from './twg/publish.js';
 import { tokenize } from './engine/signature.js';
 
 // @forge/api v8 requires Route objects (tagged-template `route` export);
@@ -155,6 +155,7 @@ export async function connectorValidate(event) {
 
 export async function connectorOnChange(event) {
   const p = unwrapConnectorEvent(event);
+  await storeConnection(kvs, p);
   if (p.action === 'DELETED') return { statusCode: 200 };
   const projectKey = String(p.configProperties?.projectKey || '').trim();
   if (!projectKey || !p.connectionId) return { statusCode: 200 };
@@ -169,10 +170,26 @@ export async function connectorOnChange(event) {
   return { statusCode: 200 };
 }
 
-export async function sweepStale() {
+export async function sweepStale(event = {}) {
   try {
     const result = await appService.runStalenessSweep();
     console.log('[converge-sweep]', JSON.stringify(result));
+    // Phase 2 (cycle 31): daily TWG re-publish when a connection exists.
+    try {
+      const conn = kvs ? await kvs.get(TWG_CONNECTION_KEY) : null;
+      if (conn?.connectionId && conn?.projectKey) {
+        const pub = await publishPackets({
+          connectionId: conn.connectionId,
+          projectKey: conn.projectKey,
+          cloudId: event?.context?.cloudId,
+          appId: '89de854b-aa06-4617-b863-e6d8944ae5bc',
+          getDashboard: (pk) => appService.getDashboard(pk),
+        });
+        console.log('[converge-twg] sweep republish', JSON.stringify(pub));
+      }
+    } catch (e) {
+      console.error('[converge-twg] sweep republish failed', e?.message);
+    }
     return result;
   } catch (e) {
     const message = String(e?.message || e);
