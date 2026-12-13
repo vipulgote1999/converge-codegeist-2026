@@ -4,6 +4,7 @@ import { extractSignature, termSimilarity } from '../src/engine/signature.js';
 import { clusterRequests } from '../src/engine/cluster.js';
 import { rankSuspects } from '../src/engine/rank.js';
 import { buildPacket } from '../src/engine/packet.js';
+import { simulateAbsence, collectPeople } from '../src/engine/whatif.js';
 
 const requests = [
   {
@@ -128,4 +129,34 @@ test('packet: chain carries evidence at every hop; drift + holders present', () 
   assert.ok(packet.contextHolders.some((h) => h.person === 'maya' && h.question.includes('maya') === false));
   assert.ok(packet.contextHolders[0].question.length > 10);
   assert.equal(packet.verifiedStamp.against, 'PR-812');
+});
+
+test('whatif: assignee-only absence is partial, all holders out is full, none out is clean', () => {
+  const clusters = clusterRequests(requests, bugs);
+  const packets = {};
+  for (const c of clusters) {
+    packets[c.id] = buildPacket({
+      cluster: c,
+      bug: bugs.find((b) => b.key === c.matchedBugKey) || null,
+      suspects: [],
+      requests,
+      links: [],
+    });
+  }
+  assert.deepEqual(collectPeople(packets), ['maya', 'omar']);
+
+  const none = simulateAbsence(clusters, packets, []);
+  assert.equal(none.affected.length, 0);
+  assert.equal(none.unaffectedCount, clusters.length);
+
+  const partial = simulateAbsence(clusters, packets, ['maya']);
+  const p = partial.affected.find((a) => a.matchedBugKey === 'ENG-9');
+  assert.ok(p, 'checkout cluster affected partially');
+  assert.equal(p.severity, 'partial');
+
+  const full = simulateAbsence(clusters, packets, ['maya', 'omar']);
+  const f = full.affected.find((a) => a.matchedBugKey === 'ENG-9');
+  assert.ok(f);
+  assert.equal(f.severity, 'full');
+  assert.ok(f.reason.includes('All 2'));
 });
