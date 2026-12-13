@@ -177,9 +177,15 @@ export function createService({ jiraClient, kvs, now = () => Date.now(), teamwor
         try {
           const rec = await kvs.get(`baton:sweep:${projectKey}`);
           if (rec?.at) {
+            let trend = [];
+            try {
+              const hist = await kvs.get(`baton:sweepHistory:${projectKey}`);
+              if (Array.isArray(hist)) trend = hist.map((h) => h.staleCount);
+            } catch { /* trend is advisory */ }
             sweep = {
               at: new Date(rec.at).toISOString(),
               staleCount: (rec.staleClusters || []).length,
+              trend,
             };
           }
         } catch { /* sweep is advisory; dashboard works without it */ }
@@ -357,7 +363,16 @@ export function createService({ jiraClient, kvs, now = () => Date.now(), teamwor
           scanned += 1;
           staleTotal += staleClusters.length;
           try {
-            if (kvs) await kvs.set(`baton:sweep:${p.key}`, { at: now(), staleClusters });
+            if (kvs) {
+              await kvs.set(`baton:sweep:${p.key}`, { at: now(), staleClusters });
+              // Trend history (cycle 14): append-only, capped at last 7 runs.
+              const hKey = `baton:sweepHistory:${p.key}`;
+              const prev = (await kvs.get(hKey)) || [];
+              const hist = (Array.isArray(prev) ? prev : [])
+                .concat({ at: now(), staleCount: staleClusters.length })
+                .slice(-7);
+              await kvs.set(hKey, hist);
+            }
           } catch { /* best-effort storage */ }
         } catch { /* per-project failure never aborts the sweep */ }
       }
