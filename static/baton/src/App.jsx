@@ -238,6 +238,7 @@ export default function App() {
       {data?.sweep && (
         <p style={{ color: '#626f86', fontSize: 13 }}>
           Daily sweep: {data.sweep.staleCount} stale cluster{data.sweep.staleCount === 1 ? '' : 's'} · last run {data.sweep.at}
+          {data.sweep.trend?.length > 1 && <> · trend {data.sweep.trend.join(' → ')}</>}
         </p>
       )}
       {error && <p style={{ color: '#ae2e24' }}>{error}</p>}
