@@ -141,6 +141,9 @@
   `2.5.0+d4166df`.
 - **v2.31.0 (competitor cycle 28, 2026-12-13):** receipt verification box
   (paste receipt → recompute Receipt-ID). UI badge `2.5.0+df94517`.
+- **Cycle 35 (2026-12-13) — DEVELOPMENT ONLY:** attention-priority inbox
+  ordering (promise-missed/at-risk/stale/due-soon scored). Dev badge
+  `2.5.0+9ec875c`.
 - **Cycle 34 (2026-12-13) — DEVELOPMENT ONLY:** outcome regression tracking
   (sweep records verified→still-open transitions; dashboard section).
   Dev badge `2.5.0+590c5c5`.
