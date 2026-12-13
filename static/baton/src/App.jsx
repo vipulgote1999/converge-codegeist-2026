@@ -24,7 +24,7 @@ function computeLocal() {
     const ws = sample.getSampleWorkspace();
     const items = ws.requests.concat(ws.bugs);
     const products = {};
-    const clusters = cluster.clusterRequests(ws.requests, ws.bugs);
+    const clusters = cluster.clusterRequests(ws.requests, ws.bugs, new Date().toISOString());
     const changes = ws.changes;
     for (const c of clusters) {
       const bug = ws.bugs.find((b) => b.key === c.matchedBugKey) || null;
@@ -135,6 +135,27 @@ export default function App() {
     }
   }, [data, mode, selectedId, currentProjectKey]);
 
+  const doNudge = useCallback(
+    async (issueKey) => {
+      if (mode === 'local-dev') {
+        return { sample: true, nudged: true, issueKey };
+      }
+      const projectKey =
+        data?.source === 'sample'
+          ? 'sample'
+          : currentProjectKey !== 'sample'
+            ? currentProjectKey
+            : String(issueKey).split('-')[0];
+      try {
+        const bridge = await import('@forge/bridge');
+        return await bridge.invoke('nudge', { issueKey, projectKey });
+      } catch (e) {
+        return { nudged: false, reason: 'error', issueKey, nextAllowedAt: String(e?.message || e) };
+      }
+    },
+    [data, mode, currentProjectKey],
+  );
+
   if (mode === 'loading') return <main style={{ padding: 16 }}>Loading Converge…</main>;
   if (error && !data) return <main style={{ padding: 16 }}><p>{error}</p></main>;
 
@@ -179,6 +200,7 @@ export default function App() {
         escalateResult={escalateResult}
         confirming={confirming}
         setConfirming={setConfirming}
+        onNudge={doNudge}
       />
       {/* Debug footer: proves which exact bundle/mode this browser runs.
           If escalate says "sample mode" in live use, screenshot THIS line. */}
