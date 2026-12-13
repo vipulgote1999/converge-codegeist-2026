@@ -403,6 +403,14 @@ Every adopted idea below is implemented from scratch in Converge's engine.
   intake bounding/dedup and recovery-as-evidence overlap shipped
   coverage/cannot-check behaviour. No build.
 
+## Cycle 35 adopted (2026-12-13, dev-env deploy)
+
+- **Attention-priority ordering** (GhostSprint/StaleSignal urgency
+  concepts from the census, our scoring): each cluster gets an
+  `attentionScore` (promise-missed 90, promise-at-risk 70, stale
+  min(60, idle days), due-soon 40) and the inbox sorts by it — the most
+  urgent escalation is first instead of by org count.
+
 ## Explicitly not adopted (recorded for later cycles)
 
 - Decision registry / TWG connector publishing (Precedent's core) — heavy,
