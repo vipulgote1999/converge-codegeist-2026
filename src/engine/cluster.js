@@ -157,6 +157,22 @@ export function clusterRequests(requests = [], bugs = [], nowISO = null, staleDa
         }
       }
     }
+    // Promise-at-risk (cycle 24, Kept-inspired preventive slip check):
+    // matched bug's planned fix version lands after the promised date.
+    if (bug) {
+      const latestVersionAt = (bug.fixVersions || []).map((v) => v.at).filter(Boolean).sort().at(-1);
+      const earliestPromise = sorted.map((m) => m.duedate).filter(Boolean).sort()[0];
+      if (latestVersionAt && earliestPromise) {
+        const shipDate = String(latestVersionAt).slice(0, 10);
+        if (shipDate > earliestPromise) {
+          const slipDays = Math.floor((new Date(shipDate) - new Date(earliestPromise)) / 86400000);
+          signals.push({
+            type: 'promise-at-risk',
+            detail: `${bug.key} ships ${shipDate} vs promised ${earliestPromise} (+${slipDays}d slip)`,
+          });
+        }
+      }
+    }
     return {
       id: `c-${sorted[0].key}`,
       requestKeys: sorted.map((m) => m.key),
