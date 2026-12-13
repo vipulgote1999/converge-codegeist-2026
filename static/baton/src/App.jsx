@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import ClusterInbox from './components/ClusterInbox.jsx';
+import WhatIfPanel from './components/WhatIfPanel.jsx';
 import PacketView from './components/PacketView.jsx';
 import SampleBanner from './components/SampleBanner.jsx';
 
@@ -204,6 +205,7 @@ export default function App() {
       {mode !== 'panel' && (
         <ClusterInbox clusters={data?.clusters} selectedId={selectedId} onSelect={setSelectedId} />
       )}
+      {mode !== 'panel' && <WhatIfPanel clusters={data?.clusters} packets={data?.packets} />}
       <PacketView
         packet={packet}
         cluster={selected}
