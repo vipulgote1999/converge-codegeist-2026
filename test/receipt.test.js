@@ -165,6 +165,18 @@ test('faq: repeated clusters become Q&A with verdict, evidence, holder', () => {
   assert.equal(verifyReceipt(faq).status, 'match');
 });
 
+test('verifyReceipt freshness: age computed from Generated line, stale after 24h', () => {
+  const { packet, cluster } = samplePacket();
+  const text = buildReceiptText({ packet, cluster, generatedAt: '2026-12-13T10:00:00Z' });
+  const fresh = verifyReceipt(text, Date.parse('2026-12-13T12:00:00Z'));
+  assert.equal(fresh.status, 'match');
+  assert.equal(fresh.ageHours, 2);
+  assert.equal(fresh.fresh, true);
+  const stale = verifyReceipt(text, Date.parse('2026-12-15T12:00:00Z'));
+  assert.equal(stale.ageHours, 50);
+  assert.equal(stale.fresh, false);
+});
+
 test('receipt: null packet degrades gracefully', () => {
   assert.ok(buildReceiptText({}).includes('no cluster selected'));
   assert.ok(buildReceiptText().includes('no cluster selected'));
