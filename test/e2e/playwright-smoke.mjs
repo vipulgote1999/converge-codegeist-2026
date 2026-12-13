@@ -151,6 +151,7 @@ try {
   await page.locator('#whatif-person-omar').click();
   await page.locator('#whatif-person-priya').click();
   await expectVisible(page, page.getByText(/All 3 knowledge holders/), 'what-if full absence warning visible');
+  await expectVisible(page, page.getByText(/Monte Carlo rehearsal/), 'monte carlo rehearsal section visible');
 
   await expectVisible(page, page.getByText(/Engine quality/), 'in-product eval quality panel visible');
   // Heading locator (not getByText): the digest textarea also contains this
