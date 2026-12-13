@@ -225,6 +225,15 @@ Every adopted idea below is implemented from scratch in Converge's engine.
   24px-minimum targets, `role=alert/status` live regions for errors and
   write results, reduced-motion guard. Re-audit after fixes.
 
+## Cycle 18 adopted (2026-12-13, v2.22.0)
+
+- **Panel-mode local simulation + screenshot** (table-stakes surface
+  parity, verified locally for the first time): `?panel=<KEY>` renders the
+  issue-panel branch against the local engine, so e2e can assert and
+  capture it (`docs/images/panel-sample.png` for the Devpost gallery).
+  Previously panel mode only ever executed on the live site, untested by
+  the local harness. TWG connector remains deferred per spike.
+
 ## Explicitly not adopted (recorded for later cycles)
 
 - Decision registry / TWG connector publishing (Precedent's core) — heavy,
