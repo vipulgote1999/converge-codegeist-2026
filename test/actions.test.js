@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { searchClusters, getPacket, createEscalation } from '../src/index.js';
+import { searchClusters, getPacket, createEscalation, nudgeAssignee } from '../src/index.js';
 
 test('action searchClusters: sample dashboard search by org finds checkout cluster', async () => {
   const res = await searchClusters({ query: 'Globex', projectKey: 'sample' });
@@ -20,6 +20,14 @@ test('action getPacket: returns packet with chain, unknown id errors cleanly', a
   assert.ok(res.packet.chain.length >= 3);
   const missing = await getPacket({ clusterId: 'c-NOPE', projectKey: 'sample' });
   assert.ok(missing.error);
+});
+
+test('action nudgeAssignee: confirmation-gated, sample mode reports nudged', async () => {
+  const refused = await nudgeAssignee({ issueKey: 'SUP-104', projectKey: 'sample' });
+  assert.ok(refused.error.includes('Confirmation required'));
+  const ok = await nudgeAssignee({ issueKey: 'SUP-104', projectKey: 'sample', confirmed: true });
+  assert.equal(ok.nudged, true);
+  assert.equal(ok.sample, true);
 });
 
 test('action createEscalation: refuses without explicit confirmation', async () => {
