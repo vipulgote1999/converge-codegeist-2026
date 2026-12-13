@@ -362,6 +362,15 @@ Every adopted idea below is implemented from scratch in Converge's engine.
   autonomous issue-created triage trigger deferred — dedup + asApp-read
   risk outweighs value vs our sweep/escalate paths.
 
+## Cycle 31 adopted (2026-12-13, TWG connector phase 2 — dev env only)
+
+- **Daily re-sync via existing sweep** (phase-2 wiring from the spike,
+  simplified): onConnectionChange stores `{connectionId, projectKey}` in
+  KVS (cleared on DELETED); the daily scheduled sweep republishes packet
+  Documents when a connection record exists — no SDK task registration
+  needed since our sweep already runs daily. Production promotion still
+  gated on user admin-configuration verification on the dev install.
+
 ## Explicitly not adopted (recorded for later cycles)
 
 - Decision registry / TWG connector publishing (Precedent's core) — heavy,
