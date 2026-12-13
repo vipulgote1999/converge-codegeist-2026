@@ -64,6 +64,10 @@
   receipt per packet (select-to-copy textarea + clipboard button). TWG
   write connector evaluated and deferred with evidence (see
   `research/competitor-ideas-log.md`). UI badge `2.5.0+31713b3`.
+- **v2.10.0 (competitor cycle 5, 2026-12-13):** what-if absence simulator
+  (person chips → clusters losing holders, full/partial severity). UI badge
+  `2.5.0+bc51994`. Still pending user visual verification of footer badge +
+  sweep record on the live site (hard-refresh screenshot).
 
 ## For the team — production deploy checklist (Task 8, needs Atlassian login)
 
