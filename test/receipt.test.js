@@ -93,6 +93,16 @@ test('receipt hash: deterministic, content-sensitive, verifies its own body', ()
   assert.ok(/Receipt-ID: #[0-9a-f]{8}$/.test(digest.trim()));
 });
 
+test('digest: outcomes section lists verdicts', () => {
+  const text = buildDigestText({
+    clusters: [],
+    packets: {},
+    outcomes: [{ bugKey: 'ENG-214', version: 'v2.14.0', verdict: 'still-open', detail: 'bug still In Progress after v2.14.0' }],
+  });
+  assert.ok(text.includes('Post-release outcomes:'));
+  assert.ok(text.includes('ENG-214 (v2.14.0): still-open'));
+});
+
 test('receipt: null packet degrades gracefully', () => {
   assert.ok(buildReceiptText({}).includes('no cluster selected'));
   assert.ok(buildReceiptText().includes('no cluster selected'));
