@@ -40,6 +40,7 @@ export default function WhatIfPanel({ clusters, packets, initialAway = [] }) {
               }}
             >
               {person} ({clusterCount} cluster{clusterCount === 1 ? '' : 's'})
+              {clusterCount >= 2 ? ' · overloaded' : ''}
             </button>
           );
         })}
