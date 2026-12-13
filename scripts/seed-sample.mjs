@@ -85,14 +85,32 @@ async function ensureProject(rawKey) {
     return key;
   } catch { /* fall through to create */ }
   console.log(`[seed] creating project ${key}…`);
-  await jira('/rest/api/3/project', {
-    method: 'POST',
-    body: JSON.stringify({
-      key,
-      name: 'Converge Demo',
-      projectTypeKey: 'software',
-    }),
-  });
+  // Docs (Create project, Cloud REST v3): a projectTemplateKey is required —
+  // software basic template below. Omitting it returns 401 on Cloud (found
+  // 2026-12-13 against a real site). leadAccountId is best-effort.
+  let leadAccountId;
+  try {
+    leadAccountId = (await jira('/rest/api/3/myself'))?.accountId;
+  } catch { /* omit lead if lookup fails */ }
+  try {
+    await jira('/rest/api/3/project', {
+      method: 'POST',
+      body: JSON.stringify({
+        key,
+        name: 'Converge Demo',
+        projectTypeKey: 'software',
+        projectTemplateKey: 'com.pyxis.greenhopper.jira:gh-simplified-basic',
+        assigneeType: 'PROJECT_LEAD',
+        ...(leadAccountId ? { leadAccountId } : {}),
+      }),
+    });
+  } catch (e) {
+    throw new Error(
+      `${e.message} — project creation needs the "Administer Jira" global ` +
+      'permission. If your token user lacks it, create the project once in ' +
+      'the Jira UI (Create project → Team-managed software), then re-run.',
+    );
+  }
   console.log(`[seed] created project ${key}`);
   return key;
 }
