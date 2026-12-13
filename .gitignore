@@ -3,3 +3,4 @@ node_modules/
 .superpowers/
 .env
 static/baton/build/
+test/e2e/last-run.png
