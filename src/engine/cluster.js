@@ -132,6 +132,31 @@ export function clusterRequests(requests = [], bugs = [], nowISO = null, staleDa
         }
       }
     }
+    // Due-soon countdown (cycle 23, Clockwork-inspired concept): nearest
+    // future promise within 3 days on a not-done request.
+    if (nowISO) {
+      const today = nowISO.slice(0, 10);
+      let soonest = null;
+      for (const m of sorted) {
+        if (
+          m.duedate &&
+          m.duedate >= today &&
+          !/done|resolved|closed/i.test(m.status || '') &&
+          (!soonest || m.duedate < soonest.duedate)
+        ) {
+          soonest = m;
+        }
+      }
+      if (soonest) {
+        const inDays = Math.floor((new Date(soonest.duedate) - new Date(today)) / 86400000);
+        if (inDays <= 3) {
+          signals.push({
+            type: 'due-soon',
+            detail: `${soonest.key} promised ${soonest.duedate} — due in ${inDays}d`,
+          });
+        }
+      }
+    }
     return {
       id: `c-${sorted[0].key}`,
       requestKeys: sorted.map((m) => m.key),
