@@ -193,5 +193,48 @@ export function createService({ jiraClient, kvs, now = () => Date.now(), teamwor
       }
       return { sample: false, bugKey: targetBugKey, linkedRequests: cluster.requestKeys, commentIds };
     },
+
+    /**
+     * Nudge the assignee of a stale cluster (Context Radar concept, our
+     * implementation). Rate-limited: at most one nudge per issue per 7 days,
+     * tracked in KVS. Caller must have obtained explicit human confirmation
+     * (UI confirm step / agent `confirmed=true`), same rule as escalate.
+     */
+    async nudge({ issueKey, projectKey }) {
+      const COOLDOWN_MS = 7 * 24 * 60 * 60 * 1000;
+      const ws = getSampleWorkspace();
+      const inSample =
+        !projectKey ||
+        projectKey === 'sample' ||
+        ws.requests.some((r) => r.key === issueKey) ||
+        ws.bugs.some((b) => b.key === issueKey);
+
+      const cooldownKey = `baton:nudge:${issueKey}`;
+      const last = kvs ? await kvs.get(cooldownKey) : null;
+      if (last && now() - last.at < COOLDOWN_MS) {
+        return {
+          sample: inSample,
+          nudged: false,
+          reason: 'cooldown',
+          issueKey,
+          nextAllowedAt: new Date(last.at + COOLDOWN_MS).toISOString(),
+        };
+      }
+
+      if (inSample) {
+        if (kvs) await kvs.set(cooldownKey, { at: now() });
+        return { sample: true, nudged: true, issueKey, cooldownDays: 7 };
+      }
+
+      const key = projectKey || String(issueKey).split('-')[0];
+      await jiraClient.getProject(key);
+      const res = await jiraClient.addComment(
+        issueKey,
+        'Baton nudge: this escalation has been quiet for over two weeks — still blocked? ' +
+          'A short status update helps everyone waiting on it.',
+      );
+      if (kvs) await kvs.set(cooldownKey, { at: now() });
+      return { sample: false, nudged: true, issueKey, commentId: res?.id || null };
+    },
   };
 }
