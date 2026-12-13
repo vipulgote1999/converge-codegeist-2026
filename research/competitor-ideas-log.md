@@ -216,6 +216,15 @@ Every adopted idea below is implemented from scratch in Converge's engine.
   requests) is visible at a glance. Pure engine fn + dashboard section +
   digest line. v1 definition is top-suspect only (documented in UI copy).
 
+## Cycle 17 adopted (2026-12-13, v2.21.0)
+
+- **Accessibility pass** (WCAG 2.2 skill workflow, not a competitor
+  feature — quality bar from the accessibility skill): Lighthouse
+  accessibility audit on the local UI scored 0.95 with one failure
+  (`html-has-lang`); fixed lang + explicit `:focus-visible` outline,
+  24px-minimum targets, `role=alert/status` live regions for errors and
+  write results, reduced-motion guard. Re-audit after fixes.
+
 ## Explicitly not adopted (recorded for later cycles)
 
 - Decision registry / TWG connector publishing (Precedent's core) — heavy,
