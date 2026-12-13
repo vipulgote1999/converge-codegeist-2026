@@ -8,6 +8,7 @@ modules:
         function: resolver
       viewportSize: medium
       title: Converge
+      icon: resource:main;icons/converge.svg
   jira:globalPage:
     - key: converge-global-page
       resource: main
