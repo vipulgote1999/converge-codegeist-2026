@@ -132,6 +132,15 @@ export function createService({ jiraClient, kvs, now = () => Date.now(), teamwor
     } catch { /* best-effort */ }
   }
 
+  async function getExceptions(projectKey) {
+    try {
+      const rec = kvs ? await kvs.get(`baton:exceptions:${projectKey || 'sample'}`) : null;
+      return rec && typeof rec === 'object' && !Array.isArray(rec) ? rec : {};
+    } catch {
+      return {};
+    }
+  }
+
   async function getRecentActions() {
     try {
       const rec = kvs ? await kvs.get('baton:audit') : null;
@@ -250,6 +259,7 @@ export function createService({ jiraClient, kvs, now = () => Date.now(), teamwor
         recentActions: await getRecentActions(),
         staleDays: staleDays ?? 14,
         agentWrites: await getAgentWrites(projectKey),
+        exceptions: await getExceptions(projectKey),
         availability: availability || {},
         sweep,
         ...twg,
@@ -465,6 +475,25 @@ export function createService({ jiraClient, kvs, now = () => Date.now(), teamwor
         }
       } catch { /* best-effort persistence */ }
       return { projectKey: key, agentWrites: enabled };
+    },
+
+    async setOutcomeException(projectKey, bugKey, until, actor) {
+      if (!bugKey) throw new Error('bugKey required');
+      const key = projectKey || 'sample';
+      if (key !== 'sample') await jiraClient.getProject(key);
+      const map = await getExceptions(key);
+      if (until === null || until === undefined || until === '') {
+        delete map[bugKey];
+      } else {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(until) || Number.isNaN(Date.parse(until))) {
+          throw new Error(`until must be YYYY-MM-DD or null (got ${until})`);
+        }
+        map[bugKey] = { until, actor: actor || 'unknown', at: new Date(now()).toISOString() };
+      }
+      try {
+        if (kvs) await kvs.set(`baton:exceptions:${key}`, map);
+      } catch { /* best-effort persistence */ }
+      return { projectKey: key, bugKey, exception: map[bugKey] || null };
     },
 
     /**
