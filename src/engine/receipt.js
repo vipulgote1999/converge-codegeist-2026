@@ -1,5 +1,17 @@
 import { collectPeopleWithLoad } from './whatif.js';
 
+/** djb2 fingerprint (8 hex chars) — pin a receipt to its exact content. */
+export function receiptHash(text) {
+  let h = 5381;
+  const s = String(text);
+  for (let i = 0; i < s.length; i += 1) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0;
+  return h.toString(16).padStart(8, '0');
+}
+
+function withReceiptId(body) {
+  return `${body}\nReceipt-ID: #${receiptHash(body)}`;
+}
+
 // Pure plain-text evidence receipt builder (cycle 4). Format is ours;
 // the copyable-receipt concept is inspired by competitor entries
 // (see research/competitor-ideas-log.md). No I/O.
@@ -41,7 +53,7 @@ export function buildReceiptText({ packet, cluster, generatedAt = null } = {}) {
     lines.push(`Verified against: ${packet.verifiedStamp.against} · first reported ${packet.verifiedStamp.asOf || 'n/a'}`);
   }
   if (generatedAt) lines.push(`Generated: ${generatedAt}`);
-  return lines.join('\n');
+  return withReceiptId(lines.join('\n'));
 }
 
 /**
@@ -73,5 +85,55 @@ export function buildDigestText({ clusters = [], packets = {}, sweep = null, sta
     }
   }
   if (generatedAt) lines.push(`\nGenerated: ${generatedAt}`);
-  return lines.join('\n');
+  return withReceiptId(lines.join('\n'));
+}
+
+/**
+ * Markdown variant of the packet receipt (cycle 11): structured for pasting
+ * into coding agents / docs. Same data, same hash pinning as plain text.
+ */
+export function buildMarkdownReceipt({ packet, cluster, generatedAt = null } = {}) {
+  if (!packet || !cluster) return '# Converge evidence packet\n\n(no cluster selected)';
+  const lines = [];
+  lines.push('# Converge evidence packet');
+  lines.push('');
+  lines.push(`**Cluster:** ${(cluster.requestKeys || []).join(', ')}`);
+  if (cluster.orgs?.length) lines.push(`**Organisations:** ${cluster.orgs.join(', ')}`);
+  if (packet.symptom) lines.push(`**Symptom:** ${packet.symptom}`);
+  lines.push('');
+  lines.push('## Evidence chain');
+  lines.push('');
+  (packet.chain || []).forEach((hop, i) => {
+    lines.push(`${i + 1}. **${hop.from} → ${hop.to}**`);
+    lines.push(`   - Evidence: “${hop.evidence}”`);
+  });
+  lines.push('');
+  if (cluster.matchedBugKey) {
+    const pct = Math.round((cluster.confidence || 0) * 100);
+    lines.push(`## Verdict`);
+    lines.push('');
+    lines.push(`Likely ${cluster.matchedBugKey} (${pct}% signature overlap, ${cluster.matchQuality || 'none'} match).`);
+  } else {
+    lines.push('## Verdict');
+    lines.push('');
+    lines.push('No existing bug matched — escalation would create one.');
+  }
+  if (packet.driftSignals?.length) {
+    lines.push('');
+    lines.push('## Decision drift');
+    lines.push('');
+    for (const d of packet.driftSignals) lines.push(`- ⚠ **${d.ref}**: ${d.detail}`);
+  }
+  if (packet.contextHolders?.length) {
+    lines.push('');
+    lines.push('## Who knows this — ask them');
+    lines.push('');
+    for (const h of packet.contextHolders) lines.push(`- **${h.person}** (${h.role}): “${h.question}”`);
+  }
+  if (packet.verifiedStamp?.against) {
+    lines.push('');
+    lines.push(`Verified against ${packet.verifiedStamp.against} · first reported ${packet.verifiedStamp.asOf || 'n/a'}.`);
+  }
+  if (generatedAt) lines.push(`\nGenerated: ${generatedAt}`);
+  return withReceiptId(lines.join('\n'));
 }
