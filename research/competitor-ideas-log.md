@@ -94,6 +94,18 @@ Every adopted idea below is implemented from scratch in Converge's engine.
   assignee out but commenters remain). Pure engine (`whatif.js`) over data
   the dashboard already returns; no new backend surface.
 
+## Cycle 6 adopted (2026-12-13, dev-side, no runtime change)
+
+- **Offline clustering eval scorecard** (Precedent's evaluation concept —
+  theirs is an in-app scorecard over tuning/held-out sets; ours is a
+  dev-side harness, `npm run eval`): hand-labelled cases (incl. the sample
+  workspace as ground truth) scored for pairwise clustering
+  precision/recall/F1, bug-match accuracy, and strong/weak calibration.
+  Pure metrics in `src/engine/eval.js`; cases in `eval/cases.mjs`; runner
+  writes `eval/scorecard.md` and gates on F1/accuracy thresholds. No
+  runtime/app code paths change; the scorecard number is cited in the
+  Devpost submission's testing evidence.
+
 ## Explicitly not adopted (recorded for later cycles)
 
 - Decision registry / TWG connector publishing (Precedent's core) — heavy,
