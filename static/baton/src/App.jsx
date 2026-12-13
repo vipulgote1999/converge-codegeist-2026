@@ -292,6 +292,21 @@ export default function App() {
         onNudge={doNudge}
         generatedAt={data?.generatedAt || null}
       />
+      {mode !== 'panel' && data?.recentActions?.length > 0 && (
+        <section style={{ margin: '16px 0' }}>
+          <h3 style={{ marginBottom: 4 }}>Recent Converge actions</h3>
+          <ul style={{ fontSize: 13, color: '#626f86', marginTop: 0 }}>
+            {data.recentActions.slice(0, 5).map((a, i) => (
+              <li key={i}>
+                {String(a.at).slice(0, 19).replace('T', ' ')} · {a.action}{' '}
+                {(a.issueKeys || []).join(', ')}
+                {a.bugKey ? ` → ${a.bugKey}` : ''} · by {a.actor || 'unknown'}
+                {a.sample ? ' (sample)' : ''}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       {/* Debug footer: proves which exact bundle/mode this browser runs.
           If escalate says "sample mode" in live use, screenshot THIS line. */}
       <footer
