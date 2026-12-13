@@ -85,7 +85,12 @@ export default function PacketView({ packet, cluster, onEscalate, escalateResult
           </button>
         </span>
       )}
-      {escalateResult && (
+      {escalateResult?.blocked && (
+        <p role="status">
+          ⛔ Converge writes are disabled for this project (policy) — escalation not posted.
+        </p>
+      )}
+      {escalateResult && !escalateResult.blocked && (
         <p role="status">
           ✓ Escalated: bug <strong>{escalateResult.bugKey}</strong> linked to{' '}
           {escalateResult.linkedRequests.join(', ')}
@@ -126,9 +131,11 @@ export default function PacketView({ packet, cluster, onEscalate, escalateResult
       )}
       {stale && nudgeStage === 'done' && nudgeResult && (
         <p role="status">
-          {nudgeResult.nudged
-            ? `✓ Nudged ${nudgeResult.issueKey}${nudgeResult.sample ? ' (sample mode — nothing was written)' : ''}.`
-            : `Nudge already sent recently — next allowed ${nudgeResult.nextAllowedAt || 'soon'}.`}
+          {nudgeResult.blocked
+            ? '⛔ Converge writes are disabled for this project (policy) — nudge not posted.'
+            : nudgeResult.nudged
+              ? `✓ Nudged ${nudgeResult.issueKey}${nudgeResult.sample ? ' (sample mode — nothing was written)' : ''}.`
+              : `Nudge already sent recently — next allowed ${nudgeResult.nextAllowedAt || 'soon'}.`}
         </p>
       )}
 
