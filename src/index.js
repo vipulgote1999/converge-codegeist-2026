@@ -46,6 +46,10 @@ resolver.define('nudge', async ({ payload }) => {
   return service.nudge(payload || {});
 });
 
+resolver.define('setStaleThreshold', async ({ payload }) => {
+  return service.setStaleThreshold(payload?.projectKey || 'sample', payload?.staleDays);
+});
+
 export const handler = resolver.getDefinitions();
 
 // --- Rovo actions (also exposed via rovo:mcp in Task 7) ---
