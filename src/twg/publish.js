@@ -24,6 +24,27 @@ export function packetToDocumentObject(cluster, packet, { cloudId, appId, nowMs 
   };
 }
 
+export const TWG_CONNECTION_KEY = 'baton:twgConnection';
+
+/**
+ * Persist/clear the active connector connection (phase 2: the daily sweep
+ * reads this record to re-publish without needing SDK task registration).
+ * @returns the stored record or null when cleared/ignored
+ */
+export async function storeConnection(kvs, payload) {
+  if (!kvs) return null;
+  if (payload?.action === 'DELETED') {
+    try { await kvs.delete(TWG_CONNECTION_KEY); } catch { /* best-effort */ }
+    return null;
+  }
+  const projectKey = String(payload?.configProperties?.projectKey || '').trim();
+  const connectionId = payload?.connectionId;
+  if (!projectKey || !connectionId) return null;
+  const record = { connectionId, projectKey, at: Date.now() };
+  try { await kvs.set(TWG_CONNECTION_KEY, record); } catch { /* best-effort */ }
+  return record;
+}
+
 export async function publishPackets({ connectionId, projectKey, cloudId, appId, getDashboard }) {
   const dash = await getDashboard(projectKey);
   const objects = (dash.clusters || [])
