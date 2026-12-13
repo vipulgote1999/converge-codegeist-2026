@@ -130,13 +130,14 @@ test('outcome: verified / still-open / cannot-check verdicts', () => {
   const clusters = [{ id: 'c-1', requestKeys: ['R-1'], matchedBugKey: 'B-1' }];
   const itemsByKey = { 'R-1': { status: 'Done' }, 'B-1': { status: 'Done' } };
   const bugs = [
-    { key: 'B-1', status: 'Done', fixVersions: [{ ref: 'v1', at: '2026-12-01' }] },
+    { key: 'B-1', status: 'Done', issueType: 'Bug', fixVersions: [{ ref: 'v1', at: '2026-12-01' }] },
     { key: 'B-2', status: 'In Progress', fixVersions: [{ ref: 'v2', at: '2026-12-02' }] },
     { key: 'B-3', status: 'Open', fixVersions: [] },
   ];
   const out = verifyOutcomes(clusters, bugs, itemsByKey);
   const byKey = Object.fromEntries(out.map((o) => [o.bugKey, o.verdict]));
   assert.equal(byKey['B-1'], 'verified');
+  assert.equal(out.find((o) => o.bugKey === 'B-1').issueType, 'Bug');
   assert.equal(byKey['B-2'], 'still-open');
   assert.equal(byKey['B-3'], 'cannot-check');
   assert.equal(out[0].verdict, 'still-open'); // sorted worst-first
@@ -317,6 +318,9 @@ test('handover: checklist derives ok/watch/missing from packet signals', () => {
   const bare = buildHandoverChecklist({ chain: [{}], contextHolders: [], driftSignals: [] }, { signals: [] });
   assert.equal(bare.items.find((i) => i.label === 'Owner identified').status, 'missing');
   assert.equal(bare.items.find((i) => i.label === 'Evidence chain complete').status, 'watch');
+  assert.ok(
+    bare.items.find((i) => i.label === 'Next step').detail.includes('Review the weak/no match'),
+  );
 });
 
 test('ledger: merges actions/events/sweep chronologically, newest first', () => {
