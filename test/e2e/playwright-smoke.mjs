@@ -3,13 +3,14 @@
 // Exits non-zero on the first failed assertion, printing what it expected.
 import { chromium } from 'playwright-core';
 import { spawn } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { existsSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const URL = process.env.CONVERGE_UI_URL || 'http://localhost:3000';
 const SHOT = path.join(repoRoot, 'test/e2e/last-run.png');
+const HERO = path.join(repoRoot, 'docs/images/dashboard-sample.png');
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -74,6 +75,11 @@ try {
   await expectVisible(page, page.getByText('Evidence packet'), 'evidence packet heading visible');
   await expectVisible(page, page.getByText(/Signature overlap with ENG-214/), 'evidence chain rendered');
   await expectVisible(page, page.getByText(/Who knows this/), 'context holders section visible');
+
+  // Hero screenshot for the Devpost gallery (clean first-screen state).
+  mkdirSync(path.dirname(HERO), { recursive: true });
+  await page.screenshot({ path: HERO });
+  console.log(`  ok - hero screenshot: ${HERO}`);
 
   await page.locator('#converge-escalate').click();
   console.log('  ok - clicked #converge-escalate');
