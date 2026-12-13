@@ -115,12 +115,28 @@ export function createService({ jiraClient, kvs, now = () => Date.now(), teamwor
         source === 'sample'
           ? { twgStatus: null, viewerTeams: [] }
           : await enrichWithTeams(accountId);
+      // Daily-sweep record (written by the scheduled trigger under app
+      // context; reached here only after loadWorkspace permission-checked
+      // the project as this user). Keys only — never issue text.
+      let sweep = null;
+      if (source !== 'sample' && kvs) {
+        try {
+          const rec = await kvs.get(`baton:sweep:${projectKey}`);
+          if (rec?.at) {
+            sweep = {
+              at: new Date(rec.at).toISOString(),
+              staleCount: (rec.staleClusters || []).length,
+            };
+          }
+        } catch { /* sweep is advisory; dashboard works without it */ }
+      }
       return {
         clusters,
         packets,
         source,
         generatedAt: new Date(now()).toISOString(),
         coverage,
+        sweep,
         ...twg,
       };
     },
@@ -241,6 +257,37 @@ export function createService({ jiraClient, kvs, now = () => Date.now(), teamwor
       );
       await remember();
       return { sample: false, nudged: true, issueKey, commentId: res?.id || null };
+    },
+
+    /**
+     * Daily staleness sweep (scheduled trigger, APP context — no user).
+     * Scans up to `maxProjects` projects, recomputes clusters with the same
+     * engine, and stores a keys-only stale record per project in KVS for
+     * the dashboard to surface. Per-project failures never abort the sweep;
+     * duplicate invocations just overwrite.
+     */
+    async runStalenessSweep(maxProjects = 5) {
+      const projects = await jiraClient.listProjects();
+      let scanned = 0;
+      let staleTotal = 0;
+      for (const p of (projects || []).slice(0, maxProjects)) {
+        try {
+          const { clusters } = await loadWorkspace(p.key);
+          const staleClusters = clusters
+            .filter((c) => c.signals.some((s) => s.type === 'stale-cluster'))
+            .map((c) => ({
+              id: c.id,
+              requestKeys: c.requestKeys,
+              matchedBugKey: c.matchedBugKey,
+            }));
+          scanned += 1;
+          staleTotal += staleClusters.length;
+          try {
+            if (kvs) await kvs.set(`baton:sweep:${p.key}`, { at: now(), staleClusters });
+          } catch { /* best-effort storage */ }
+        } catch { /* per-project failure never aborts the sweep */ }
+      }
+      return { at: new Date(now()).toISOString(), projectsScanned: scanned, staleTotal };
     },
   };
 }
