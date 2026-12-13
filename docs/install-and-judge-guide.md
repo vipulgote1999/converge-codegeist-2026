@@ -125,6 +125,14 @@
 - **v2.29.0 (UI polish cycle 26, 2026-12-13):** stat strip, severity-accented
   cards, timeline evidence chain, styled controls, dark-safe tokens.
   Lighthouse a11y re-verified 1.0. UI badge `2.5.0+888d230`.
+- **TWG connector phase 1 (cycle 29, 2026-12-13) — DEVELOPMENT env only:**
+  `graph:connector` publishing packet Documents via `setObjects` on
+  connection create/update. Deployed + installed as the development
+  version (`4002fcf5…`) alongside production (`f02ab215…`, untouched).
+  **Do not deploy this manifest to production** until admin configuration
+  is verified: Atlassian Admin → Apps → Site → Connected apps →
+  Converge (DEVELOPMENT) → Connections → Converge TWG Publisher →
+  Connect (nickname any, Jira project key `CONVERGEDE`).
 - **v2.30.0 (competitor cycle 27, 2026-12-13):** TWG scope-honesty tri-state
   (ok/inconclusive/unavailable) in enrichment + UI copy. UI badge
   `2.5.0+d4166df`.
