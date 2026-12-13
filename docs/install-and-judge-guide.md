@@ -128,6 +128,10 @@
 - **v2.30.0 (competitor cycle 27, 2026-12-13):** TWG scope-honesty tri-state
   (ok/inconclusive/unavailable) in enrichment + UI copy. UI badge
   `2.5.0+d4166df`.
+- **v2.31.0 (competitor cycle 28, 2026-12-13):** receipt verification box
+  (paste receipt → recompute Receipt-ID). UI badge `2.5.0+df94517`.
+  History note: all commit authorship rewritten to the project owner
+  (Vipul gote) and force-pushed 2026-12-13; pre-rewrite bundle archived.
 
 ## For the team — production deploy checklist (Task 8, needs Atlassian login)
 
