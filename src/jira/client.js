@@ -39,6 +39,7 @@ export function normalizeIssue(raw) {
     area: areaFromFields(f),
     createdAt: f.created || null,
     updatedAt: f.updated || null,
+    duedate: f.duedate || null,
     status: f.status?.name || null,
     issueType: f.issuetype?.name || null,
     assignee: f.assignee?.displayName || null,
@@ -63,7 +64,7 @@ export function normalizeSearchResponse(json) {
 
 const FIELDS = [
   'summary', 'description', 'status', 'issuetype', 'components', 'labels',
-  'fixVersions', 'created', 'updated', 'assignee', 'comment',
+  'fixVersions', 'created', 'updated', 'duedate', 'assignee', 'comment',
 ];
 
 /**
