@@ -147,6 +147,14 @@ try {
   // phrase and is first in DOM order while its <details> is closed.
   await expectVisible(page, page.locator('h3', { hasText: 'Suspect blast radius' }), 'suspect blast radius section visible');
   await expectVisible(page, page.getByText(/Post-release outcome check/), 'outcome verification section visible');
+  await page.locator('summary', { hasText: 'Release notes draft' }).click();
+  const rnBox = page.locator('textarea[aria-label="Release notes draft plain text"]');
+  await expectVisible(page, rnBox, 'release notes textarea visible after expand');
+  const rnVal = await rnBox.inputValue();
+  if (!rnVal.includes('## v2.13.0') || !rnVal.includes('ENG-180')) {
+    throw new Error(`FAILED expectation: release notes content (got: ${rnVal.slice(0, 160)}…)`);
+  }
+  console.log('  ok - release notes draft lists shipped ENG-180 under v2.13.0');
   await expectVisible(page, page.getByText(/maya \(1 cluster\)/), 'what-if chip shows holder workload');
   // Threshold was raised to 30d above; restore 14d so the digest lists SUP-104.
   await page.locator('select[aria-label="Stale threshold days"]').selectOption('14');
