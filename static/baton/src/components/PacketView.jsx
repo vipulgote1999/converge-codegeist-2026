@@ -45,7 +45,11 @@ export default function PacketView({ packet, cluster, onEscalate, escalateResult
           <h4>Who knows this — ask them</h4>
           {packet.contextHolders.map((h) => (
             <p key={h.person} style={{ margin: '2px 0' }}>
-              <strong>{h.person}</strong> ({h.role}): “{h.question}”
+              <strong>{h.person}</strong> ({h.role})
+              {h.awayUntil && (
+                <span style={{ color: '#974f00', fontWeight: 600 }}> · away until {h.awayUntil}</span>
+              )}
+              : “{h.question}”
             </p>
           ))}
         </>
