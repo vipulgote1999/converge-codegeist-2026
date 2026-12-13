@@ -266,6 +266,29 @@ test('sample dashboard: SUP-104 carries promise-missed + stale signals', async (
   assert.ok(c104.signals.some((s) => s.type === 'stale-cluster'));
 });
 
+test('policy: agentWrites=false blocks escalate+nudge writes, settings merge preserves staleDays', async () => {
+  const svc = createService({ jiraClient: fakeClient(), kvs: fakeKvs() });
+  await svc.setStaleThreshold('sample', 7);
+  const saved = await svc.setAgentWrites('sample', false);
+  assert.deepEqual(saved, { projectKey: 'sample', agentWrites: false });
+
+  const esc = await svc.escalate({ requestKey: 'SUP-101', projectKey: 'sample', actor: 'acct-1' });
+  assert.equal(esc.blocked, true);
+  assert.equal(esc.reason, 'agent-writes-disabled');
+  const nud = await svc.nudge({ issueKey: 'SUP-104', projectKey: 'sample', actor: 'acct-1' });
+  assert.equal(nud.blocked, true);
+
+  const dash = await svc.getDashboard('sample');
+  assert.equal(dash.agentWrites, false);
+  assert.equal(dash.staleDays, 7, 'staleDays preserved across policy write');
+  assert.equal(dash.recentActions.length, 0, 'blocked writes are not audited as performed');
+
+  await assert.rejects(() => svc.setAgentWrites('sample', 'yes'), /boolean/);
+  await svc.setAgentWrites('sample', true);
+  const esc2 = await svc.escalate({ requestKey: 'SUP-101', projectKey: 'sample' });
+  assert.equal(esc2.sample, true);
+});
+
 test('normalizeIssue: ADF text flattened, comment bodies dropped, authors kept', () => {
   const raw = {
     key: 'SUP-7',
