@@ -141,6 +141,14 @@
   `2.5.0+d4166df`.
 - **v2.31.0 (competitor cycle 28, 2026-12-13):** receipt verification box
   (paste receipt → recompute Receipt-ID). UI badge `2.5.0+df94517`.
+- **Cycle 32 (2026-12-13) — DEVELOPMENT ONLY, production held at v2.31.0:**
+  fail-closed release gate (BLOCKED/CLEAR/UNKNOWN from outcomes+coverage).
+  Production deploy was refused by Forge pending a major-version approval
+  (manifest now carries the unverified TWG connector + object scopes).
+  **Promotion gate:** do not deploy this manifest to production until the
+  TWG connector admin configuration is verified on the dev install
+  (Connected apps → Converge (DEVELOPMENT) → Connect, projectKey
+  `CONVERGEDE`); then deploy with `--approve MAJOR_VERSION_RULE`.
   History note: all commit authorship rewritten to the project owner
   (Vipul gote) and force-pushed 2026-12-13; pre-rewrite bundle archived.
 
