@@ -70,7 +70,7 @@ function bestBugMatch(members, bugs) {
  * @param {Array<{key,summary,description?,area?,createdAt?}>} bugs
  * @returns {Array<{id,requestKeys,orgs,matchedBugKey,confidence,signals,firstSeenAt,area}>}
  */
-export function clusterRequests(requests = [], bugs = []) {
+export function clusterRequests(requests = [], bugs = [], nowISO = null) {
   const clusters = unionFindClusters(requests).map((members) => {
     const sorted = [...members].sort((a, b) =>
       String(a.createdAt || '').localeCompare(String(b.createdAt || '')),
@@ -90,12 +90,33 @@ export function clusterRequests(requests = [], bugs = []) {
         detail: `Same symptom reported by ${orgs.length} orgs: ${orgs.join(', ')}`,
       });
     }
+    // Staleness (Context Radar concept, our logic): quiet cluster = escalation
+    // value decays; surface it as a signal, never silently drop the cluster.
+    if (nowISO) {
+      const latest = sorted
+        .map((m) => m.updatedAt || m.createdAt)
+        .filter(Boolean)
+        .sort()
+        .at(-1);
+      if (latest) {
+        const days = Math.floor((new Date(nowISO) - new Date(latest)) / 86400000);
+        if (days > 14) {
+          signals.push({
+            type: 'stale-cluster',
+            detail: `No update in ${days}d — may need a nudge`,
+          });
+        }
+      }
+    }
     return {
       id: `c-${sorted[0].key}`,
       requestKeys: sorted.map((m) => m.key),
       orgs,
       matchedBugKey: bug ? bug.key : null,
       confidence,
+      // Precedent-inspired confidence floor, our thresholds: weak matches are
+      // labelled as such in UI instead of presented as certainties.
+      matchQuality: !bug ? 'none' : confidence >= 0.5 ? 'strong' : 'weak',
       signals,
       firstSeenAt: sorted[0].createdAt || null,
       area: sorted[0].area || null,
