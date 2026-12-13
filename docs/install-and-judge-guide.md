@@ -84,6 +84,10 @@
 - **v2.14.0 (competitor cycle 9, 2026-12-13):** holder workload counts on
   what-if chips + copyable sweep digest. UI badge `2.5.0+d20a513`.
   Still pending: user hard-refresh screenshot (badge + sweep record).
+- **v2.15.0 (competitor cycle 10, 2026-12-13):** audit trail for
+  escalate/nudge writes (KVS, capped 50, actor from trusted context) +
+  generated Devpost hero screenshot (`docs/images/dashboard-sample.png`).
+  UI badge `2.5.0+f23b87d`.
 
 ## For the team — production deploy checklist (Task 8, needs Atlassian login)
 
