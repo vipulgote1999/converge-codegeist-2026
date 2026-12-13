@@ -6,6 +6,7 @@ import { rankSuspects } from '../src/engine/rank.js';
 import { buildPacket } from '../src/engine/packet.js';
 import { simulateAbsence, collectPeople, collectPeopleWithLoad } from '../src/engine/whatif.js';
 import { blastRadius } from '../src/engine/blast.js';
+import { escalationReadiness } from '../src/engine/readiness.js';
 import { verifyOutcomes, releaseGate } from '../src/engine/outcome.js';
 
 const requests = [
@@ -209,6 +210,37 @@ test('cluster: attentionScore orders promise-missed first regardless of org coun
   assert.equal(clusters[0].attentionScore, 90);
   const clean = clusters.find((c) => c.requestKeys.includes('A-1'));
   assert.equal(clean.attentionScore, 0);
+});
+
+test('readiness: strong clean scores high, penalties clamp, no-bug baseline', () => {
+  const clean = escalationReadiness(
+    { driftSignals: [] },
+    { matchedBugKey: 'B-1', confidence: 0.9, matchQuality: 'strong', signals: [] },
+  );
+  assert.equal(clean.score, 90);
+  assert.equal(clean.band, 'Ready');
+
+  const rough = escalationReadiness(
+    { driftSignals: [{ ref: 'C-1', detail: 'x' }] },
+    {
+      matchedBugKey: 'B-2',
+      confidence: 0.48,
+      matchQuality: 'weak',
+      signals: [
+        { type: 'promise-missed', detail: 'R-1 promised 2026-12-01 — 12d overdue' },
+        { type: 'stale-cluster', detail: 'Critical — No update in 65d — may need a nudge' },
+      ],
+    },
+  );
+  assert.equal(rough.score, 0);
+  assert.equal(rough.band, 'Needs attention');
+
+  const noBug = escalationReadiness(
+    { driftSignals: [] },
+    { matchedBugKey: null, confidence: 0, matchQuality: 'none', signals: [] },
+  );
+  assert.equal(noBug.score, 20);
+  assert.ok(noBug.reasons.some((r) => r.includes('no existing bug')));
 });
 
 test('packet: chain carries evidence at every hop; drift + holders present', () => {
