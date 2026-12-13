@@ -192,6 +192,15 @@ Every adopted idea below is implemented from scratch in Converge's engine.
   (`2 → 3 → 1`) so teams see whether stale work is growing or clearing,
   not just today's snapshot.
 
+## Cycle 15 adopted (2026-12-13, v2.19.0)
+
+- **Token-scored agent search with silence** (Precedent's
+  silence-as-outcome concept applied to our agent): `searchClusters` now
+  scores clusters by query-term overlap over packet evidence (symptom,
+  chain, orgs, keys), ranks results, and returns nothing below threshold
+  instead of substring misses on natural-language queries. Prompt rule 4
+  (say nothing found, suggest dashboard) already covers the empty case.
+
 ## Explicitly not adopted (recorded for later cycles)
 
 - Decision registry / TWG connector publishing (Precedent's core) — heavy,
