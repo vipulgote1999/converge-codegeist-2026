@@ -117,6 +117,8 @@
   stale tiers (Critical ≥60d / Very stale ≥30d). UI badge `2.5.0+0fa4984`.
 - **v2.26.0 (competitor cycle 22, 2026-12-13):** release-notes draft from
   outcome verdicts (copyable, by fix version). UI badge computed at build.
+- **v2.27.0 (competitor cycle 23, 2026-12-13):** due-soon countdown signal
+  (nearest future promise ≤3d). UI badge `2.5.0+cf83c36`.
 
 ## For the team — production deploy checklist (Task 8, needs Atlassian login)
 
