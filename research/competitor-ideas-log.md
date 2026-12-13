@@ -172,10 +172,20 @@ Every adopted idea below is implemented from scratch in Converge's engine.
 - **Repo README** for reviewers: architecture, quickstart, provenance
   (concepts inspired, no competitor code copied — see this log).
 
+## Cycle 13 adopted (2026-12-13, v2.17.0)
+
+- **Self-service availability** (Keystone's on-leave concept, our
+  restriction): a user marks *themselves* away until a date (accountId from
+  trusted context only, never payload); packet holders who are away get an
+  amber "away until" flag, and the what-if panel pre-selects away holders.
+  No admin-sets-others flow (Keystone has one; ours is deliberately
+  self-only for privacy/simplicity).
+- Log hygiene: the "not adopted" list below previously still listed
+  scheduled sweeps / nudge storage / settings — all adopted in cycles
+  2/3/7. Corrected.
+
 ## Explicitly not adopted (recorded for later cycles)
 
 - Decision registry / TWG connector publishing (Precedent's core) — heavy,
   and would collide with 5 "Precedent" entries + 28 decision-memory repos.
-- Scheduled daily sweeps — needs scheduled triggers + storage design; revisit post-freeze if time.
-- Nudge anti-spam storage, settings pages — Context Radar territory, low differentiation for us.
 - Onboarding quizzing (RampUp) — different product; revisit only as a post-hackathon direction.
