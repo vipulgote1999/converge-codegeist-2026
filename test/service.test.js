@@ -289,6 +289,34 @@ test('policy: agentWrites=false blocks escalate+nudge writes, settings merge pre
   assert.equal(esc2.sample, true);
 });
 
+test('regressions: sweep records verified->still-open transition, dashboard surfaces it', async () => {
+  const bug = { key: 'ABC-9', summary: 'Payment gateway checkout timeout', description: 'checkout payment timeout gateway', org: null, area: 'checkout', issueType: 'Bug', assignee: 'maya', commenters: [], status: 'Done', createdAt: '2026-12-01T08:00:00Z', fixVersions: [{ ref: 'v1', at: '2026-12-05T18:00:00Z' }] };
+  const items = [
+    { key: 'ABC-1', summary: 'Checkout payment timeout', description: 'payment timeout checkout', org: 'Acme', area: 'checkout', issueType: 'Task', status: 'Done', createdAt: '2026-12-01T09:00:00Z', fixVersions: [] },
+    bug,
+  ];
+  const client = fakeClient({ items, projects: [{ key: 'ABC' }] });
+  const kvs = fakeKvs();
+  let t = Date.parse('2026-12-13T09:00:00Z');
+  const svc = createService({ jiraClient: client, kvs, now: () => t });
+
+  await svc.runStalenessSweep(); // records verified baseline, no transitions yet
+  let dash = await svc.getDashboard('ABC');
+  assert.equal(dash.outcomes.find((o) => o.bugKey === 'ABC-9').verdict, 'verified');
+  assert.equal(dash.outcomeEvents.length, 0);
+
+  bug.status = 'In Progress'; // regression: fix stopped being true
+  t = Date.parse('2026-12-14T09:00:00Z'); // +24h busts the 6h items cache
+  await svc.runStalenessSweep();
+
+  dash = await svc.getDashboard('ABC');
+  assert.equal(dash.outcomes.find((o) => o.bugKey === 'ABC-9').verdict, 'still-open');
+  assert.equal(dash.outcomeEvents.length, 1);
+  assert.equal(dash.outcomeEvents[0].from, 'verified');
+  assert.equal(dash.outcomeEvents[0].to, 'still-open');
+  assert.equal(dash.outcomeEvents[0].bugKey, 'ABC-9');
+});
+
 test('normalizeIssue: ADF text flattened, comment bodies dropped, authors kept', () => {
   const raw = {
     key: 'SUP-7',
