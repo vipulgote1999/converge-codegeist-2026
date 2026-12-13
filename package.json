@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Baton \u2014 support escalations that arrive engineering-ready (Codegeist 2026)",
+  "description": "Baton — support escalations that arrive engineering-ready (Codegeist 2026)",
   "engines": {
     "node": ">=22"
   },
@@ -16,5 +16,8 @@
     "@forge/api": "latest",
     "@forge/kvs": "^2.1.4",
     "@forge/resolver": "latest"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.66.0"
   }
 }
