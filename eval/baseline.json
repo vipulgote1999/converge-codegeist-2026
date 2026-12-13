@@ -4,6 +4,10 @@
     "auth-lockout",
     "vague-and-weak",
     "stale-duplicates",
+    "billing-vs-checkout",
+    "exact-duplicates",
+    "performance-near-miss",
+    "weak-correct-match",
     "sample-workspace"
   ],
   "pairwise": {
@@ -13,8 +17,8 @@
   },
   "bugMatch": {
     "accuracy": 1,
-    "correct": 8,
-    "total": 8,
+    "correct": 14,
+    "total": 14,
     "falseMatches": 0,
     "strongPrecision": 1,
     "weakPrecision": 1
