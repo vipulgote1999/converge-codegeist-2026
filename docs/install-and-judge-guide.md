@@ -37,6 +37,13 @@
 - Remaining: enable Distribution → Sharing (anyone with link, Jira) in the
   console to mint the judge install link, then user visual rehearsal
   (authenticated site UI can only be verified in the owner's browser).
+- Rehearsal finds (2026-12-13, fixed + redeployed as v2.3.0): (1) Vite
+  absolute base → blank iframe, fixed with `base: './'`; (2) `@forge/api` v8
+  requires `route` objects — string URLs broke live mode only, fixed in
+  `src/jira/client.js` + covered by `test/client.test.js`.
+- Sample data seeded into the live site via `scripts/seed-sample.mjs`:
+  project **CONVERGEDE**, issues CONVERGEDE-1..6 (4 Tasks + 2 Bugs mirroring
+  the Northwind workspace) for live-mode testing.
 
 ## For the team — production deploy checklist (Task 8, needs Atlassian login)
 
