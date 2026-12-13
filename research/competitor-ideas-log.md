@@ -513,6 +513,15 @@ Every adopted idea below is implemented from scratch in Converge's engine.
   scope-gate concepts already parallel our eval sabotage + escalate
   preview/audit; no further build.
 
+## Cycle 46 adopted (2026-12-13, dev-side)
+
+- **Eval control check** (SpecFence's controls-stay-green principle, our
+  harness): rotating organisation labels across requests must NOT degrade
+  metrics (orgs are display-only in our engine) — the self-test now
+  requires one control to stay green alongside two sabotages that must
+  degrade. A harness that only detects damage but also breaks on
+  harmless change is as untrustworthy as one that detects nothing.
+
 ## Explicitly not adopted (recorded for later cycles)
 
 - Decision registry / TWG connector publishing (Precedent's core) — heavy,
