@@ -78,6 +78,7 @@ try {
   await page.locator('#converge-escalate').click();
   console.log('  ok - clicked #converge-escalate');
   await expectVisible(page, page.locator('#converge-confirm-escalate'), 'confirm button appears after escalate tap');
+  await expectVisible(page, page.getByText(/Preview: link/), 'escalate write preview visible before confirm');
 
   await page.locator('#converge-confirm-escalate').click();
   console.log('  ok - clicked #converge-confirm-escalate');
@@ -117,6 +118,8 @@ try {
   await page.locator('#whatif-person-omar').click();
   await page.locator('#whatif-person-priya').click();
   await expectVisible(page, page.getByText(/All 3 knowledge holders/), 'what-if full absence warning visible');
+
+  await expectVisible(page, page.getByText(/Engine quality/), 'in-product eval quality panel visible');
 
   await page.screenshot({ path: SHOT, fullPage: true });
   console.log(`[e2e] PASS — screenshot: ${SHOT}`);
