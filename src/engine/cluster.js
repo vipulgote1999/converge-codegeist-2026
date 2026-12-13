@@ -115,6 +115,21 @@ export function clusterRequests(requests = [], bugs = [], nowISO = null, staleDa
         }
       }
     }
+    // Promise-missed (cycle 20): a request whose promised duedate has
+    // passed while not done. One signal per cluster is enough to act on.
+    if (nowISO) {
+      const today = nowISO.slice(0, 10);
+      for (const m of sorted) {
+        if (m.duedate && m.duedate < today && !/done|resolved|closed/i.test(m.status || '')) {
+          const overdue = Math.floor((new Date(today) - new Date(m.duedate)) / 86400000);
+          signals.push({
+            type: 'promise-missed',
+            detail: `${m.key} promised ${m.duedate} — ${overdue}d overdue`,
+          });
+          break;
+        }
+      }
+    }
     return {
       id: `c-${sorted[0].key}`,
       requestKeys: sorted.map((m) => m.key),
