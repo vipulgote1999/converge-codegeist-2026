@@ -442,6 +442,17 @@ Every adopted idea below is implemented from scratch in Converge's engine.
   (training game); our what-if simulator (cycle 5) covers the simulation
   need for escalations. No build.
 
+## Cycle 39 adopted (2026-12-13, dev-env deploy) + Unjam reviewed
+
+- **Monte Carlo absence rehearsal** (NexusTwin's Monte Carlo simulation
+  concept, our logic): seeded deterministic simulation — each knowledge
+  holder independently unavailable with p=0.20 over 1000 runs — reporting
+  per-cluster full-loss probability next to the deterministic what-if.
+  Same seed always reproduces the same numbers.
+- **Unjam reviewed** (MIT-unstated in scan → concepts-only): deterministic
+  explainable ranking + partial-data honesty already match our
+  confirm/audit/policy design; no further build.
+
 ## Explicitly not adopted (recorded for later cycles)
 
 - Decision registry / TWG connector publishing (Precedent's core) — heavy,
