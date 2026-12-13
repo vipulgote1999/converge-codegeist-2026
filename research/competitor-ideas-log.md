@@ -430,6 +430,18 @@ Every adopted idea below is implemented from scratch in Converge's engine.
   dashboard section and in the digest. Their registry/graph/gates verdict
   taxonomy is theirs; ours reuses Converge packet drift only.
 
+## Cycle 38 adopted (2026-12-13, dev-env deploy) + FireDrill reviewed
+
+- **Answer-once FAQ** (Unwritten's repeated-question concept — licence
+  unstated in scan, concepts-only; ours): duplicate-request clusters
+  become Q&A entries (symptom as question; evidence chain, verdict and
+  who-to-ask as the cited answer), rendered as a copyable digest-style
+  text block with Receipt-ID hash. No interview/agent needed — clusters
+  already are the repeated questions.
+- **FireDrill reviewed** (playable incident drills): different product
+  (training game); our what-if simulator (cycle 5) covers the simulation
+  need for escalations. No build.
+
 ## Explicitly not adopted (recorded for later cycles)
 
 - Decision registry / TWG connector publishing (Precedent's core) — heavy,
