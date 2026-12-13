@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import ClusterInbox from './components/ClusterInbox.jsx';
 import WhatIfPanel from './components/WhatIfPanel.jsx';
 import evalBaseline from '../../../eval/baseline.json';
+import { buildDigestText } from '../../../src/engine/receipt.js';
 import PacketView from './components/PacketView.jsx';
 import SampleBanner from './components/SampleBanner.jsx';
 
@@ -244,6 +245,25 @@ export default function App() {
         <ClusterInbox clusters={data?.clusters} selectedId={selectedId} onSelect={setSelectedId} />
       )}
       {mode !== 'panel' && <WhatIfPanel clusters={data?.clusters} packets={data?.packets} />}
+      {mode !== 'panel' && (
+        <details style={{ margin: '8px 0 16px' }}>
+          <summary style={{ cursor: 'pointer', fontWeight: 600 }}>Copyable sweep digest (plain text)</summary>
+          <textarea
+            readOnly
+            aria-label="Sweep digest plain text"
+            rows={10}
+            onFocus={(e) => e.target.select()}
+            style={{ width: '100%', fontFamily: 'monospace', fontSize: 12, padding: 8, marginTop: 6 }}
+            value={buildDigestText({
+              clusters: data?.clusters || [],
+              packets: data?.packets || {},
+              sweep: data?.sweep || null,
+              staleDays: data?.staleDays ?? 14,
+              generatedAt: data?.generatedAt || null,
+            })}
+          />
+        </details>
+      )}
       {mode !== 'panel' && (
         <section style={{ margin: '16px 0' }}>
           <h3 style={{ marginBottom: 4 }}>Engine quality (offline eval)</h3>
