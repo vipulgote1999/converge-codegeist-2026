@@ -3,14 +3,15 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Baton — support escalations that arrive engineering-ready (Codegeist 2026)",
+  "description": "Baton \u2014 support escalations that arrive engineering-ready (Codegeist 2026)",
   "engines": {
     "node": ">=22"
   },
   "scripts": {
     "test": "node --test test/engine.test.js test/sample.test.js test/service.test.js test/actions.test.js test/twg.test.js",
     "build:ui": "npm --prefix static/baton run build",
-    "dev:ui": "npm --prefix static/baton run dev"
+    "dev:ui": "npm --prefix static/baton run dev",
+    "test:e2e": "node test/e2e/playwright-smoke.mjs"
   },
   "dependencies": {
     "@forge/api": "latest",
