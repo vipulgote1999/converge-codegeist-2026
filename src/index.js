@@ -9,7 +9,10 @@ import { kvs } from '@forge/kvs';
 import { makeJiraClient } from './jira/client.js';
 import { createService } from './service.js';
 
-const jiraClient = makeJiraClient((url, init) => api.asUser().requestJira(url, init));
+// @forge/api v8 requires Route objects (tagged-template `route` export);
+// plain string URLs throw at runtime on a real site (rehearsal 2026-12-13).
+const route = apiPkg.route || apiPkg.default?.route;
+const jiraClient = makeJiraClient((url, init) => api.asUser().requestJira(url, init), route);
 const teamworkGraphFn = async (query, variables) => {
   const res = await api.asUser().requestTeamworkGraph(query, variables);
   return res.json();
