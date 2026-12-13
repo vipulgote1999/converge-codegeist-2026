@@ -283,6 +283,22 @@ Every adopted idea below is implemented from scratch in Converge's engine.
   `due-soon` signal ("promised <date> — due in <n>d"). Sample SUP-101
   carries a near-term promise so judges see it.
 
+## Cycle 24 adopted (2026-12-13, v2.28.0) + Kept/RungGate reviewed
+
+- **Kept reviewed** (github.com/kketchup777-cpu/kept, MIT): customer-date
+  promises bound to a dev issue's Fix Version, checked as on-track /
+  slipped by exact days / unscheduled / unknown (never green), with
+  same-date moves staying silent.
+- **Promise-at-risk signal** (Kept's preventive slip concept, our logic):
+  when the matched bug's latest fix-version date lands after the cluster's
+  earliest promised duedate, the cluster gains `promise-at-risk`
+  ("ships <date> vs promised <date> (+<n>d slip)") — detectable *before*
+  the promise date passes. Digest stale section now covers
+  stale/promise signals together.
+- **RungGate reviewed** (MIT): MCP-config auditing rules MCP001–007 —
+  different product (governance of MCP configs), no build; our
+  confirm+audit+policy (cycles 10/21) already cover agent-write safety.
+
 ## Explicitly not adopted (recorded for later cycles)
 
 - Decision registry / TWG connector publishing (Precedent's core) — heavy,
