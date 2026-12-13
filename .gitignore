@@ -4,3 +4,4 @@ node_modules/
 .env
 static/baton/build/
 test/e2e/last-run.png
+docs/demo/
