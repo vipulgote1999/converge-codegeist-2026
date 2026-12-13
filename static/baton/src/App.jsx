@@ -359,8 +359,13 @@ export default function App() {
         </p>
       )}
       {data?.twgStatus === 'unavailable' && (
-        <p style={{ color: '#626f86', fontSize: 13 }}>
+        <p className="cv-muted" style={{ fontSize: 13 }}>
           Teamwork Graph context unavailable — your site admin may not have granted graph scopes yet.
+        </p>
+      )}
+      {data?.twgStatus === 'inconclusive' && (
+        <p className="cv-muted" style={{ fontSize: 13 }}>
+          Teamwork Graph returned no teams for you — treat this context as inconclusive (graph scope unproven).
         </p>
       )}
       {data?.viewerTeams?.length > 0 && (
