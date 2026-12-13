@@ -2,6 +2,7 @@ import { collectPeopleWithLoad } from './whatif.js';
 import { blastRadius } from './blast.js';
 import { releaseGate } from './outcome.js';
 import { decisionImpact } from './drift.js';
+import { buildHandoverChecklist } from './handover.js';
 
 /** djb2 fingerprint (8 hex chars) — pin a receipt to its exact content. */
 export function receiptHash(text) {
@@ -67,6 +68,15 @@ export function buildReceiptText({ packet, cluster, generatedAt = null } = {}) {
     lines.push('Who knows this — ask them:');
     for (const h of packet.contextHolders) {
       lines.push(`- ${h.person} (${h.role}): "${h.question}"`);
+    }
+  }
+  const checklist = buildHandoverChecklist(packet, cluster);
+  if (checklist.items.length) {
+    lines.push('');
+    lines.push('Handover checklist:');
+    for (const item of checklist.items) {
+      const mark = item.status === 'ok' ? 'x' : item.status === 'watch' ? '!' : ' ';
+      lines.push(`- [${mark}] ${item.label}: ${item.detail}`);
     }
   }
   if (packet.verifiedStamp?.against) {
@@ -245,6 +255,15 @@ export function buildMarkdownReceipt({ packet, cluster, generatedAt = null } = {
     lines.push('## Who knows this — ask them');
     lines.push('');
     for (const h of packet.contextHolders) lines.push(`- **${h.person}** (${h.role}): “${h.question}”`);
+  }
+  const checklist = buildHandoverChecklist(packet, cluster);
+  if (checklist.items.length) {
+    lines.push('');
+    lines.push('Handover checklist:');
+    for (const item of checklist.items) {
+      const mark = item.status === 'ok' ? 'x' : item.status === 'watch' ? '!' : ' ';
+      lines.push(`- [${mark}] ${item.label}: ${item.detail}`);
+    }
   }
   if (packet.verifiedStamp?.against) {
     lines.push('');
