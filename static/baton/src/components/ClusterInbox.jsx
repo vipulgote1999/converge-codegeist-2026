@@ -19,7 +19,12 @@ export default function ClusterInbox({ clusters, selectedId, onSelect }) {
           <strong>{c.requestKeys.join(', ')}</strong>
           {' · '}
           {c.orgs.length} org{c.orgs.length === 1 ? '' : 's'}
-          {c.matchedBugKey ? ` · likely ${c.matchedBugKey} (${Math.round(c.confidence * 100)}%)` : ' · no bug matched yet'}
+          {c.matchedBugKey
+            ? ` · likely ${c.matchedBugKey} (${Math.round(c.confidence * 100)}%)`
+            : ' · no bug matched yet'}
+          {c.matchQuality === 'weak' && (
+            <span style={{ color: '#974f00', fontWeight: 600 }}> · weak match — verify</span>
+          )}
           <div style={{ color: '#626f86', fontSize: 13, marginTop: 4 }}>
             {c.signals.map((s) => s.detail).join(' · ')}
           </div>
