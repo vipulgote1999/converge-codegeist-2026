@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import ClusterInbox from './components/ClusterInbox.jsx';
 import WhatIfPanel from './components/WhatIfPanel.jsx';
+import evalBaseline from '../../../eval/baseline.json';
 import PacketView from './components/PacketView.jsx';
 import SampleBanner from './components/SampleBanner.jsx';
 
@@ -243,6 +244,24 @@ export default function App() {
         <ClusterInbox clusters={data?.clusters} selectedId={selectedId} onSelect={setSelectedId} />
       )}
       {mode !== 'panel' && <WhatIfPanel clusters={data?.clusters} packets={data?.packets} />}
+      {mode !== 'panel' && (
+        <section style={{ margin: '16px 0' }}>
+          <h3 style={{ marginBottom: 4 }}>Engine quality (offline eval)</h3>
+          <p style={{ fontSize: 14, marginTop: 0 }}>
+            Pairwise clustering F1 <strong>{evalBaseline.pairwise.f1}</strong> · Bug-match{' '}
+            <strong>
+              {evalBaseline.bugMatch.correct}/{evalBaseline.bugMatch.total}
+            </strong>{' '}
+            · Strong-match precision {evalBaseline.bugMatch.strongPrecision ?? 'n/a'} · Weak-match
+            precision {evalBaseline.bugMatch.weakPrecision ?? 'n/a'}
+          </p>
+          <p style={{ color: '#626f86', fontSize: 12, marginTop: 0 }}>
+            Measured by <code>npm run eval</code> on {evalBaseline.cases.length} hand-labelled
+            cases incl. the sample workspace — small labelled set, see{' '}
+            <code>eval/scorecard.md</code> in the repo.
+          </p>
+        </section>
+      )}
       <PacketView
         packet={packet}
         cluster={selected}
