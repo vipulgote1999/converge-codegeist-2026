@@ -6,6 +6,7 @@ import { rankSuspects } from '../src/engine/rank.js';
 import { buildPacket } from '../src/engine/packet.js';
 import { simulateAbsence, collectPeople, collectPeopleWithLoad } from '../src/engine/whatif.js';
 import { blastRadius } from '../src/engine/blast.js';
+import { verifyOutcomes } from '../src/engine/outcome.js';
 
 const requests = [
   {
@@ -118,6 +119,22 @@ test('cluster: stale threshold parameter controls the stale signal', () => {
   const at7 = clusterRequests(staleReqs, bugs, '2026-12-13T09:00:00Z', 7);
   const c7 = at7.find((x) => x.requestKeys.includes('SUP-1'));
   assert.ok(c7.signals.some((s) => s.type === 'stale-cluster'), '23d old is stale at 7d threshold');
+});
+
+test('outcome: verified / still-open / cannot-check verdicts', () => {
+  const clusters = [{ id: 'c-1', requestKeys: ['R-1'], matchedBugKey: 'B-1' }];
+  const itemsByKey = { 'R-1': { status: 'Done' }, 'B-1': { status: 'Done' } };
+  const bugs = [
+    { key: 'B-1', status: 'Done', fixVersions: [{ ref: 'v1', at: '2026-12-01' }] },
+    { key: 'B-2', status: 'In Progress', fixVersions: [{ ref: 'v2', at: '2026-12-02' }] },
+    { key: 'B-3', status: 'Open', fixVersions: [] },
+  ];
+  const out = verifyOutcomes(clusters, bugs, itemsByKey);
+  const byKey = Object.fromEntries(out.map((o) => [o.bugKey, o.verdict]));
+  assert.equal(byKey['B-1'], 'verified');
+  assert.equal(byKey['B-2'], 'still-open');
+  assert.equal(byKey['B-3'], 'cannot-check');
+  assert.equal(out[0].verdict, 'still-open'); // sorted worst-first
 });
 
 test('packet: chain carries evidence at every hop; drift + holders present', () => {
