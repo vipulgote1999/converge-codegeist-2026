@@ -84,6 +84,16 @@ Every adopted idea below is implemented from scratch in Converge's engine.
   textarea with a best-effort clipboard button. Pure builder in
   `src/engine/receipt.js`, unit tested; no clipboard permission required.
 
+## Cycle 5 adopted (2026-12-13, v2.10.0)
+
+- **What-if absence simulator** (Keystone's what-if concept; our logic and
+  data model): Keystone simulates removing people from its area/bus-factor
+  graph. Converge instead simulates holder absence over *escalation
+  clusters*: toggle people unavailable and see which clusters lose their
+  matched bug's knowledge holders (full: every holder out; partial: bug
+  assignee out but commenters remain). Pure engine (`whatif.js`) over data
+  the dashboard already returns; no new backend surface.
+
 ## Explicitly not adopted (recorded for later cycles)
 
 - Decision registry / TWG connector publishing (Precedent's core) — heavy,
