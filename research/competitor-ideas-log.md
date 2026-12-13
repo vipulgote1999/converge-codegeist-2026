@@ -381,6 +381,16 @@ Every adopted idea below is implemented from scratch in Converge's engine.
   rescan-verification principle already maps to our cannot-check verdict;
   no further build.
 
+## Cycle 33 adopted (2026-12-13, dev-side)
+
+- **Preflight claims checker** (AssureLoop's `check:claims` concept — their
+  README numbers are machine-verified against the code): `npm run preflight`
+  runs lint → unit tests → eval → build → Playwright e2e, parses actual
+  test count + eval baseline, and cross-checks the numbers claimed in
+  `docs/submission.md`. Hard-fails on mismatches; submission placeholders
+  (install link, video) and git-sync state are reported as warnings —
+  those are user-side filing steps, listed explicitly.
+
 ## Explicitly not adopted (recorded for later cycles)
 
 - Decision registry / TWG connector publishing (Precedent's core) — heavy,
