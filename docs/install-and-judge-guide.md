@@ -81,6 +81,9 @@
 - **v2.13.0 (competitor cycle 8, 2026-12-13):** in-product engine-quality
   panel (generated `eval/baseline.json`: F1 1, bug-match 8/8) + escalate
   write preview before confirmation. UI badge `2.5.0+cce10f6`.
+- **v2.14.0 (competitor cycle 9, 2026-12-13):** holder workload counts on
+  what-if chips + copyable sweep digest. UI badge `2.5.0+d20a513`.
+  Still pending: user hard-refresh screenshot (badge + sweep record).
 
 ## For the team — production deploy checklist (Task 8, needs Atlassian login)
 
