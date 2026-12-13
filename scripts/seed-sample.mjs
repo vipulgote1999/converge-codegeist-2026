@@ -229,6 +229,11 @@ async function main() {
           description: adf(item.description || ''),
           issuetype: { name: item.issueTypeName },
           labels,
+          // Bugs carry their release so Converge's suspect-change ranking has
+          // a fixVersion hop in live mode too (parity with sample mode).
+          ...(item.issueTypeName === 'Bug' && item.fixVersions?.length
+            ? { fixVersions: item.fixVersions.map((v) => ({ name: v.ref })) }
+            : {}),
         },
       }),
     });
