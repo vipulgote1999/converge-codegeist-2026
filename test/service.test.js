@@ -106,6 +106,29 @@ test('sample dashboard: coverage reported and suspect hop present via fixVersion
   assert.ok(packet.driftSignals.some((d) => d.ref === 'CONF-88'));
 });
 
+test('nudge sample mode: first nudge ok, repeat within 7d -> cooldown', async () => {
+  const svc = createService({ jiraClient: fakeClient(), kvs: fakeKvs(), now: () => 1000000 });
+  const first = await svc.nudge({ issueKey: 'SUP-104', projectKey: 'sample' });
+  assert.equal(first.nudged, true);
+  assert.equal(first.sample, true);
+  const second = await svc.nudge({ issueKey: 'SUP-104', projectKey: 'sample' });
+  assert.equal(second.nudged, false);
+  assert.equal(second.reason, 'cooldown');
+  assert.ok(second.nextAllowedAt);
+});
+
+test('nudge live mode: comments once, then cooldown blocks repeats', async () => {
+  const client = fakeClient();
+  const svc = createService({ jiraClient: client, kvs: fakeKvs(), now: () => 1000000 });
+  const res = await svc.nudge({ issueKey: 'ABC-1', projectKey: 'ABC' });
+  assert.equal(res.nudged, true);
+  assert.equal(res.sample, false);
+  assert.ok(client.calls.some((c) => c === 'comment:ABC-1'));
+  const again = await svc.nudge({ issueKey: 'ABC-1', projectKey: 'ABC' });
+  assert.equal(again.nudged, false);
+  assert.equal(client.calls.filter((c) => c === 'comment:ABC-1').length, 1);
+});
+
 test('normalizeIssue: ADF text flattened, comment bodies dropped, authors kept', () => {
   const raw = {
     key: 'SUP-7',
