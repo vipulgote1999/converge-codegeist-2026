@@ -122,6 +122,36 @@ modules:
     - key: converge-daily-sweep
       function: sweepFn
       interval: day
+  graph:connector:
+    - key: converge-connector
+      name: Converge TWG Publisher
+      capabilities:
+        replicatesPermissions: false
+        syncFidelity: upsert
+        supportsIncrementalSync: false
+      icons:
+        light: resource:main;icons/converge.svg
+        dark: resource:main;icons/converge.svg
+      objectTypes:
+        - atlassian:document
+      datasource:
+        formConfiguration:
+          instructions:
+            - Enter the Jira project key whose escalation packets Converge should publish into Teamwork Graph as Documents.
+          form:
+            - key: connectionDetails
+              type: header
+              title: Converge Connection Details
+              description: Project whose packets to publish
+              properties:
+                - key: projectKey
+                  label: Jira project key
+                  type: string
+                  isRequired: true
+          validateConnection:
+            function: connectorValidateFn
+        onConnectionChange:
+          function: connectorOnChangeFn
   function:
     - key: resolver
       handler: index.handler
@@ -135,6 +165,12 @@ modules:
       handler: index.nudgeAssignee
     - key: sweepFn
       handler: index.sweepStale
+      timeoutSeconds: 120
+    - key: connectorValidateFn
+      handler: index.connectorValidate
+      timeoutSeconds: 60
+    - key: connectorOnChangeFn
+      handler: index.connectorOnChange
       timeoutSeconds: 120
 resources:
   - key: main
@@ -157,3 +193,6 @@ permissions:
     - storage:app
     - read:graph:user:atlassian
     - read:graph:team:atlassian
+    - write:object:jira
+    - read:object:jira
+    - delete:object:jira
