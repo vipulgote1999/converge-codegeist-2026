@@ -1,0 +1,113 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { extractSignature, termSimilarity } from '../src/engine/signature.js';
+import { clusterRequests } from '../src/engine/cluster.js';
+import { rankSuspects } from '../src/engine/rank.js';
+import { buildPacket } from '../src/engine/packet.js';
+
+const requests = [
+  {
+    key: 'SUP-1',
+    summary: 'Checkout payment fails with timeout at payment step',
+    description: 'Customers cannot complete checkout, payment timeout',
+    org: 'Acme',
+    area: 'checkout',
+    createdAt: '2026-12-10T09:00:00Z',
+  },
+  {
+    key: 'SUP-2',
+    summary: 'Checkout payment timeout during checkout for customers',
+    description: 'payment step times out, checkout broken',
+    org: 'Globex',
+    area: 'checkout',
+    createdAt: '2026-12-10T11:00:00Z',
+  },
+  {
+    key: 'SUP-3',
+    summary: 'Password reset email never arrives',
+    description: 'reset mail missing for account recovery',
+    org: 'Acme',
+    area: 'identity',
+    createdAt: '2026-12-10T12:00:00Z',
+  },
+];
+
+const bugs = [
+  {
+    key: 'ENG-9',
+    summary: 'Payment checkout timeout after gateway change',
+    description: 'checkout payment gateway timeout regression',
+    area: 'checkout',
+    assignee: 'maya',
+    commenters: ['omar'],
+    createdAt: '2026-12-11T08:00:00Z',
+  },
+];
+
+const changes = [
+  { ref: 'PR-812', kind: 'linkedPR', at: '2026-12-10T07:30:00Z', paths: ['checkout/', 'payments/'], summary: 'gateway retry checkout' },
+  { ref: 'v2.13', kind: 'fixVersion', at: '2026-12-01T07:30:00Z', paths: ['docs/'], summary: 'docs release' },
+];
+
+test('signature: extracts content terms, drops stopwords', () => {
+  const sig = extractSignature('The checkout payment timeout for users');
+  assert.ok(sig.terms.includes('checkout'));
+  assert.ok(sig.terms.includes('payment'));
+  assert.ok(!sig.terms.includes('the'));
+  assert.ok(!sig.terms.includes('for'));
+});
+
+test('termSimilarity: identical > disjoint', () => {
+  assert.equal(termSimilarity(['a-b', 'c'], ['a-b', 'c']), 1);
+  assert.equal(termSimilarity(['checkout'], ['identity']), 0);
+});
+
+test('cluster: duplicate checkout requests from 2 orgs merge and match bug', () => {
+  const clusters = clusterRequests(requests, bugs);
+  const checkout = clusters.find((c) => c.requestKeys.includes('SUP-1'));
+  assert.ok(checkout, 'checkout cluster exists');
+  assert.ok(checkout.requestKeys.includes('SUP-2'));
+  assert.equal(checkout.orgs.length, 2);
+  assert.equal(checkout.matchedBugKey, 'ENG-9');
+  assert.ok(checkout.confidence >= 0.25);
+  assert.ok(checkout.signals.some((s) => s.type === 'cross-org'));
+});
+
+test('cluster: unrelated request stays separate, no false bug match', () => {
+  const clusters = clusterRequests(requests, bugs);
+  const identity = clusters.find((c) => c.requestKeys.includes('SUP-3'));
+  assert.ok(identity);
+  assert.deepEqual(identity.requestKeys, ['SUP-3']);
+  assert.equal(identity.matchedBugKey, null);
+});
+
+test('rank: recent checkout change outranks old docs change', () => {
+  const clusters = clusterRequests(requests, bugs);
+  const checkout = clusters.find((c) => c.requestKeys.includes('SUP-1'));
+  const suspects = rankSuspects(checkout, changes);
+  assert.ok(suspects.length >= 1);
+  assert.equal(suspects[0].ref, 'PR-812');
+  assert.ok(suspects[0].reasons.length > 0);
+});
+
+test('packet: chain carries evidence at every hop; drift + holders present', () => {
+  const clusters = clusterRequests(requests, bugs);
+  const checkout = clusters.find((c) => c.requestKeys.includes('SUP-1'));
+  const suspects = rankSuspects(checkout, changes);
+  const packet = buildPacket({
+    cluster: checkout,
+    bug: bugs[0],
+    suspects,
+    requests,
+    links: [
+      { type: 'decision', ref: 'CONF-77', title: 'Rollback decision', evidence: 'Decided: roll back gateway change', contradicts: true },
+    ],
+  });
+  assert.ok(packet.chain.length >= 3);
+  for (const hop of packet.chain) assert.ok(hop.evidence, `evidence for ${hop.to}`);
+  assert.equal(packet.driftSignals.length, 1);
+  assert.equal(packet.driftSignals[0].ref, 'CONF-77');
+  assert.ok(packet.contextHolders.some((h) => h.person === 'maya' && h.question.includes('maya') === false));
+  assert.ok(packet.contextHolders[0].question.length > 10);
+  assert.equal(packet.verifiedStamp.against, 'PR-812');
+});
