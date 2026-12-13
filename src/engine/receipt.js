@@ -1,4 +1,5 @@
 import { collectPeopleWithLoad } from './whatif.js';
+import { blastRadius } from './blast.js';
 
 /** djb2 fingerprint (8 hex chars) — pin a receipt to its exact content. */
 export function receiptHash(text) {
@@ -74,6 +75,14 @@ export function buildDigestText({ clusters = [], packets = {}, sweep = null, sta
     for (const c of stale) {
       const staleSignal = c.signals.find((s) => s.type === 'stale-cluster');
       lines.push(`- ${c.requestKeys.join(', ')}${c.matchedBugKey ? ` -> likely ${c.matchedBugKey}` : ''}: ${staleSignal.detail}`);
+    }
+  }
+  const blast = blastRadius(clusters, packets);
+  if (blast.length) {
+    lines.push('');
+    lines.push('Suspect blast radius (top suspect per cluster):');
+    for (const b of blast) {
+      lines.push(`- ${b.ref}: ${b.clusterCount} cluster(s), ${b.requestCount} request(s)`);
     }
   }
   const workload = collectPeopleWithLoad(packets);
