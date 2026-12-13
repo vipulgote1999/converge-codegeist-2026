@@ -66,6 +66,24 @@ Every adopted idea below is implemented from scratch in Converge's engine.
   ever stored by the sweep. Duplicate invocations are harmless (overwrite).
   Deferred TWG write connector remains deferred (registration risk).
 
+## Cycle 4 adopted (2026-12-13, v2.9.0) + TWG connector re-evaluated
+
+- **TWG write connector — evaluated, still deferred (evidence):** the
+  `graph:connector` module (developer.atlassian.com, fetched 2026-12-13)
+  requires the `@forge/teamwork-graph` SDK, a datasource configuration form
+  (validateConnection + onConnectionChange functions), declared object
+  types, sync functions, and mandatory Atlassian-Admin configuration by a
+  site admin before any data flows. Judges would need that admin setup too.
+  Multi-day integration + admin UX risk; our read-only curated-query TWG use
+  stays. Revisit only post-hackathon with a full connector design.
+- **Copyable plain-text evidence receipt** (The Page Is Lying receipt +
+  Context Radar copyable-brief concepts; our format/logic): every packet
+  renders a plain-text receipt (cluster, symptom, numbered evidence chain
+  with quotes, verdict + match quality, drift signals, context holders with
+  questions, verified-against stamp, generated-at time) in a select-to-copy
+  textarea with a best-effort clipboard button. Pure builder in
+  `src/engine/receipt.js`, unit tested; no clipboard permission required.
+
 ## Explicitly not adopted (recorded for later cycles)
 
 - Decision registry / TWG connector publishing (Precedent's core) — heavy,
