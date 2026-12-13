@@ -62,7 +62,9 @@ export function buildReceiptText({ packet, cluster, generatedAt = null } = {}) {
  * as one copyable text block for standups/handover notes.
  */
 export function buildDigestText({ clusters = [], packets = {}, sweep = null, staleDays = 14, generatedAt = null, outcomes = [] } = {}) {
-  const stale = clusters.filter((c) => c.signals?.some((s) => s.type === 'stale-cluster'));
+  const stale = clusters.filter((c) =>
+    c.signals?.some((s) => ['stale-cluster', 'promise-missed', 'promise-at-risk'].includes(s.type)),
+  );
   const lines = [];
   lines.push('Converge sweep digest');
   lines.push(`Stale threshold: ${staleDays} days · Clusters analysed: ${clusters.length} · Stale: ${stale.length}`);
@@ -73,8 +75,11 @@ export function buildDigestText({ clusters = [], packets = {}, sweep = null, sta
   } else {
     lines.push('Stale clusters:');
     for (const c of stale) {
-      const staleSignal = c.signals.find((s) => s.type === 'stale-cluster');
-      lines.push(`- ${c.requestKeys.join(', ')}${c.matchedBugKey ? ` -> likely ${c.matchedBugKey}` : ''}: ${staleSignal.detail}`);
+      const attention = c.signals
+        .filter((s) => ['stale-cluster', 'promise-missed', 'promise-at-risk'].includes(s.type))
+        .map((s) => s.detail)
+        .join(' · ');
+      lines.push(`- ${c.requestKeys.join(', ')}${c.matchedBugKey ? ` -> likely ${c.matchedBugKey}` : ''}: ${attention}`);
     }
   }
   const blast = blastRadius(clusters, packets);
