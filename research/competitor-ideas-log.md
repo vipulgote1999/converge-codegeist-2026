@@ -118,6 +118,18 @@ Every adopted idea below is implemented from scratch in Converge's engine.
   engine takes the threshold as a parameter (was hard-coded >14). Sweep
   and dashboard share the same setting.
 
+## Cycle 8 adopted (2026-12-13, v2.13.0)
+
+- **In-product eval scorecard** (Precedent's in-app eval concept, our
+  wiring): cycle 6's offline runner now also emits `eval/baseline.json`;
+  the dashboard renders it ("Engine quality (offline eval): pairwise
+  F1 … bug-match …") so judges see measured clustering quality in-product
+  without trusting prose claims. Baseline is generated, never hand-edited.
+- **Escalate write preview** (The Page Is Lying's inspect-before-act
+  transparency, our implementation): the escalate confirmation step now
+  shows the exact linkage + comment text that will be posted, before the
+  user confirms. No new write paths.
+
 ## Explicitly not adopted (recorded for later cycles)
 
 - Decision registry / TWG connector publishing (Precedent's core) — heavy,
