@@ -74,6 +74,13 @@ modules:
           type: boolean
           required: true
           description: "Must be true only after the user explicitly confirmed the described linkage."
+  rovo:mcp:
+    - key: baton-mcp
+      name: Baton MCP
+      tools:
+        - search-clusters
+        - get-packet
+        - create-escalation
   rovo:agent:
     - key: baton-agent
       name: Baton Escalation Assistant
@@ -105,9 +112,15 @@ app:
   id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000
   runtime:
     name: nodejs22.x
+  rovo:
+    tag: baton
+    description: Clusters support escalations into evidence-backed engineering bugs
+    keywords: [support, escalations, triage]
 permissions:
   scopes:
     - read:jira-work
     - read:jira-user
     - write:jira-work
     - storage:app
+    - read:graph:user:atlassian
+    - read:graph:team:atlassian
