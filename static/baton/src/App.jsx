@@ -246,8 +246,71 @@ export default function App() {
         @media (prefers-reduced-motion: reduce) {
           * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
         }
+        .cv-muted { color: var(--ds-text-subtlest, #626f86); }
+        .cv-stat-strip { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 16px; }
+        .cv-stat {
+          border: 1px solid var(--ds-border, #dfe1e6); border-radius: 999px;
+          padding: 4px 12px; font-size: 12px; font-weight: 600;
+          background: var(--ds-surface-raised, #fff); color: var(--ds-text, #172b4d);
+        }
+        .cv-stat[data-kind="warn"] { border-color: #b25f00; color: #974f00; }
+        .cv-stat[data-kind="bad"] { border-color: #ae2e24; color: #ae2e24; }
+        .cv-stat[data-kind="good"] { border-color: #216e4e; color: #216e4e; }
+        .cv-cluster-card { transition: border-color 120ms ease; }
+        .cv-cluster-card[data-severity="critical"] { border-left: 4px solid #ae2e24 !important; }
+        .cv-cluster-card[data-severity="warn"] { border-left: 4px solid #b25f00 !important; }
+        .cv-cluster-card[data-severity="ok"] { border-left: 4px solid var(--ds-border, #dfe1e6) !important; }
+        .cv-primary { background: #0052cc !important; color: #fff !important; border-color: #0052cc !important; font-weight: 600; }
+        .cv-evidence-chain { border-left: 2px dashed var(--ds-border, #dfe1e6); margin-left: 6px; padding-left: 18px; }
+        input[type="text"], input[type="date"], select, textarea {
+          border: 1px solid var(--ds-border, #b3bac5); border-radius: 3px;
+          background: var(--ds-surface-raised, #fff); color: inherit;
+        }
+        input[type="text"], input[type="date"], select { padding: 5px 8px; }
+        @media (max-width: 520px) { main { padding: 10px !important; } }
       `}</style>
-      <h2 style={{ marginTop: 0 }}>Converge — escalation bridge</h2>
+      <h2 style={{ marginTop: 0, marginBottom: 2 }}>Converge — escalation bridge</h2>
+      <p className="cv-muted" style={{ marginTop: 0, fontSize: 13 }}>
+        Duplicate customer reports → one evidence-backed escalation.
+      </p>
+      {data?.clusters && (
+        <div className="cv-stat-strip" aria-label="Summary">
+          <span className="cv-stat">{data.clusters.length} clusters</span>
+          <span
+            className="cv-stat"
+            data-kind={
+              data.clusters.some((c) => c.signals?.some((s) => s.type === 'promise-missed'))
+                ? 'bad'
+                : data.clusters.some((c) =>
+                    c.signals?.some((s) => s.type === 'stale-cluster'),
+                  )
+                  ? 'warn'
+                  : undefined
+            }
+          >
+            {
+              data.clusters.filter((c) =>
+                c.signals?.some((s) =>
+                  ['stale-cluster', 'promise-missed', 'promise-at-risk'].includes(s.type),
+                ),
+              ).length
+            }{' '}
+            need attention
+          </span>
+          <span
+            className="cv-stat"
+            data-kind={
+              (data.outcomes || []).some((o) => o.verdict === 'verified')
+                ? 'good'
+                : (data.outcomes || []).some((o) => o.verdict === 'still-open')
+                  ? 'bad'
+                  : undefined
+            }
+          >
+            {(data.outcomes || []).filter((o) => o.verdict === 'verified').length} verified outcomes
+          </span>
+        </div>
+      )}
       {mode === 'panel' && (
         <p style={{ color: '#626f86', fontSize: 13 }}>Issue panel · mode: {mode}</p>
       )}
