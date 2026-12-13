@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildReceiptText, buildDigestText, buildMarkdownReceipt, receiptHash, buildReleaseNotesText, verifyReceipt } from '../src/engine/receipt.js';
+import { buildReceiptText, buildDigestText, buildMarkdownReceipt, receiptHash, buildReleaseNotesText, verifyReceipt, buildFaqText } from '../src/engine/receipt.js';
 import { getSampleWorkspace } from '../src/engine/sample.js';
 import { clusterRequests } from '../src/engine/cluster.js';
 import { rankSuspects } from '../src/engine/rank.js';
@@ -136,6 +136,30 @@ test('verifyReceipt: match for intact receipt, mismatch when tampered, no-id oth
 
   const md = buildMarkdownReceipt({ packet, cluster });
   assert.equal(verifyReceipt(md).status, 'match');
+});
+
+test('faq: repeated clusters become Q&A with verdict, evidence, holder', () => {
+  const ws = getSampleWorkspace();
+  const clusters = clusterRequests(ws.requests, ws.bugs, '2026-12-13T09:00:00Z');
+  const packets = {};
+  for (const c of clusters) {
+    packets[c.id] = buildPacket({
+      cluster: c,
+      bug: ws.bugs.find((b) => b.key === c.matchedBugKey) || null,
+      suspects: rankSuspects(c, ws.changes),
+      links: ws.links,
+      requests: ws.requests,
+    });
+  }
+  const faq = buildFaqText(clusters, packets, '2026-12-13T10:00:00Z');
+  assert.ok(faq.startsWith('# Converge FAQ (answer once)'));
+  assert.ok(faq.includes('## Q: Checkout payment timeout at payment step'));
+  assert.ok(faq.includes('Asked 3 times (SUP-101, SUP-102, SUP-103)'));
+  assert.ok(faq.includes('A: Likely ENG-214'));
+  assert.ok(faq.includes('maya'));
+  assert.ok(/Receipt-ID: #[0-9a-f]{8}$/.test(faq.trim()));
+  assert.ok(buildFaqText([], {}).includes('No repeated questions yet'));
+  assert.equal(verifyReceipt(faq).status, 'match');
 });
 
 test('receipt: null packet degrades gracefully', () => {
