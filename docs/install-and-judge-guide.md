@@ -92,6 +92,9 @@
   (coding-agent-ready) + Receipt-ID content hash on text/markdown/digest
   receipts. UI badge `2.5.0+17ab914`. Still pending: user hard-refresh
   screenshot (badge + sweep record).
+- **v2.17.0 (competitor cycle 13, 2026-12-13):** self-service availability
+  (mark yourself away until a date; holder flags + what-if pre-select;
+  accountId from trusted context only). UI badge `2.5.0+1453116`.
 
 ## For the team — production deploy checklist (Task 8, needs Atlassian login)
 
