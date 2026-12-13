@@ -176,7 +176,7 @@ export function buildReleaseNotesText(outcomes = [], generatedAt = null) {
     const open = list.filter((o) => o.verdict === 'still-open');
     const unknown = list.filter((o) => o.verdict === 'cannot-check');
     lines.push('Shipped:');
-    if (shipped.length) for (const o of shipped) lines.push(`- ${o.bugKey}`);
+    if (shipped.length) for (const o of shipped) lines.push(`- ${o.bugKey}${o.issueType ? ` (${o.issueType})` : ''}`);
     else lines.push('- none yet');
     if (open.length) {
       lines.push('Still open:');
