@@ -78,6 +78,9 @@
   `research/twg-connector-spike.md` and deferred with evidence. UI badge
   `2.5.0+41835ff`. Still pending: user hard-refresh screenshot (badge +
   sweep record).
+- **v2.13.0 (competitor cycle 8, 2026-12-13):** in-product engine-quality
+  panel (generated `eval/baseline.json`: F1 1, bug-match 8/8) + escalate
+  write preview before confirmation. UI badge `2.5.0+cce10f6`.
 
 ## For the team — production deploy checklist (Task 8, needs Atlassian login)
 
