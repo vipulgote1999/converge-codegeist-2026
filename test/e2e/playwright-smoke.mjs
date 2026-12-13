@@ -137,6 +137,11 @@ try {
     throw new Error(`FAILED expectation: markdown receipt (got: ${mdVal.slice(0, 160)}…)`);
   }
   console.log('  ok - markdown receipt format with hash pin');
+  // Cycle 28: paste the markdown receipt into the verifier -> MATCH.
+  await page.locator('summary', { hasText: 'Verify a receipt' }).click();
+  await page.locator('textarea[aria-label="Paste receipt to verify"]').fill(mdVal);
+  await page.locator('#converge-verify-receipt').click();
+  await expectVisible(page, page.getByText(/Receipt verified/), 'receipt verification MATCH visible');
 
   // Cycle 5: what-if absence simulation over sample holders.
   await page.locator('#whatif-person-maya').click();
