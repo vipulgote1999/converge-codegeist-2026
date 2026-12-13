@@ -317,6 +317,23 @@ test('regressions: sweep records verified->still-open transition, dashboard surf
   assert.equal(dash.outcomeEvents[0].bugKey, 'ABC-9');
 });
 
+test('exceptions: set validates + persists, dashboard surfaces map, clear removes', async () => {
+  const svc = createService({ jiraClient: fakeClient(), kvs: fakeKvs() });
+  await assert.rejects(() => svc.setOutcomeException('sample', 'ENG-214', '20-12-2026'), /YYYY-MM-DD/);
+  await assert.rejects(() => svc.setOutcomeException('sample', '', '2026-12-20'), /bugKey required/);
+
+  const saved = await svc.setOutcomeException('sample', 'ENG-214', '2026-12-20', 'acct-9');
+  assert.equal(saved.exception.until, '2026-12-20');
+  assert.equal(saved.exception.actor, 'acct-9');
+
+  const dash = await svc.getDashboard('sample');
+  assert.equal(dash.exceptions['ENG-214'].until, '2026-12-20');
+
+  await svc.setOutcomeException('sample', 'ENG-214', null);
+  const dash2 = await svc.getDashboard('sample');
+  assert.equal(dash2.exceptions['ENG-214'], undefined);
+});
+
 test('normalizeIssue: ADF text flattened, comment bodies dropped, authors kept', () => {
   const raw = {
     key: 'SUP-7',
