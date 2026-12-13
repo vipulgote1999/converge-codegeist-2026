@@ -9,6 +9,7 @@ export function getSampleWorkspace() {
       description: 'Customers cannot complete checkout. Payment step times out after gateway retry.',
       org: 'Acme Retail',
       area: 'checkout',
+      issueType: 'Service Request',
       createdAt: '2026-12-10T09:00:00Z',
     },
     {
@@ -17,6 +18,7 @@ export function getSampleWorkspace() {
       description: 'Multiple shoppers report payment timeout at checkout since this morning.',
       org: 'Globex',
       area: 'checkout',
+      issueType: 'Service Request',
       createdAt: '2026-12-10T10:15:00Z',
     },
     {
@@ -25,6 +27,7 @@ export function getSampleWorkspace() {
       description: 'Checkout payment gateway timeout, shoppers abandoning carts.',
       org: 'Umbrella Health',
       area: 'checkout',
+      issueType: 'Service Request',
       createdAt: '2026-12-10T11:40:00Z',
     },
     {
@@ -33,6 +36,7 @@ export function getSampleWorkspace() {
       description: 'Account recovery mail missing. Users cannot reset password.',
       org: 'Acme Retail',
       area: 'identity',
+      issueType: 'Service Request',
       createdAt: '2026-12-10T12:05:00Z',
     },
   ];
@@ -43,6 +47,7 @@ export function getSampleWorkspace() {
       summary: 'Payment gateway retry causes checkout timeout regression',
       description: 'Checkout payment gateway timeout began after retry change. Rollback candidate.',
       area: 'checkout',
+      issueType: 'Bug',
       status: 'In Progress',
       assignee: 'maya',
       commenters: ['omar', 'priya'],
@@ -53,6 +58,7 @@ export function getSampleWorkspace() {
       summary: 'Password reset mail delayed by queue saturation',
       description: 'Identity mail queue saturation delays reset messages.',
       area: 'identity',
+      issueType: 'Bug',
       status: 'Open',
       assignee: 'lee',
       commenters: [],

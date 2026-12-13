@@ -34,8 +34,8 @@ function toChanges(bugs) {
 function analyze(items, links = []) {
   const requests = items.filter(isRequest);
   const bugs = items.filter((i) => !isRequest(i));
-  // Live plugins-as-requests fallback: if nothing classifies as a request,
-  // treat every item as a clusterable request (sample mode has explicit types).
+  // Fallback: if nothing classifies as a request (unusual project setup),
+  // treat every item as a clusterable request with no bug matching.
   const clusterSource = requests.length ? requests : items;
   const bugSource = requests.length ? bugs : [];
   const clusters = clusterRequests(clusterSource, bugSource);
