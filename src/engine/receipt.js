@@ -21,16 +21,23 @@ function withReceiptId(body) {
  * body preceding the final Receipt-ID line.
  * @returns {{status: 'match'|'mismatch'|'no-id', expectedId: string|null, actualId: string|null}}
  */
-export function verifyReceipt(text) {
+export function verifyReceipt(text, nowMs = Date.now()) {
   const raw = String(text || '');
   const m = raw.match(/\nReceipt-ID: #([0-9a-f]{8})\s*$/);
-  if (!m) return { status: 'no-id', expectedId: null, actualId: null };
+  if (!m) return { status: 'no-id', expectedId: null, actualId: null, generatedAt: null, ageHours: null, fresh: null };
   const body = raw.slice(0, m.index);
   const expectedId = receiptHash(body);
+  const genMatch = body.match(/Generated: (\S+)/);
+  const generatedAt = genMatch ? genMatch[1] : null;
+  const parsed = generatedAt ? Date.parse(generatedAt) : NaN;
+  const ageHours = Number.isNaN(parsed) ? null : Math.round(((nowMs - parsed) / 3600000) * 10) / 10;
   return {
     status: expectedId === m[1] ? 'match' : 'mismatch',
     expectedId,
     actualId: m[1],
+    generatedAt,
+    ageHours,
+    fresh: ageHours === null ? null : ageHours <= 24,
   };
 }
 
