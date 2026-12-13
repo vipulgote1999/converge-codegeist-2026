@@ -95,6 +95,16 @@ try {
 
   await expectVisible(page, page.getByText(/sweep=/), 'debug footer shows sweep status');
 
+  // Cycle 4: copyable plain-text receipt.
+  await page.locator('summary', { hasText: 'Copyable receipt' }).click();
+  const receiptBox = page.locator('textarea[aria-label="Evidence receipt plain text"]');
+  await expectVisible(page, receiptBox, 'receipt textarea visible after expand');
+  const receiptVal = await receiptBox.inputValue();
+  if (!receiptVal.includes('Converge evidence packet') || !receiptVal.includes('Verdict:')) {
+    throw new Error(`FAILED expectation: receipt content (got: ${receiptVal.slice(0, 160)}…)`);
+  }
+  console.log('  ok - receipt text contains header + verdict');
+
   await page.screenshot({ path: SHOT, fullPage: true });
   console.log(`[e2e] PASS — screenshot: ${SHOT}`);
 } finally {
