@@ -8,6 +8,7 @@ import { clusterRequests } from '../src/engine/cluster.js';
 import { pairwiseMetrics, bugMatchMetrics } from '../src/engine/eval.js';
 import { getSampleWorkspace } from '../src/engine/sample.js';
 import { CASES } from './cases.mjs';
+import { rotateBugTexts, scrambleRequestTexts } from './sabotage.mjs';
 
 const F1_GATE = 0.8;
 const ACC_GATE = 0.8;
@@ -39,16 +40,32 @@ function evaluateCase(c) {
   return { name: c.name, pm, rows, clusterCount: clusters.length };
 }
 
-const results = [...CASES, sampleCase()].map(evaluateCase);
+const allCases = [...CASES, sampleCase()];
+const results = allCases.map(evaluateCase);
 
-const agg_pm = results.reduce(
-  (acc, r) => ({ tp: acc.tp + r.pm.tp, fp: acc.fp + r.pm.fp, fn: acc.fn + r.pm.fn }),
-  { tp: 0, fp: 0, fn: 0 },
-);
-const aggPrecision = agg_pm.tp + agg_pm.fp === 0 ? 1 : agg_pm.tp / (agg_pm.tp + agg_pm.fp);
-const aggRecall = agg_pm.tp + agg_pm.fn === 0 ? 1 : agg_pm.tp / (agg_pm.tp + agg_pm.fn);
-const aggF1 = aggPrecision + aggRecall === 0 ? 0 : (2 * aggPrecision * aggRecall) / (aggPrecision + aggRecall);
-const aggBm = bugMatchMetrics(results.flatMap((r) => r.rows));
+function aggregate(res) {
+  const pm = res.reduce(
+    (acc, r) => ({ tp: acc.tp + r.pm.tp, fp: acc.fp + r.pm.fp, fn: acc.fn + r.pm.fn }),
+    { tp: 0, fp: 0, fn: 0 },
+  );
+  const precision = pm.tp + pm.fp === 0 ? 1 : pm.tp / (pm.tp + pm.fp);
+  const recall = pm.tp + pm.fn === 0 ? 1 : pm.tp / (pm.tp + pm.fn);
+  const f1 = precision + recall === 0 ? 0 : (2 * precision * recall) / (precision + recall);
+  return { precision, recall, f1, bm: bugMatchMetrics(res.flatMap((r) => r.rows)) };
+}
+
+const agg = aggregate(results);
+const aggPrecision = agg.precision;
+const aggRecall = agg.recall;
+const aggF1 = agg.f1;
+const aggBm = agg.bm;
+
+// Sabotage self-test (cycle 30): corrupted inputs MUST degrade metrics,
+// otherwise this harness proves nothing.
+const sabotageBug = aggregate(rotateBugTexts(allCases).map(evaluateCase));
+const sabotageText = aggregate(scrambleRequestTexts(allCases).map(evaluateCase));
+const sabotageDetected =
+  sabotageBug.bm.accuracy < ACC_GATE && sabotageText.f1 < F1_GATE;
 
 const lines = [];
 lines.push('# Converge clustering eval scorecard');
@@ -67,7 +84,14 @@ lines.push(`- Pairwise precision: **${aggPrecision.toFixed(3)}** · recall: **${
 lines.push(`- Bug-match accuracy: **${aggBm.accuracy}** (${aggBm.correct}/${aggBm.total}, gate ≥ ${ACC_GATE}) · false matches: ${aggBm.falseMatches}`);
 lines.push(`- Calibration: strong-match precision ${aggBm.strongPrecision ?? 'n/a'} · weak-match precision ${aggBm.weakPrecision ?? 'n/a'}`);
 lines.push('');
-const pass = aggF1 >= F1_GATE && aggBm.accuracy >= ACC_GATE;
+lines.push('');
+lines.push('## Self-test (sabotage)');
+lines.push('');
+lines.push(`- Rotated bug texts: bug-match accuracy drops to **${sabotageBug.bm.accuracy}** (must be < ${ACC_GATE})`);
+lines.push(`- Scrambled request texts: pairwise F1 drops to **${sabotageText.f1.toFixed(3)}** (must be < ${F1_GATE})`);
+lines.push(`- Sabotage detected: **${sabotageDetected ? 'YES' : 'NO'}**`);
+lines.push('');
+const pass = aggF1 >= F1_GATE && aggBm.accuracy >= ACC_GATE && sabotageDetected;
 lines.push(`**Gate: ${pass ? 'PASS' : 'FAIL'}**`);
 lines.push('');
 
