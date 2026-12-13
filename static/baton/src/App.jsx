@@ -538,7 +538,10 @@ export default function App() {
       )}
       {mode !== 'panel' && data?.outcomes?.length > 0 && (
         <section style={{ margin: '16px 0' }}>
-          <h3 style={{ marginBottom: 4 }}>Post-release outcome check</h3>
+          <h3 style={{ marginBottom: 4 }}>
+            Post-release outcome check ({(data.outcomes || []).filter((o) => o.verdict === 'verified').length}/
+            {(data.outcomes || []).length} verified)
+          </h3>
           {(() => {
             const gate = releaseGate(data.outcomes || [], data.coverage || {}, effectiveExceptions);
             return (
