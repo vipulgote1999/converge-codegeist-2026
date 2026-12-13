@@ -234,6 +234,16 @@ Every adopted idea below is implemented from scratch in Converge's engine.
   Previously panel mode only ever executed on the live site, untested by
   the local harness. TWG connector remains deferred per spike.
 
+## Cycle 19 adopted (2026-12-13, v2.23.0)
+
+- **Post-release outcome verification** (census whitespace: 0–1 entries;
+  verdict tri-state from Tripwire's Holds/No-longer-holds/Can't-check,
+  our rules): for each bug carrying a fix version, verdict is
+  *verified* (bug + clustered requests done), *still-open* (bug not done
+  after its release, or customer requests remain open), or *can't-check*
+  (missing version/status data). Pure engine fn, computed in `analyze`,
+  rendered as a dashboard section + digest lines.
+
 ## Explicitly not adopted (recorded for later cycles)
 
 - Decision registry / TWG connector publishing (Precedent's core) — heavy,
