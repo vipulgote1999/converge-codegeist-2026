@@ -264,6 +264,14 @@ Every adopted idea below is implemented from scratch in Converge's engine.
   thresholds): stale signal detail prefixes Critical (≥60d) / Very stale
   (≥30d) before the day count.
 
+## Cycle 22 adopted (2026-12-13, v2.26.0)
+
+- **Release-notes draft from outcomes** (Sprint Scout's draft-release-notes
+  concept, our data/rules): group outcome verdicts by fix version into a
+  copyable draft (Shipped vs Still open), generated purely from cycle-19
+  outcome data. Sample gains a verified ENG-180/v2.13.0 example so the
+  Shipped section is demonstrable. TWG connector remains deferred.
+
 ## Explicitly not adopted (recorded for later cycles)
 
 - Decision registry / TWG connector publishing (Precedent's core) — heavy,
