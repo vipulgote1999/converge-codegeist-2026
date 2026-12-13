@@ -79,7 +79,7 @@ modules:
       name: Nudge assignee
       function: nudgeFn
       actionVerb: CREATE
-      description: Post a polite status-request comment on a stale escalation (quiet for over two weeks). Rate-limited to once per issue per 7 days. WRITE action — only call for clusters with a stale-cluster signal, after describing it and receiving the user's explicit confirmation, then pass confirmed=true.
+      description: Post a polite status-request comment on a stale request (quiet 2+ weeks, once per issue per 7 days). Confirm with the user first, then pass confirmed=true.
       inputs:
         issueKey:
           title: Issue key
