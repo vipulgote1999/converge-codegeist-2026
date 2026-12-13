@@ -161,6 +161,10 @@ try {
   await expectVisible(page, page.getByText(/Post-release outcome check/), 'outcome verification section visible');
   await expectVisible(page, page.getByText(/Decisions implicated/), 'decision impact section visible');
   await expectVisible(page, page.locator('strong', { hasText: 'Release gate:' }), 'release gate blocked line visible (still-open outcomes)');
+  // Cycle 42: accepting a 30d exception for ENG-214 leaves 1 unexplained.
+  await page.locator('#exception-set-ENG-214').click();
+  await expectVisible(page, page.getByText(/exception until/), 'exception chip visible after accept');
+  await expectVisible(page, page.locator('p', { hasText: '1 unexplained' }), 'gate narrows to 1 unexplained after exception');
   await page.locator('summary', { hasText: 'Release notes draft' }).click();
   const rnBox = page.locator('textarea[aria-label="Release notes draft plain text"]');
   await expectVisible(page, rnBox, 'release notes textarea visible after expand');
