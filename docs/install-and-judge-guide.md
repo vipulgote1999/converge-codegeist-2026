@@ -95,6 +95,9 @@
 - **v2.17.0 (competitor cycle 13, 2026-12-13):** self-service availability
   (mark yourself away until a date; holder flags + what-if pre-select;
   accountId from trusted context only). UI badge `2.5.0+1453116`.
+- **v2.18.0 (competitor cycle 14, 2026-12-13):** sweep trend history
+  (last 7 runs per project in KVS; banner shows `trend 2 → 1`). UI badge
+  `2.5.0+7ab00ff`.
 
 ## For the team — production deploy checklist (Task 8, needs Atlassian login)
 
