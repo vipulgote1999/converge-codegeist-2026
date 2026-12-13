@@ -74,6 +74,7 @@ export async function searchClusters(payload = {}, context = {}) {
       orgs: c.orgs,
       matchedBugKey: c.matchedBugKey,
       confidence: c.confidence,
+      matchQuality: c.matchQuality || 'none',
       signals: c.signals,
       firstSeenAt: c.firstSeenAt,
     }));
