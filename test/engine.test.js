@@ -9,6 +9,7 @@ import { blastRadius } from '../src/engine/blast.js';
 import { escalationReadiness } from '../src/engine/readiness.js';
 import { simulateAbsenceRisk } from '../src/engine/montecarlo.js';
 import { decisionImpact } from '../src/engine/drift.js';
+import { buildHandoverChecklist } from '../src/engine/handover.js';
 import { verifyOutcomes, releaseGate } from '../src/engine/outcome.js';
 
 const requests = [
@@ -287,6 +288,26 @@ test('montecarlo: seeded deterministic; single-holder risk >> three-holder', () 
   assert.ok(solo.fullRisk > 0.1 && solo.fullRisk < 0.3, `solo ~p=0.2 got ${solo.fullRisk}`);
   assert.ok(trio.fullRisk < 0.05, `trio ~p^3=0.008 got ${trio.fullRisk}`);
   assert.equal(run1[0].clusterId, 'c-1', 'sorted by fullRisk desc');
+});
+
+test('handover: checklist derives ok/watch/missing from packet signals', () => {
+  const packet = {
+    chain: [{}, {}, {}],
+    contextHolders: [{ person: 'maya', role: 'bug-assignee' }],
+    driftSignals: [{ ref: 'CONF-1', detail: 'x' }],
+  };
+  const cluster = { signals: [{ type: 'promise-missed', detail: 'overdue' }] };
+  const cl = buildHandoverChecklist(packet, cluster);
+  const byLabel = Object.fromEntries(cl.items.map((i) => [i.label, i]));
+  assert.equal(byLabel['Owner identified'].status, 'ok');
+  assert.equal(byLabel['Evidence chain complete'].status, 'ok');
+  assert.equal(byLabel['Promise status'].status, 'watch');
+  assert.equal(byLabel['Decision drift'].status, 'watch');
+  assert.equal(cl.readyCount, 4);
+
+  const bare = buildHandoverChecklist({ chain: [{}], contextHolders: [], driftSignals: [] }, { signals: [] });
+  assert.equal(bare.items.find((i) => i.label === 'Owner identified').status, 'missing');
+  assert.equal(bare.items.find((i) => i.label === 'Evidence chain complete').status, 'watch');
 });
 
 test('packet: chain carries evidence at every hop; drift + holders present', () => {
