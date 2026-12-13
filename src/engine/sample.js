@@ -41,6 +41,16 @@ export function getSampleWorkspace() {
       updatedAt: '2026-11-20T12:05:00Z', // stale on purpose: demo nudges (cycle 2)
       duedate: '2026-12-01', // promised date already passed: demo promise-missed (cycle 20)
     },
+    {
+      key: 'SUP-105',
+      summary: 'Export button downloads empty CSV file',
+      description: 'csv export downloads empty file spreadsheet billing report',
+      org: 'Globex',
+      area: 'billing',
+      issueType: 'Service Request',
+      status: 'Done',
+      createdAt: '2026-12-05T09:00:00Z',
+    },
   ];
 
   const bugs = [
@@ -67,6 +77,18 @@ export function getSampleWorkspace() {
       commenters: [],
       fixVersions: [{ ref: 'v2.13.2', at: '2026-12-05T18:00:00Z' }],
       createdAt: '2026-12-09T15:00:00Z',
+    },
+    {
+      key: 'ENG-180',
+      summary: 'CSV export downloads empty file',
+      description: 'csv export empty file spreadsheet billing',
+      area: 'billing',
+      issueType: 'Bug',
+      status: 'Done',
+      assignee: 'priya',
+      commenters: [],
+      fixVersions: [{ ref: 'v2.13.0', at: '2026-12-06T18:00:00Z' }],
+      createdAt: '2026-12-04T15:00:00Z',
     },
   ];
 
