@@ -1,0 +1,19 @@
+{
+  "name": "baton-forge",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Baton — support escalations that arrive engineering-ready (Codegeist 2026)",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test test/engine.test.js test/sample.test.js",
+    "build:ui": "npm --prefix static/baton run build",
+    "dev:ui": "npm --prefix static/baton run dev"
+  },
+  "dependencies": {
+    "@forge/api": "latest",
+    "@forge/resolver": "latest"
+  }
+}
