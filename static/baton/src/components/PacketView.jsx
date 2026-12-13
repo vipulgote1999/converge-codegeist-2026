@@ -1,6 +1,10 @@
+import { useState } from 'react';
 import EvidenceReceipt from './EvidenceReceipt.jsx';
 
-export default function PacketView({ packet, cluster, onEscalate, escalateResult, confirming, setConfirming }) {
+export default function PacketView({ packet, cluster, onEscalate, escalateResult, confirming, setConfirming, onNudge }) {
+  const [nudgeStage, setNudgeStage] = useState('idle');
+  const [nudgeResult, setNudgeResult] = useState(null);
+  const stale = cluster?.signals?.some((s) => s.type === 'stale-cluster');
   if (!packet || !cluster) return <p>Select a cluster to see its evidence packet.</p>;
   return (
     <div>
@@ -66,6 +70,45 @@ export default function PacketView({ packet, cluster, onEscalate, escalateResult
           ✓ Escalated: bug <strong>{escalateResult.bugKey}</strong> linked to{' '}
           {escalateResult.linkedRequests.join(', ')}
           {escalateResult.sample ? ' (sample mode — nothing was written)' : ''}.
+        </p>
+      )}
+
+      {stale && nudgeStage === 'idle' && (
+        <p>
+          <button
+            id="converge-nudge"
+            type="button"
+            onClick={() => setNudgeStage('confirming')}
+            style={{ padding: '6px 12px' }}
+          >
+            Nudge assignee — quiet 2+ weeks
+          </button>
+        </p>
+      )}
+      {stale && nudgeStage === 'confirming' && (
+        <p>
+          <button
+            id="converge-confirm-nudge"
+            type="button"
+            onClick={async () => {
+              const result = await onNudge(cluster.requestKeys[0]);
+              setNudgeResult(result);
+              setNudgeStage('done');
+            }}
+            style={{ padding: '6px 12px' }}
+          >
+            Confirm nudge on {cluster.requestKeys[0]}
+          </button>{' '}
+          <button type="button" onClick={() => setNudgeStage('idle')} style={{ padding: '6px 12px' }}>
+            Cancel
+          </button>
+        </p>
+      )}
+      {stale && nudgeStage === 'done' && nudgeResult && (
+        <p>
+          {nudgeResult.nudged
+            ? `✓ Nudged ${nudgeResult.issueKey}${nudgeResult.sample ? ' (sample mode — nothing was written)' : ''}.`
+            : `Nudge already sent recently — next allowed ${nudgeResult.nextAllowedAt || 'soon'}.`}
         </p>
       )}
     </div>
