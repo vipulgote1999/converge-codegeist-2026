@@ -97,6 +97,19 @@ export async function getPacket(payload = {}) {
   return { notice: DATA_NOTICE, packet: truncateStrings(packet) };
 }
 
+export async function nudgeAssignee(payload = {}) {
+  if (payload.confirmed !== true) {
+    return {
+      error: 'Confirmation required: only nudge stale clusters, describe it first, retry with confirmed=true after an explicit yes.',
+    };
+  }
+  const result = await service.nudge({
+    issueKey: payload.issueKey,
+    projectKey: payload.projectKey || 'sample',
+  });
+  return truncateStrings(result);
+}
+
 export async function createEscalation(payload = {}) {
   if (payload.confirmed !== true) {
     return {
