@@ -93,7 +93,10 @@ Rovo agent + rovo:mcp + sample-data mode + unit-tested engine), proving a
    that shows empty states on day one loses Design/Impact points immediately.
 3. **One user moment, one screen flow.** 2024 winners' consistent advice:
    focused MVP beats feature soup (see prior-art doc).
-4. **No Marketplace dependency.** Listing review timelines make the
-   Marketplace bonus unreliable inside 9 days; treat as stretch-only.
+4. **No Marketplace dependency — correction (Round 2):** listing review
+   takes 5–10 business days just to start, and an app submitted for listing
+   **cannot be shared via installation link** (developer.atlassian.com).
+   The Marketplace bonus is dropped entirely; judges get a production-deploy
+   Sharing install link.
 5. **Budget the last 48h** for install-link rehearsal on a clean site,
    video (<5 min), and the Devpost form — not for features.
