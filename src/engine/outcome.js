@@ -59,6 +59,7 @@ export function verifyOutcomes(clusters = [], bugs = [], itemsByKey = {}) {
     if (!latest) {
       outcomes.push({
         bugKey: bug.key,
+        issueType: bug.issueType || null,
         version: null,
         verdict: 'cannot-check',
         detail: 'no fix version recorded',
@@ -86,7 +87,7 @@ export function verifyOutcomes(clusters = [], bugs = [], itemsByKey = {}) {
       verdict = 'verified';
       detail = `bug closed in ${latest.ref} and clustered requests done`;
     }
-    outcomes.push({ bugKey: bug.key, version: latest.ref, verdict, detail });
+    outcomes.push({ bugKey: bug.key, issueType: bug.issueType || null, version: latest.ref, verdict, detail });
   }
   const rank = { 'still-open': 0, 'cannot-check': 1, verified: 2 };
   return outcomes.sort((a, b) => rank[a.verdict] - rank[b.verdict] || a.bugKey.localeCompare(b.bugKey));
