@@ -73,6 +73,24 @@ test('cluster: duplicate checkout requests from 2 orgs merge and match bug', () 
   assert.ok(checkout.signals.some((s) => s.type === 'cross-org'));
 });
 
+test('cluster: matchQuality labels strong vs weak vs none', () => {
+  const clusters = clusterRequests(requests, bugs);
+  const checkout = clusters.find((c) => c.requestKeys.includes('SUP-1'));
+  assert.equal(checkout.matchQuality, checkout.confidence >= 0.5 ? 'strong' : 'weak');
+  const identity = clusters.find((c) => c.requestKeys.includes('SUP-3'));
+  assert.equal(identity.matchQuality, 'none');
+});
+
+test('cluster: stale signal fires only with injected now', () => {
+  const staleReqs = requests.map((r) => ({ ...r, updatedAt: '2026-11-01T09:00:00Z' }));
+  const withNow = clusterRequests(staleReqs, bugs, '2026-12-13T09:00:00Z');
+  const c = withNow.find((x) => x.requestKeys.includes('SUP-1'));
+  assert.ok(c.signals.some((s) => s.type === 'stale-cluster' && /42d|41d/.test(s.detail)), JSON.stringify(c.signals));
+  const withoutNow = clusterRequests(staleReqs, bugs);
+  const c2 = withoutNow.find((x) => x.requestKeys.includes('SUP-1'));
+  assert.ok(!c2.signals.some((s) => s.type === 'stale-cluster'));
+});
+
 test('cluster: unrelated request stays separate, no false bug match', () => {
   const clusters = clusterRequests(requests, bugs);
   const identity = clusters.find((c) => c.requestKeys.includes('SUP-3'));
