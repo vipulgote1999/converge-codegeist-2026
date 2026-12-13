@@ -172,6 +172,18 @@ test('cluster: due-soon fires within 3d, not beyond, not when done', () => {
   assert.equal(sig({ ...base, duedate: '2026-12-15', status: 'Done' }), undefined);
 });
 
+test('cluster: promise-at-risk when planned ship date slips past promise', () => {
+  const now = '2026-12-13T09:00:00Z';
+  const req = { key: 'R-1', summary: 'Checkout payment timeout', description: 'payment timeout checkout', org: 'Acme', area: 'checkout', duedate: '2026-12-01', status: 'Open', createdAt: '2026-11-20T09:00:00Z' };
+  const mkBug = (at) => [{ key: 'B-1', summary: 'Payment gateway checkout timeout', description: 'checkout payment timeout gateway', area: 'checkout', fixVersions: at ? [{ ref: 'v1', at }] : [] }];
+  const sig = (bugs) => clusterRequests([req], bugs, now)[0].signals.find((s) => s.type === 'promise-at-risk');
+
+  const slipped = sig(mkBug('2026-12-05T18:00:00Z'));
+  assert.ok(slipped.detail.includes('B-1 ships 2026-12-05 vs promised 2026-12-01 (+4d slip)'));
+  assert.equal(sig(mkBug('2026-11-30T18:00:00Z')), undefined);
+  assert.equal(sig(mkBug(null)), undefined);
+});
+
 test('packet: chain carries evidence at every hop; drift + holders present', () => {
   const clusters = clusterRequests(requests, bugs);
   const checkout = clusters.find((c) => c.requestKeys.includes('SUP-1'));
