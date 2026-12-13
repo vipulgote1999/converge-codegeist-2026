@@ -126,7 +126,13 @@ export default function PacketView({ packet, cluster, onEscalate, escalateResult
           ⛔ Converge writes are disabled for this project (policy) — escalation not posted.
         </p>
       )}
-      {escalateResult && !escalateResult.blocked && (
+      {escalateResult?.alreadyApplied && (
+        <p role="status">
+          ✓ Already escalated — bug <strong>{escalateResult.bugKey}</strong> already linked to{' '}
+          {escalateResult.linkedRequests.join(', ')} (no duplicates posted).
+        </p>
+      )}
+      {escalateResult && !escalateResult.blocked && !escalateResult.alreadyApplied && (
         <p role="status">
           ✓ Escalated: bug <strong>{escalateResult.bugKey}</strong> linked to{' '}
           {escalateResult.linkedRequests.join(', ')}
