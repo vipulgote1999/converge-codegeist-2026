@@ -272,6 +272,17 @@ Every adopted idea below is implemented from scratch in Converge's engine.
   outcome data. Sample gains a verified ENG-180/v2.13.0 example so the
   Shipped section is demonstrable. TWG connector remains deferred.
 
+## Cycle 23 adopted (2026-12-13, v2.27.0) + Clockwork reviewed
+
+- **Clockwork reviewed** (github.com/rogerjeasy/clockwork; licence not
+  stated in README scan — treated concepts-only): regulatory deadline
+  countdowns from an awareness moment, per-entity clocks, offline-evidence
+  receipts. Translatable core for Converge:
+- **Due-soon countdown signal** (our mirror of promise-missed): nearest
+  future duedate within 3 days on a not-done request gains a
+  `due-soon` signal ("promised <date> — due in <n>d"). Sample SUP-101
+  carries a near-term promise so judges see it.
+
 ## Explicitly not adopted (recorded for later cycles)
 
 - Decision registry / TWG connector publishing (Precedent's core) — heavy,
