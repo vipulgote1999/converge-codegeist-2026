@@ -4,7 +4,7 @@ import { extractSignature, termSimilarity } from '../src/engine/signature.js';
 import { clusterRequests } from '../src/engine/cluster.js';
 import { rankSuspects } from '../src/engine/rank.js';
 import { buildPacket } from '../src/engine/packet.js';
-import { simulateAbsence, collectPeople } from '../src/engine/whatif.js';
+import { simulateAbsence, collectPeople, collectPeopleWithLoad } from '../src/engine/whatif.js';
 
 const requests = [
   {
@@ -169,4 +169,25 @@ test('whatif: assignee-only absence is partial, all holders out is full, none ou
   assert.ok(f);
   assert.equal(f.severity, 'full');
   assert.ok(f.reason.includes('All 2'));
+});
+
+test('whatif: workload counts holders per cluster and bug-assignee load', () => {
+  const clusters = clusterRequests(requests, bugs);
+  const packets = {};
+  for (const c of clusters) {
+    packets[c.id] = buildPacket({
+      cluster: c,
+      bug: bugs.find((b) => b.key === c.matchedBugKey) || null,
+      suspects: [],
+      requests,
+      links: [],
+    });
+  }
+  const load = collectPeopleWithLoad(packets);
+  const maya = load.find((w) => w.person === 'maya');
+  assert.equal(maya.clusterCount, 1);
+  assert.equal(maya.bugCount, 1);
+  const omar = load.find((w) => w.person === 'omar');
+  assert.equal(omar.clusterCount, 1);
+  assert.equal(omar.bugCount, 0);
 });
