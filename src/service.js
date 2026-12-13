@@ -34,12 +34,12 @@ function toChanges(bugs) {
   return changes;
 }
 
-function analyze(items, links = [], nowISO = null) {
+function analyze(items, links = [], nowISO = null, staleDays = 14) {
   const bugs = items.filter(isBug);
   const requests = items.filter((i) => !isBug(i));
   const clusterSource = requests;
   const bugSource = bugs;
-  const clusters = clusterRequests(clusterSource, bugSource, nowISO);
+  const clusters = clusterRequests(clusterSource, bugSource, nowISO, staleDays);
   const changes = toChanges(bugSource);
   const packets = {};
   for (const cluster of clusters) {
@@ -85,32 +85,45 @@ export function createService({ jiraClient, kvs, now = () => Date.now(), teamwor
       return { twgStatus: 'unavailable', viewerTeams: [] };
     }
   }
+  const ALLOWED_STALE_DAYS = [7, 14, 30];
+  async function getStaleDays(projectKey) {
+    try {
+      const rec = kvs ? await kvs.get(`baton:settings:${projectKey || 'sample'}`) : null;
+      return ALLOWED_STALE_DAYS.includes(rec?.staleDays) ? rec.staleDays : 14;
+    } catch {
+      return 14;
+    }
+  }
+
   async function loadWorkspace(projectKey) {
     if (!projectKey || projectKey === 'sample') {
       const ws = getSampleWorkspace();
-      return { ...analyze(ws.requests.concat(ws.bugs), ws.links, new Date(now()).toISOString()), source: 'sample' };
+      const staleDays = await getStaleDays('sample');
+      return { ...analyze(ws.requests.concat(ws.bugs), ws.links, new Date(now()).toISOString(), staleDays), source: 'sample', staleDays };
     }
 
-    // 1) LIVE permission check first — never serve cache to a user who lost access.
+    // 1) LIVE permission check first — never serve cache (or settings) to a
+    // user who lost access. Settings/cache KVS reads happen only after this.
     await jiraClient.getProject(projectKey);
+    const staleDays = await getStaleDays(projectKey);
 
     // 2) KVS cache (normalized items only; comment bodies are never stored).
     const cacheKey = `converge:issues:${projectKey}`;
     const cached = kvs ? await kvs.get(cacheKey) : null;
     if (cached && now() - cached.at < CACHE_TTL_MS) {
-      return { ...analyze(cached.items, [], new Date(now()).toISOString()), source: 'live-cache' };
+      return { ...analyze(cached.items, [], new Date(now()).toISOString(), staleDays), source: 'live-cache', staleDays };
     }
 
     // 3) Fresh fetch, then cache the normalized items.
     const items = await jiraClient.searchProjectIssues(projectKey);
     if (kvs) await kvs.set(cacheKey, { at: now(), items });
-    return { ...analyze(items, [], new Date(now()).toISOString()), source: 'live' };
+    return { ...analyze(items, [], new Date(now()).toISOString(), staleDays), source: 'live', staleDays };
   }
 
   return {
     async getDashboard(projectKey, accountId) {
       const loaded = await loadWorkspace(projectKey);
-      const { clusters, packets, source, coverage } = loaded;
+      const { clusters, packets, source, coverage, staleDays } = loaded;
       const twg =
         source === 'sample'
           ? { twgStatus: null, viewerTeams: [] }
@@ -136,6 +149,7 @@ export function createService({ jiraClient, kvs, now = () => Date.now(), teamwor
         source,
         generatedAt: new Date(now()).toISOString(),
         coverage,
+        staleDays: staleDays ?? 14,
         sweep,
         ...twg,
       };
@@ -147,7 +161,7 @@ export function createService({ jiraClient, kvs, now = () => Date.now(), teamwor
         ? getSampleWorkspace()
         : null;
       const data = ws
-        ? { ...analyze(ws.requests.concat(ws.bugs), ws.links, new Date(now()).toISOString()), source: 'sample' }
+        ? { ...analyze(ws.requests.concat(ws.bugs), ws.links, new Date(now()).toISOString(), await getStaleDays(projectKey)), source: 'sample' }
         : await loadWorkspace(projectKey);
       const cluster =
         data.clusters.find((c) => c.requestKeys.includes(issueKey)) ||
@@ -288,6 +302,18 @@ export function createService({ jiraClient, kvs, now = () => Date.now(), teamwor
         } catch { /* per-project failure never aborts the sweep */ }
       }
       return { at: new Date(now()).toISOString(), projectsScanned: scanned, staleTotal };
+    },
+
+    async setStaleThreshold(projectKey, days) {
+      if (![7, 14, 30].includes(days)) {
+        throw new Error(`staleDays must be one of 7, 14, 30 (got ${days})`);
+      }
+      const key = projectKey || 'sample';
+      if (key !== 'sample') await jiraClient.getProject(key);
+      try {
+        if (kvs) await kvs.set(`baton:settings:${key}`, { staleDays: days, at: now() });
+      } catch { /* best-effort persistence */ }
+      return { projectKey: key, staleDays: days };
     },
   };
 }
