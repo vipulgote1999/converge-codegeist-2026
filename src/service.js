@@ -55,7 +55,35 @@ function analyze(items, links = []) {
   return { clusters, packets };
 }
 
-export function createService({ jiraClient, kvs, now = () => Date.now() }) {
+// Curated Teamwork Graph query (no registration needed). Relay connection,
+// first capped at 25 by the API. Node field `name` on AtlassianTeam is the
+// documented display field; ANY failure degrades to twgStatus='unavailable'
+// (missing scopes fail silently in TWG — spec R2-4 — so we never throw here).
+export const USER_TEAMS_QUERY = `
+  query BatonUserTeams($userId: ID!) {
+    atlassianUserInTeams(userId: $userId, first: 25) {
+      edges { node { ... on AtlassianTeam { name } } }
+    }
+  }`;
+
+export function createService({ jiraClient, kvs, now = () => Date.now(), teamworkGraphFn = null }) {
+  async function enrichWithTeams(accountId) {
+    if (!teamworkGraphFn || !accountId) return { twgStatus: 'unavailable', viewerTeams: [] };
+    try {
+      const json = await teamworkGraphFn(USER_TEAMS_QUERY, {
+        userId: `ari:cloud:identity::user/${accountId}`,
+      });
+      const edges = json?.data?.atlassianUserInTeams?.edges || [];
+      const viewerTeams = edges
+        .map((e) => e?.node?.name)
+        .filter((n) => typeof n === 'string' && n.length > 0);
+      return viewerTeams.length
+        ? { twgStatus: 'ok', viewerTeams }
+        : { twgStatus: 'unavailable', viewerTeams: [] };
+    } catch {
+      return { twgStatus: 'unavailable', viewerTeams: [] };
+    }
+  }
   async function loadWorkspace(projectKey) {
     if (!projectKey || projectKey === 'sample') {
       const ws = getSampleWorkspace();
@@ -79,9 +107,20 @@ export function createService({ jiraClient, kvs, now = () => Date.now() }) {
   }
 
   return {
-    async getDashboard(projectKey) {
-      const { clusters, packets, source } = await loadWorkspace(projectKey);
-      return { clusters, packets, source, generatedAt: new Date(now()).toISOString() };
+    async getDashboard(projectKey, accountId) {
+      const loaded = await loadWorkspace(projectKey);
+      const { clusters, packets, source } = loaded;
+      const twg =
+        source === 'sample'
+          ? { twgStatus: null, viewerTeams: [] }
+          : await enrichWithTeams(accountId);
+      return {
+        clusters,
+        packets,
+        source,
+        generatedAt: new Date(now()).toISOString(),
+        ...twg,
+      };
     },
 
     async getIssuePanel(issueKey) {
