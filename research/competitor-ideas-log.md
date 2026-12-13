@@ -299,6 +299,16 @@ Every adopted idea below is implemented from scratch in Converge's engine.
   different product (governance of MCP configs), no build; our
   confirm+audit+policy (cycles 10/21) already cover agent-write safety.
 
+## Cycle 25 adopted (2026-12-13, submission asset)
+
+- **Generated demo B-roll** (presentation parity: competitors ship recorded
+  demos; ours is reproducible): `scripts/record-demo.mjs` drives the real
+  UI headlessly and records a WebM of the core flow (dashboard → evidence
+  packet → escalate → stale nudge → what-if → receipt). Output stays local
+  (gitignored `docs/demo/`); the shortcut to filing is adding narration or
+  re-recording live per `docs/demo-script.md`. TWG connector remains
+  deferred per the cycle-7 spike.
+
 ## Explicitly not adopted (recorded for later cycles)
 
 - Decision registry / TWG connector publishing (Precedent's core) — heavy,
