@@ -59,6 +59,7 @@ export default function App() {
   const [panelPacket, setPanelPacket] = useState(null);
   const [currentProjectKey, setCurrentProjectKey] = useState('sample');
   const [localStaleDays, setLocalStaleDays] = useState(14);
+  const [awayDate, setAwayDate] = useState('');
   const [confirming, setConfirming] = useState(false);
   const [escalateResult, setEscalateResult] = useState(null);
   const [error, setError] = useState(null);
@@ -244,7 +245,62 @@ export default function App() {
       {mode !== 'panel' && (
         <ClusterInbox clusters={data?.clusters} selectedId={selectedId} onSelect={setSelectedId} />
       )}
-      {mode !== 'panel' && <WhatIfPanel clusters={data?.clusters} packets={data?.packets} />}
+      {mode === 'site' && (
+        <p style={{ fontSize: 13, color: '#626f86' }}>
+          <label>
+            Mark yourself away until:{' '}
+            <input
+              type="date"
+              aria-label="Away until date"
+              value={awayDate}
+              onChange={(e) => setAwayDate(e.target.value)}
+            />
+          </label>{' '}
+          <button
+            type="button"
+            onClick={async () => {
+              try {
+                const bridge = await import('@forge/bridge');
+                await bridge.invoke('setMyAvailability', { until: awayDate || null });
+                applyData(await bridge.invoke('getDashboard', { projectKey: currentProjectKey }));
+              } catch (e) {
+                setError(`Could not save availability: ${e?.message || e}`);
+              }
+            }}
+          >
+            Save
+          </button>{' '}
+          <button
+            type="button"
+            onClick={async () => {
+              try {
+                const bridge = await import('@forge/bridge');
+                await bridge.invoke('setMyAvailability', { until: null });
+                setAwayDate('');
+                applyData(await bridge.invoke('getDashboard', { projectKey: currentProjectKey }));
+              } catch (e) {
+                setError(`Could not clear availability: ${e?.message || e}`);
+              }
+            }}
+          >
+            Clear
+          </button>{' '}
+          (pre-selects you in what-if; flags your holder entries as away)
+        </p>
+      )}
+      {mode !== 'panel' && (
+        <WhatIfPanel
+          key={`whatif-${Object.entries(data?.availability || {})
+            .filter(([, d]) => d >= new Date().toISOString().slice(0, 10))
+            .map(([p]) => p)
+            .join('|')}`}
+          clusters={data?.clusters}
+          packets={data?.packets}
+          initialAway={Object.entries(data?.availability || {})
+            .filter(([, d]) => d >= new Date().toISOString().slice(0, 10))
+            .map(([p]) => p)}
+        />
+      )}
       {mode !== 'panel' && (
         <details style={{ margin: '8px 0 16px' }}>
           <summary style={{ cursor: 'pointer', fontWeight: 600 }}>Copyable sweep digest (plain text)</summary>
