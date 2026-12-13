@@ -206,6 +206,13 @@ export default function App() {
         background: 'var(--ds-background-neutral, #fff)',
       }}
     >
+      <style>{`
+        :focus-visible { outline: 2px solid #0052cc; outline-offset: 2px; }
+        button { min-height: 24px; }
+        @media (prefers-reduced-motion: reduce) {
+          * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+        }
+      `}</style>
       <h2 style={{ marginTop: 0 }}>Converge — escalation bridge</h2>
       {mode === 'panel' && (
         <p style={{ color: '#626f86', fontSize: 13 }}>Issue panel · mode: {mode}</p>
@@ -244,7 +251,11 @@ export default function App() {
           {data.sweep.trend?.length > 1 && <> · trend {data.sweep.trend.join(' → ')}</>}
         </p>
       )}
-      {error && <p style={{ color: '#ae2e24' }}>{error}</p>}
+      {error && (
+        <p role="alert" style={{ color: '#ae2e24' }}>
+          {error}
+        </p>
+      )}
 
       {mode !== 'panel' && (
         <ClusterInbox clusters={data?.clusters} selectedId={selectedId} onSelect={setSelectedId} />
