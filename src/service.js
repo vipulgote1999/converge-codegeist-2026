@@ -34,12 +34,12 @@ function toChanges(bugs) {
   return changes;
 }
 
-function analyze(items, links = []) {
+function analyze(items, links = [], nowISO = null) {
   const bugs = items.filter(isBug);
   const requests = items.filter((i) => !isBug(i));
   const clusterSource = requests;
   const bugSource = bugs;
-  const clusters = clusterRequests(clusterSource, bugSource);
+  const clusters = clusterRequests(clusterSource, bugSource, nowISO);
   const changes = toChanges(bugSource);
   const packets = {};
   for (const cluster of clusters) {
@@ -53,7 +53,7 @@ function analyze(items, links = []) {
       requests: clusterSource,
     });
   }
-  return { clusters, packets };
+  return { clusters, packets, coverage: { requests: clusterSource.length, bugs: bugSource.length, capped: items.length >= 300 } };
 }
 
 // Curated Teamwork Graph query (no registration needed). Relay connection,
@@ -88,7 +88,7 @@ export function createService({ jiraClient, kvs, now = () => Date.now(), teamwor
   async function loadWorkspace(projectKey) {
     if (!projectKey || projectKey === 'sample') {
       const ws = getSampleWorkspace();
-      return { ...analyze(ws.requests.concat(ws.bugs), ws.links), source: 'sample' };
+      return { ...analyze(ws.requests.concat(ws.bugs), ws.links, new Date(now()).toISOString()), source: 'sample' };
     }
 
     // 1) LIVE permission check first — never serve cache to a user who lost access.
@@ -98,19 +98,19 @@ export function createService({ jiraClient, kvs, now = () => Date.now(), teamwor
     const cacheKey = `converge:issues:${projectKey}`;
     const cached = kvs ? await kvs.get(cacheKey) : null;
     if (cached && now() - cached.at < CACHE_TTL_MS) {
-      return { ...analyze(cached.items), source: 'live-cache' };
+      return { ...analyze(cached.items, [], new Date(now()).toISOString()), source: 'live-cache' };
     }
 
     // 3) Fresh fetch, then cache the normalized items.
     const items = await jiraClient.searchProjectIssues(projectKey);
     if (kvs) await kvs.set(cacheKey, { at: now(), items });
-    return { ...analyze(items), source: 'live' };
+    return { ...analyze(items, [], new Date(now()).toISOString()), source: 'live' };
   }
 
   return {
     async getDashboard(projectKey, accountId) {
       const loaded = await loadWorkspace(projectKey);
-      const { clusters, packets, source } = loaded;
+      const { clusters, packets, source, coverage } = loaded;
       const twg =
         source === 'sample'
           ? { twgStatus: null, viewerTeams: [] }
@@ -120,6 +120,7 @@ export function createService({ jiraClient, kvs, now = () => Date.now(), teamwor
         packets,
         source,
         generatedAt: new Date(now()).toISOString(),
+        coverage,
         ...twg,
       };
     },
@@ -130,7 +131,7 @@ export function createService({ jiraClient, kvs, now = () => Date.now(), teamwor
         ? getSampleWorkspace()
         : null;
       const data = ws
-        ? { ...analyze(ws.requests.concat(ws.bugs), ws.links), source: 'sample' }
+        ? { ...analyze(ws.requests.concat(ws.bugs), ws.links, new Date(now()).toISOString()), source: 'sample' }
         : await loadWorkspace(projectKey);
       const cluster =
         data.clusters.find((c) => c.requestKeys.includes(issueKey)) ||
