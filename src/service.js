@@ -95,6 +95,27 @@ export function createService({ jiraClient, kvs, now = () => Date.now(), teamwor
     }
   }
 
+  // Append-only audit trail for writes (cycle 10). Best-effort: recording
+  // never blocks or fails the action it describes. Capped at 50, newest first.
+  async function recordAudit(entry) {
+    try {
+      if (!kvs) return;
+      const prev = (await kvs.get('baton:audit')) || [];
+      const list = Array.isArray(prev) ? prev : [];
+      list.unshift({ at: new Date(now()).toISOString(), ...entry });
+      await kvs.set('baton:audit', list.slice(0, 50));
+    } catch { /* best-effort */ }
+  }
+
+  async function getRecentActions() {
+    try {
+      const rec = kvs ? await kvs.get('baton:audit') : null;
+      return Array.isArray(rec) ? rec : [];
+    } catch {
+      return [];
+    }
+  }
+
   async function loadWorkspace(projectKey) {
     if (!projectKey || projectKey === 'sample') {
       const ws = getSampleWorkspace();
@@ -149,6 +170,7 @@ export function createService({ jiraClient, kvs, now = () => Date.now(), teamwor
         source,
         generatedAt: new Date(now()).toISOString(),
         coverage,
+        recentActions: await getRecentActions(),
         staleDays: staleDays ?? 14,
         sweep,
         ...twg,
@@ -179,17 +201,25 @@ export function createService({ jiraClient, kvs, now = () => Date.now(), teamwor
      * to click). Live mode creates/links + comments; callers must have shown
      * a confirmation UI first (prompt-injection hygiene, spec constraints).
      */
-    async escalate({ requestKey, bugKey, projectKey }) {
+    async escalate({ requestKey, bugKey, projectKey, actor }) {
       const ws = getSampleWorkspace();
       const inSample =
         !projectKey || projectKey === 'sample' || ws.requests.some((r) => r.key === requestKey);
       if (inSample) {
+        const linkedRequests = ws.requests
+          .filter((r) => r.area === 'checkout')
+          .map((r) => r.key);
+        await recordAudit({
+          action: 'escalate',
+          issueKeys: linkedRequests,
+          bugKey: bugKey || 'ENG-214',
+          actor: actor || 'unknown',
+          sample: true,
+        });
         return {
           sample: true,
           bugKey: bugKey || 'ENG-214',
-          linkedRequests: ws.requests
-            .filter((r) => r.area === 'checkout')
-            .map((r) => r.key),
+          linkedRequests,
           commentIds: [],
         };
       }
@@ -221,6 +251,13 @@ export function createService({ jiraClient, kvs, now = () => Date.now(), teamwor
         );
         if (res?.id) commentIds.push(res.id);
       }
+      await recordAudit({
+        action: 'escalate',
+        issueKeys: cluster.requestKeys,
+        bugKey: targetBugKey,
+        actor: actor || 'unknown',
+        sample: false,
+      });
       return { sample: false, bugKey: targetBugKey, linkedRequests: cluster.requestKeys, commentIds };
     },
 
@@ -230,7 +267,7 @@ export function createService({ jiraClient, kvs, now = () => Date.now(), teamwor
      * tracked in KVS. Caller must have obtained explicit human confirmation
      * (UI confirm step / agent `confirmed=true`), same rule as escalate.
      */
-    async nudge({ issueKey, projectKey }) {
+    async nudge({ issueKey, projectKey, actor }) {
       const COOLDOWN_MS = 7 * 24 * 60 * 60 * 1000;
       const ws = getSampleWorkspace();
       const inSample =
@@ -259,6 +296,7 @@ export function createService({ jiraClient, kvs, now = () => Date.now(), teamwor
 
       if (inSample) {
         await remember();
+        await recordAudit({ action: 'nudge', issueKeys: [issueKey], actor: actor || 'unknown', sample: true });
         return { sample: true, nudged: true, issueKey, cooldownDays: 7 };
       }
 
@@ -270,6 +308,7 @@ export function createService({ jiraClient, kvs, now = () => Date.now(), teamwor
           'A short status update helps everyone waiting on it.',
       );
       await remember();
+      await recordAudit({ action: 'nudge', issueKeys: [issueKey], actor: actor || 'unknown', sample: false });
       return { sample: false, nudged: true, issueKey, commentId: res?.id || null };
     },
 
