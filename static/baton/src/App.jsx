@@ -5,6 +5,7 @@ import evalBaseline from '../../../eval/baseline.json';
 import { buildDigestText, buildReleaseNotesText, verifyReceipt, buildFaqText } from '../../../src/engine/receipt.js';
 import { releaseGate } from '../../../src/engine/outcome.js';
 import { decisionImpact } from '../../../src/engine/drift.js';
+import { buildLedger } from '../../../src/engine/ledger.js';
 import { blastRadius } from '../../../src/engine/blast.js';
 import PacketView from './components/PacketView.jsx';
 import SampleBanner from './components/SampleBanner.jsx';
@@ -230,6 +231,11 @@ export default function App() {
 
   const blast = blastRadius(data?.clusters || [], data?.packets || {});
   const driftIndex = decisionImpact(data?.clusters || [], data?.packets || {});
+  const ledger = buildLedger({
+    actions: data?.recentActions || [],
+    events: data?.outcomeEvents || [],
+    sweep: data?.sweep || null,
+  });
 
   const selected =
     data?.clusters?.find((c) => c.id === selectedId) ||
@@ -655,6 +661,18 @@ export default function App() {
                 {(a.issueKeys || []).join(', ')}
                 {a.bugKey ? ` → ${a.bugKey}` : ''} · by {a.actor || 'unknown'}
                 {a.sample ? ' (sample)' : ''}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {mode !== 'panel' && ledger.length > 0 && (
+        <section style={{ margin: '16px 0' }}>
+          <h3 style={{ marginBottom: 4 }}>Activity ledger</h3>
+          <ul style={{ fontSize: 13, color: '#626f86', marginTop: 0 }}>
+            {ledger.slice(0, 8).map((e, i) => (
+              <li key={i}>
+                {String(e.at).slice(0, 19).replace('T', ' ')} · {e.label}
               </li>
             ))}
           </ul>
