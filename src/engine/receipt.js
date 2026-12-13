@@ -13,6 +13,24 @@ function withReceiptId(body) {
   return `${body}\nReceipt-ID: #${receiptHash(body)}`;
 }
 
+/**
+ * Verify a pasted receipt (cycle 28): recompute the Receipt-ID over the
+ * body preceding the final Receipt-ID line.
+ * @returns {{status: 'match'|'mismatch'|'no-id', expectedId: string|null, actualId: string|null}}
+ */
+export function verifyReceipt(text) {
+  const raw = String(text || '');
+  const m = raw.match(/\nReceipt-ID: #([0-9a-f]{8})\s*$/);
+  if (!m) return { status: 'no-id', expectedId: null, actualId: null };
+  const body = raw.slice(0, m.index);
+  const expectedId = receiptHash(body);
+  return {
+    status: expectedId === m[1] ? 'match' : 'mismatch',
+    expectedId,
+    actualId: m[1],
+  };
+}
+
 // Pure plain-text evidence receipt builder (cycle 4). Format is ours;
 // the copyable-receipt concept is inspired by competitor entries
 // (see research/competitor-ideas-log.md). No I/O.
