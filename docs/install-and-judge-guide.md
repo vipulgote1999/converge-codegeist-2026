@@ -141,6 +141,8 @@
   `2.5.0+d4166df`.
 - **v2.31.0 (competitor cycle 28, 2026-12-13):** receipt verification box
   (paste receipt → recompute Receipt-ID). UI badge `2.5.0+df94517`.
+- **Cycle 37 (2026-12-13) — DEVELOPMENT ONLY:** decision impact index
+  (drift signals grouped by decision ref; dashboard + digest).
 - **Cycle 36 (2026-12-13) — DEVELOPMENT ONLY:** escalation readiness score
   (advisory 0-100 with penalty reasons in the packet).
 - **Cycle 35 (2026-12-13) — DEVELOPMENT ONLY:** attention-priority inbox
