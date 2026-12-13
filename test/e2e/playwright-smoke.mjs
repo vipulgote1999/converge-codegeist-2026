@@ -120,6 +120,18 @@ try {
   await expectVisible(page, page.getByText(/All 3 knowledge holders/), 'what-if full absence warning visible');
 
   await expectVisible(page, page.getByText(/Engine quality/), 'in-product eval quality panel visible');
+  await expectVisible(page, page.getByText(/maya \(1 cluster\)/), 'what-if chip shows holder workload');
+  // Threshold was raised to 30d above; restore 14d so the digest lists SUP-104.
+  await page.locator('select[aria-label="Stale threshold days"]').selectOption('14');
+  await page.waitForTimeout(800);
+  await page.locator('summary', { hasText: 'Copyable sweep digest' }).click();
+  const digestBox = page.locator('textarea[aria-label="Sweep digest plain text"]');
+  await expectVisible(page, digestBox, 'sweep digest textarea visible after expand');
+  const digestVal = await digestBox.inputValue();
+  if (!digestVal.includes('Converge sweep digest') || !digestVal.includes('SUP-104')) {
+    throw new Error(`FAILED expectation: digest content (got: ${digestVal.slice(0, 160)}…)`);
+  }
+  console.log('  ok - sweep digest lists stale SUP-104');
 
   await page.screenshot({ path: SHOT, fullPage: true });
   console.log(`[e2e] PASS — screenshot: ${SHOT}`);
