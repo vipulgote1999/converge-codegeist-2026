@@ -67,6 +67,8 @@ test('digest: lists stale clusters + workload, handles empty inputs', () => {
   assert.ok(text.includes('maya: 1 cluster(s), 1 as bug assignee'));
   assert.ok(text.includes('Suspect blast radius'), 'digest includes blast radius section');
   assert.ok(text.includes('ENG-190 ships 2026-12-05 vs promised 2026-12-01 (+4d slip)'), 'digest lists promise-at-risk slip');
+  assert.ok(text.includes('Implicated decisions:'), 'digest lists implicated decisions');
+  assert.ok(text.includes('CONF-88:'), 'digest names the implicated decision ref');
   assert.ok(text.includes('Generated: 2026-12-13T10:00:00Z'));
   assert.ok(buildDigestText({}).includes('No stale clusters'));
 });
