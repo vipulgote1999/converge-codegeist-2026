@@ -483,6 +483,16 @@ Every adopted idea below is implemented from scratch in Converge's engine.
   *unexplained* still-open items and reports explained count. Exceptions
   expire by date comparison — no silent permanent acceptance.
 
+## Cycle 43 adopted (2026-12-13, dev-env deploy) + Fault Line/Physis reviewed
+
+- **Holder overload flags** (Sprint Scout/Unjam workload concepts, our
+  counts): holders appearing in ≥2 clusters are labelled overloaded in
+  what-if chips and digest workload lines.
+- **Verified ratio in outcome header**: `Post-release outcome check
+  (1/3 verified)` so coverage of verification is visible at a glance.
+- Fault Line (chaos drills) and Physis (impact analysis) reviewed:
+  overlaps what-if/Monte Carlo/packet evidence already shipped; no build.
+
 ## Explicitly not adopted (recorded for later cycles)
 
 - Decision registry / TWG connector publishing (Precedent's core) — heavy,
