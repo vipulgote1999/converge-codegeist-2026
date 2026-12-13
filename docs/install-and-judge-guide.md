@@ -50,6 +50,11 @@
   `research/competitor-ideas-log.md`. Debug footer badge in this build:
   `2.5.0+d1b761d` (package version lags platform minor by design of the
   auto-increment; the git SHA is the precise build identifier).
+- **v2.7.0 (competitor cycle 2, 2026-12-13):** nudge-with-7-day-cooldown for
+  stale clusters (UI button + `nudge-assignee` action/MCP tool, confirm-gated,
+  KVS rate limit). Lint caught a >255-char action description en route —
+  fixed before deploy. UI badge remains `2.5.0+80152c6` (UI code unchanged
+  since that build; manifest/service-only delta).
 
 ## For the team — production deploy checklist (Task 8, needs Atlassian login)
 
