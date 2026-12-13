@@ -124,7 +124,7 @@ export default function App() {
     }
   }, [data, mode, selectedId]);
 
-  if (mode === 'loading') return <main style={{ padding: 16 }}>Loading Baton…</main>;
+  if (mode === 'loading') return <main style={{ padding: 16 }}>Loading Converge…</main>;
   if (error && !data) return <main style={{ padding: 16 }}><p>{error}</p></main>;
 
   const selected =
@@ -141,7 +141,7 @@ export default function App() {
         background: 'var(--ds-background-neutral, #fff)',
       }}
     >
-      <h2 style={{ marginTop: 0 }}>Baton — escalation bridge</h2>
+      <h2 style={{ marginTop: 0 }}>Converge — escalation bridge</h2>
       {mode === 'panel' && (
         <p style={{ color: '#626f86', fontSize: 13 }}>Issue panel · mode: {mode}</p>
       )}
