@@ -77,7 +77,7 @@ function bestBugMatch(members, bugs) {
  * @param {Array<{key,summary,description?,area?,createdAt?}>} bugs
  * @returns {Array<{id,requestKeys,orgs,matchedBugKey,confidence,signals,firstSeenAt,area}>}
  */
-export function clusterRequests(requests = [], bugs = [], nowISO = null) {
+export function clusterRequests(requests = [], bugs = [], nowISO = null, staleDays = 14) {
   const clusters = unionFindClusters(requests).map((members) => {
     const sorted = [...members].sort((a, b) =>
       String(a.createdAt || '').localeCompare(String(b.createdAt || '')),
@@ -107,7 +107,7 @@ export function clusterRequests(requests = [], bugs = [], nowISO = null) {
         .at(-1);
       if (latest) {
         const days = Math.floor((new Date(nowISO) - new Date(latest)) / 86400000);
-        if (days > 14) {
+        if (days >= staleDays) {
           signals.push({
             type: 'stale-cluster',
             detail: `No update in ${days}d — may need a nudge`,
