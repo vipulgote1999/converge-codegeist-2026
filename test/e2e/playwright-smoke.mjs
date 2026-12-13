@@ -1,0 +1,94 @@
+// Headless Playwright smoke test for the Baton Custom UI (local-dev mode).
+// Run: npm run test:e2e   (auto-starts the Vite dev server if not running)
+// Exits non-zero on the first failed assertion, printing what it expected.
+import { chromium } from 'playwright-core';
+import { spawn } from 'node:child_process';
+import { existsSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const URL = process.env.BATON_UI_URL || 'http://localhost:3000';
+const SHOT = path.join(repoRoot, 'test/e2e/last-run.png');
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function serverUp() {
+  try {
+    const res = await fetch(URL, { signal: AbortSignal.timeout(2000) });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
+let spawned = null;
+async function ensureServer() {
+  if (await serverUp()) return;
+  console.log('[e2e] dev server not running — starting vite…');
+  spawned = spawn('npm', ['--prefix', 'static/baton', 'run', 'dev'], {
+    cwd: repoRoot,
+    detached: true,
+    stdio: 'ignore',
+  });
+  for (let i = 0; i < 60; i += 1) {
+    if (await serverUp()) return;
+    await sleep(500);
+  }
+  throw new Error('Vite dev server did not come up on ' + URL);
+}
+
+function chromePath() {
+  const candidates = [
+    process.env.CHROME_BIN,
+    '/usr/bin/google-chrome',
+    '/usr/bin/google-chrome-stable',
+    '/usr/bin/chromium',
+  ].filter(Boolean);
+  for (const c of candidates) if (existsSync(c)) return c;
+  return undefined; // playwright-core falls back to its own bundled chromium
+}
+
+async function expectVisible(page, locator, label, timeout = 15000) {
+  try {
+    // .first(): text locators like /SUP-101/ legitimately match several nodes;
+    // waitFor() strict-mode-rejects multi-match locators.
+    await locator.first().waitFor({ state: 'visible', timeout });
+    console.log(`  ok - ${label}`);
+  } catch {
+    throw new Error(`FAILED expectation: ${label}`);
+  }
+}
+
+const browser = await chromium.launch({ headless: true, executablePath: chromePath(), args: ['--no-sandbox'] });
+try {
+  await ensureServer();
+  const page = await browser.newPage({ viewport: { width: 1100, height: 800 } });
+  page.on('pageerror', (e) => console.log('[pageerror]', e.message));
+
+  console.log(`[e2e] goto ${URL}`);
+  await page.goto(URL, { waitUntil: 'networkidle', timeout: 30000 });
+
+  await expectVisible(page, page.getByText(/Sample data/), 'sample-data banner visible');
+  await expectVisible(page, page.getByText(/SUP-101/), 'seeded checkout cluster SUP-101 visible');
+  await expectVisible(page, page.getByText('Evidence packet'), 'evidence packet heading visible');
+  await expectVisible(page, page.getByText(/Signature overlap with ENG-214/), 'evidence chain rendered');
+  await expectVisible(page, page.getByText(/Who knows this/), 'context holders section visible');
+
+  await page.locator('#baton-escalate').click();
+  console.log('  ok - clicked #baton-escalate');
+  await expectVisible(page, page.locator('#baton-confirm-escalate'), 'confirm button appears after escalate tap');
+
+  await page.locator('#baton-confirm-escalate').click();
+  console.log('  ok - clicked #baton-confirm-escalate');
+  await expectVisible(page, page.getByText(/Escalated: bug/), 'escalation result visible');
+  await expectVisible(page, page.getByText(/nothing was written/), 'sample-mode no-write notice visible');
+
+  await page.screenshot({ path: SHOT, fullPage: true });
+  console.log(`[e2e] PASS — screenshot: ${SHOT}`);
+} finally {
+  await browser.close();
+  if (spawned) {
+    try { process.kill(-spawned.pid, 'SIGTERM'); } catch { /* already gone */ }
+  }
+}
