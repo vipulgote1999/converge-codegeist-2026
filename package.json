@@ -8,7 +8,7 @@
     "node": ">=22"
   },
   "scripts": {
-    "test": "node --test test/engine.test.js test/sample.test.js test/service.test.js test/actions.test.js test/twg.test.js test/seed.test.js test/client.test.js test/receipt.test.js test/eval.test.js test/eval-baseline.test.js test/twg-publish.test.js",
+    "test": "node --test test/engine.test.js test/sample.test.js test/service.test.js test/actions.test.js test/twg.test.js test/seed.test.js test/client.test.js test/receipt.test.js test/eval.test.js test/eval-baseline.test.js test/twg-publish.test.js test/sabotage.test.js",
     "build:ui": "npm --prefix static/baton run build",
     "dev:ui": "npm --prefix static/baton run dev",
     "test:e2e": "node test/e2e/playwright-smoke.mjs",
