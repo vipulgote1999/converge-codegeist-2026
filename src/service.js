@@ -210,7 +210,13 @@ export function createService({ jiraClient, kvs, now = () => Date.now(), teamwor
         ws.bugs.some((b) => b.key === issueKey);
 
       const cooldownKey = `baton:nudge:${issueKey}`;
-      const last = kvs ? await kvs.get(cooldownKey) : null;
+      // Cooldown is best-effort: a KVS failure must never block a legitimate
+      // nudge (degrade to no-record rather than throw).
+      let last = null;
+      try { last = kvs ? await kvs.get(cooldownKey) : null; } catch { last = null; }
+      const remember = async () => {
+        try { if (kvs) await kvs.set(cooldownKey, { at: now() }); } catch { /* best-effort */ }
+      };
       if (last && now() - last.at < COOLDOWN_MS) {
         return {
           sample: inSample,
@@ -222,7 +228,7 @@ export function createService({ jiraClient, kvs, now = () => Date.now(), teamwor
       }
 
       if (inSample) {
-        if (kvs) await kvs.set(cooldownKey, { at: now() });
+        await remember();
         return { sample: true, nudged: true, issueKey, cooldownDays: 7 };
       }
 
@@ -233,7 +239,7 @@ export function createService({ jiraClient, kvs, now = () => Date.now(), teamwor
         'Baton nudge: this escalation has been quiet for over two weeks — still blocked? ' +
           'A short status update helps everyone waiting on it.',
       );
-      if (kvs) await kvs.set(cooldownKey, { at: now() });
+      await remember();
       return { sample: false, nudged: true, issueKey, commentId: res?.id || null };
     },
   };
