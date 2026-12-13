@@ -133,6 +133,9 @@
   is verified: Atlassian Admin → Apps → Site → Connected apps →
   Converge (DEVELOPMENT) → Connections → Converge TWG Publisher →
   Connect (nickname any, Jira project key `CONVERGEDE`).
+- **TWG phase 2 (cycle 31):** connection stored in KVS on create/update
+  (cleared on delete); the daily sweep re-publishes packets when a
+  connection exists. Redeployed to development only (dev v2.1.0).
 - **v2.30.0 (competitor cycle 27, 2026-12-13):** TWG scope-honesty tri-state
   (ok/inconclusive/unavailable) in enrichment + UI copy. UI badge
   `2.5.0+d4166df`.
