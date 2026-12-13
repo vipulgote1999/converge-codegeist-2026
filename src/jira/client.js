@@ -94,6 +94,10 @@ export function makeJiraClient(fetchAsUser, routeFn) {
     async getProject(projectKey) {
       return call(r`/rest/api/3/project/${projectKey}`);
     },
+    async listProjects() {
+      const json = await call(r`/rest/api/3/project`);
+      return (Array.isArray(json) ? json : []).map((p) => ({ key: p.key, name: p.name }));
+    },
     async searchProjectIssues(projectKey, maxResults = 300) {
       const jql =
         `project = ${projectKey} AND updated >= -12M ORDER BY updated DESC`;
