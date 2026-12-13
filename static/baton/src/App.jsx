@@ -576,6 +576,21 @@ export default function App() {
           )}
         </details>
       )}
+      {mode !== 'panel' && data?.outcomeEvents?.length > 0 && (
+        <section style={{ margin: '16px 0' }}>
+          <h3 style={{ marginBottom: 4 }}>Outcome regressions</h3>
+          <ul style={{ fontSize: 14, marginTop: 0 }}>
+            {[...data.outcomeEvents].slice(-5).reverse().map((e, i) => (
+              <li key={i}>
+                {String(e.at || '').slice(0, 10)} · <strong>{e.bugKey}</strong>: {e.from} →{' '}
+                <span style={{ color: e.to === 'still-open' ? '#ae2e24' : '#216e4e', fontWeight: 700 }}>
+                  {e.to}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       {mode !== 'panel' && data?.outcomes?.length > 0 && (
         <details style={{ margin: '8px 0 16px' }}>
           <summary style={{ cursor: 'pointer', fontWeight: 600 }}>Release notes draft (copyable)</summary>
