@@ -352,6 +352,16 @@ Every adopted idea below is implemented from scratch in Converge's engine.
   untouched until admin-configuration is verified on a real site.
   Recurring sync tasks deferred to phase 2 (sweep hook).
 
+## Cycle 30 adopted (2026-12-13, dev-side)
+
+- **Eval self-test / sabotage** (SpecFence's verifier-tests-itself concept,
+  our harness): `npm run eval` now also runs sabotage mutations —
+  rotating bug texts across bugs and scrambling request texts — and
+  **fails the gate if metrics do not degrade** (a harness that passes on
+  garbage proves nothing). AegisFlow reviewed (MIT-unstated in scan):
+  autonomous issue-created triage trigger deferred — dedup + asApp-read
+  risk outweighs value vs our sweep/escalate paths.
+
 ## Explicitly not adopted (recorded for later cycles)
 
 - Decision registry / TWG connector publishing (Precedent's core) — heavy,
