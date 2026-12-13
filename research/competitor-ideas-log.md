@@ -391,6 +391,18 @@ Every adopted idea below is implemented from scratch in Converge's engine.
   (install link, video) and git-sync state are reported as warnings —
   those are user-side filing steps, listed explicitly.
 
+## Cycle 34 adopted (2026-12-13, dev-env deploy) + Light House reviewed
+
+- **Outcome regression tracking** (AccessPath "Done ≠ Passed / Retest
+  needed" principle, our sweep implementation): the daily sweep diffs
+  outcome verdicts against the last stored map per project; transitions
+  (especially verified → still-open) are appended to a capped KVS event
+  list and surfaced on the dashboard. Live recomputation already stays
+  honest; this adds the transition history.
+- **Light House reviewed** (ISP incident orchestration, mostly planned):
+  intake bounding/dedup and recovery-as-evidence overlap shipped
+  coverage/cannot-check behaviour. No build.
+
 ## Explicitly not adopted (recorded for later cycles)
 
 - Decision registry / TWG connector publishing (Precedent's core) — heavy,
