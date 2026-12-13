@@ -69,6 +69,7 @@ export default function App() {
   const [verifyText, setVerifyText] = useState('');
   const [verifyResult, setVerifyResult] = useState(null);
   const [localAgentWrites, setLocalAgentWrites] = useState(true);
+  const [localExceptions, setLocalExceptions] = useState({});
   const [confirming, setConfirming] = useState(false);
   const [escalateResult, setEscalateResult] = useState(null);
   const [error, setError] = useState(null);
@@ -152,6 +153,28 @@ export default function App() {
     [applyData, currentProjectKey, mode],
   );
 
+  const handleException = useCallback(
+    async (bugKey, until) => {
+      if (mode === 'local-dev') {
+        setLocalExceptions((prev) => {
+          const next = { ...prev };
+          if (until) next[bugKey] = { until };
+          else delete next[bugKey];
+          return next;
+        });
+        return;
+      }
+      try {
+        const bridge = await import('@forge/bridge');
+        await bridge.invoke('setOutcomeException', { projectKey: currentProjectKey, bugKey, until });
+        applyData(await bridge.invoke('getDashboard', { projectKey: currentProjectKey }));
+      } catch (e) {
+        setError(`Could not save exception: ${e?.message || e}`);
+      }
+    },
+    [applyData, currentProjectKey, mode],
+  );
+
   const switchProject = useCallback(
     async (projectKey) => {
       try {
@@ -229,6 +252,7 @@ export default function App() {
   if (mode === 'loading') return <main style={{ padding: 16 }}>Loading Converge…</main>;
   if (error && !data) return <main style={{ padding: 16 }}><p>{error}</p></main>;
 
+  const effectiveExceptions = mode === 'local-dev' ? localExceptions : data?.exceptions || {};
   const blast = blastRadius(data?.clusters || [], data?.packets || {});
   const driftIndex = decisionImpact(data?.clusters || [], data?.packets || {});
   const ledger = buildLedger({
@@ -472,6 +496,7 @@ export default function App() {
               generatedAt: data?.generatedAt || null,
               outcomes: data?.outcomes || [],
               coverage: data?.coverage || {},
+              exceptions: effectiveExceptions,
             })}
           />
         </details>
@@ -515,7 +540,7 @@ export default function App() {
         <section style={{ margin: '16px 0' }}>
           <h3 style={{ marginBottom: 4 }}>Post-release outcome check</h3>
           {(() => {
-            const gate = releaseGate(data.outcomes || [], data.coverage || {});
+            const gate = releaseGate(data.outcomes || [], data.coverage || {}, effectiveExceptions);
             return (
               <p style={{ fontSize: 14, marginTop: 0 }}>
                 <strong>Release gate: {gate.status.toUpperCase()}</strong> — {gate.detail}
@@ -540,6 +565,40 @@ export default function App() {
                   {o.verdict}
                 </span>
                 : {o.detail}
+                {o.verdict === 'still-open' &&
+                  (() => {
+                    const ex = effectiveExceptions[o.bugKey];
+                    const active = typeof ex?.until === 'string' && ex.until >= new Date().toISOString().slice(0, 10);
+                    return active ? (
+                      <>
+                        {' '}
+                        · exception until {ex.until}{' '}
+                        <button
+                          id={`exception-clear-${o.bugKey}`}
+                          type="button"
+                          onClick={() => handleException(o.bugKey, null)}
+                        >
+                          Remove
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        {' '}
+                        <button
+                          id={`exception-set-${o.bugKey}`}
+                          type="button"
+                          onClick={() =>
+                            handleException(
+                              o.bugKey,
+                              new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10),
+                            )
+                          }
+                        >
+                          Accept 30d exception
+                        </button>
+                      </>
+                    );
+                  })()}
               </li>
             ))}
           </ul>
