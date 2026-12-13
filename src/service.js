@@ -90,9 +90,12 @@ export function createService({ jiraClient, kvs, now = () => Date.now(), teamwor
       const viewerTeams = edges
         .map((e) => e?.node?.name)
         .filter((n) => typeof n === 'string' && n.length > 0);
+      // Scope honesty (cycle 27): rows returned = scope proven ('ok');
+      // a successful-but-empty read proves nothing ('inconclusive');
+      // failures stay 'unavailable'. Never report empty as a finding.
       return viewerTeams.length
         ? { twgStatus: 'ok', viewerTeams }
-        : { twgStatus: 'unavailable', viewerTeams: [] };
+        : { twgStatus: 'inconclusive', viewerTeams: [] };
     } catch {
       return { twgStatus: 'unavailable', viewerTeams: [] };
     }
