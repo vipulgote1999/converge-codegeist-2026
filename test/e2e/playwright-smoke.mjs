@@ -94,6 +94,8 @@ try {
   console.log(`  ok - panel screenshot: ${PANEL_SHOT}`);
   await panelPage.close();
 
+  // Attention ordering puts SUP-104 first; select the checkout cluster explicitly.
+  await page.locator('button', { hasText: 'SUP-101, SUP-102' }).click();
   await page.locator('#converge-escalate').click();
   console.log('  ok - clicked #converge-escalate');
   await expectVisible(page, page.locator('#converge-confirm-escalate'), 'confirm button appears after escalate tap');
