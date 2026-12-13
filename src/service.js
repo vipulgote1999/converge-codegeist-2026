@@ -150,6 +150,32 @@ export function createService({ jiraClient, kvs, now = () => Date.now(), teamwor
     }
   }
 
+  // Outcome regression tracking (cycle 34): diff verdicts vs last sweep.
+  async function recordOutcomeTransitions(projectKey, outcomes) {
+    if (!kvs || !outcomes?.length) return [];
+    try {
+      const mapKey = `baton:outcomes:${projectKey}`;
+      const eventsKey = `baton:outcomeEvents:${projectKey}`;
+      const prevMap = (await kvs.get(mapKey)) || {};
+      const prevEvents = (await kvs.get(eventsKey)) || [];
+      const events = Array.isArray(prevEvents) ? [...prevEvents] : [];
+      const nextMap = { ...prevMap };
+      const at = new Date(now()).toISOString();
+      for (const o of outcomes) {
+        const prev = prevMap[o.bugKey];
+        if (prev && prev.verdict !== o.verdict) {
+          events.push({ at, bugKey: o.bugKey, from: prev.verdict, to: o.verdict });
+        }
+        nextMap[o.bugKey] = { verdict: o.verdict, version: o.version || null, at };
+      }
+      await kvs.set(mapKey, nextMap);
+      await kvs.set(eventsKey, events.slice(-50));
+      return events.slice(-50);
+    } catch {
+      return [];
+    }
+  }
+
   async function loadWorkspace(projectKey) {
     if (!projectKey || projectKey === 'sample') {
       const ws = getSampleWorkspace();
@@ -206,6 +232,13 @@ export function createService({ jiraClient, kvs, now = () => Date.now(), teamwor
           }
         } catch { /* sweep is advisory; dashboard works without it */ }
       }
+      let outcomeEvents = [];
+      if (source !== 'sample' && kvs) {
+        try {
+          const ev = await kvs.get(`baton:outcomeEvents:${projectKey}`);
+          if (Array.isArray(ev)) outcomeEvents = ev;
+        } catch { /* advisory */ }
+      }
       return {
         clusters,
         packets,
@@ -213,6 +246,7 @@ export function createService({ jiraClient, kvs, now = () => Date.now(), teamwor
         generatedAt: new Date(now()).toISOString(),
         coverage,
         outcomes: outcomes || [],
+        outcomeEvents,
         recentActions: await getRecentActions(),
         staleDays: staleDays ?? 14,
         agentWrites: await getAgentWrites(projectKey),
@@ -377,7 +411,7 @@ export function createService({ jiraClient, kvs, now = () => Date.now(), teamwor
       let staleTotal = 0;
       for (const p of (projects || []).slice(0, maxProjects)) {
         try {
-          const { clusters } = await loadWorkspace(p.key);
+          const { clusters, outcomes } = await loadWorkspace(p.key);
           const staleClusters = clusters
             .filter((c) => c.signals.some((s) => s.type === 'stale-cluster'))
             .map((c) => ({
@@ -397,6 +431,7 @@ export function createService({ jiraClient, kvs, now = () => Date.now(), teamwor
                 .concat({ at: now(), staleCount: staleClusters.length })
                 .slice(-7);
               await kvs.set(hKey, hist);
+              await recordOutcomeTransitions(p.key, outcomes);
             }
           } catch { /* best-effort storage */ }
         } catch { /* per-project failure never aborts the sweep */ }
