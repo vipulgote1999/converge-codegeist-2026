@@ -146,6 +146,7 @@ try {
   await page.locator('textarea[aria-label="Paste receipt to verify"]').fill(mdVal);
   await page.locator('#converge-verify-receipt').click();
   await expectVisible(page, page.getByText(/Receipt verified/), 'receipt verification MATCH visible');
+  await expectVisible(page, page.getByText(/fresh <24h/), 'receipt freshness shown after verify');
 
   // Cycle 5: what-if absence simulation over sample holders.
   await page.locator('#whatif-person-maya').click();
