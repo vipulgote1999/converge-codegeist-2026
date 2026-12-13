@@ -152,6 +152,9 @@
   (≥2 clusters) + verified ratio in outcome header. Dev badge `2.5.0+871b038`.
 - **Cycle 42 (2026-12-13) — DEVELOPMENT ONLY:** outcome exceptions
   (time-boxed accepted gaps; gate blocks only on unexplained).
+- **Cycle 45 (2026-12-13) — DEVELOPMENT ONLY:** receipt freshness in
+  verification (age + fresh ≤24h / stale labelling). Dev badge
+  `2.5.0+8dc44e8`.
 - **Cycle 41 (2026-12-13) — DEVELOPMENT ONLY:** unified activity ledger
   (audit + outcome transitions + sweep, chronological). Dev badge
   `2.5.0+29143c5`.
