@@ -115,6 +115,8 @@
 - **v2.25.0 (competitor cycle 21, 2026-12-13):** agent-write policy
   kill-switch (per-project KVS setting, blocked writes explained) +
   stale tiers (Critical ≥60d / Very stale ≥30d). UI badge `2.5.0+0fa4984`.
+- **v2.26.0 (competitor cycle 22, 2026-12-13):** release-notes draft from
+  outcome verdicts (copyable, by fix version). UI badge computed at build.
 
 ## For the team — production deploy checklist (Task 8, needs Atlassian login)
 
