@@ -98,6 +98,8 @@
 - **v2.18.0 (competitor cycle 14, 2026-12-13):** sweep trend history
   (last 7 runs per project in KVS; banner shows `trend 2 → 1`). UI badge
   `2.5.0+7ab00ff`.
+- **v2.19.0 (competitor cycle 15, 2026-12-13):** token-scored agent search
+  with silence below threshold (symptom-word queries now rank clusters).
 
 ## For the team — production deploy checklist (Task 8, needs Atlassian login)
 
