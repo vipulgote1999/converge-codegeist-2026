@@ -7,7 +7,9 @@ export default function PacketView({ packet, cluster, onEscalate, escalateResult
   const [nudgeResult, setNudgeResult] = useState(null);
   const [copied, setCopied] = useState(false);
   const receiptRef = useRef(null);
-  const stale = cluster?.signals?.some((s) => s.type === 'stale-cluster');
+  const stale = cluster?.signals?.some(
+    (s) => s.type === 'stale-cluster' || s.type === 'promise-missed',
+  );
   const [receiptFormat, setReceiptFormat] = useState('text');
   const receiptText =
     receiptFormat === 'markdown'
@@ -99,7 +101,7 @@ export default function PacketView({ packet, cluster, onEscalate, escalateResult
             onClick={() => setNudgeStage('confirming')}
             style={{ padding: '6px 12px' }}
           >
-            Nudge assignee — quiet 2+ weeks
+            Nudge assignee — needs attention (stale or overdue)
           </button>
         </p>
       )}
