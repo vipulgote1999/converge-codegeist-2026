@@ -249,6 +249,15 @@ test('sweep trend: history appends per run, caps at 7, surfaces on dashboard', a
   assert.equal(dash.sweep.staleCount, 0);
 });
 
+test('outcomes: sample dashboard reports ENG-214 still-open after v2.14.0', async () => {
+  const svc = createService({ jiraClient: fakeClient(), kvs: fakeKvs() });
+  const dash = await svc.getDashboard('sample');
+  const eng214 = dash.outcomes.find((o) => o.bugKey === 'ENG-214');
+  assert.ok(eng214);
+  assert.equal(eng214.version, 'v2.14.0');
+  assert.equal(eng214.verdict, 'still-open');
+});
+
 test('normalizeIssue: ADF text flattened, comment bodies dropped, authors kept', () => {
   const raw = {
     key: 'SUP-7',
