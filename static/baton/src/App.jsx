@@ -63,6 +63,7 @@ export default function App() {
   const [currentProjectKey, setCurrentProjectKey] = useState('sample');
   const [localStaleDays, setLocalStaleDays] = useState(14);
   const [awayDate, setAwayDate] = useState('');
+  const [localAgentWrites, setLocalAgentWrites] = useState(true);
   const [confirming, setConfirming] = useState(false);
   const [escalateResult, setEscalateResult] = useState(null);
   const [error, setError] = useState(null);
@@ -163,6 +164,10 @@ export default function App() {
     const cluster = data?.clusters?.find((c) => c.id === selectedId);
     if (!cluster) return;
     if (mode === 'local-dev') {
+      if (!localAgentWrites) {
+        setEscalateResult({ blocked: true, reason: 'agent-writes-disabled', sample: true });
+        return;
+      }
       setEscalateResult({
         sample: true,
         bugKey: cluster.matchedBugKey || 'ENG-214',
@@ -190,11 +195,14 @@ export default function App() {
     } catch (e) {
       setError(`Escalation failed: ${e?.message || e}`);
     }
-  }, [data, mode, selectedId, currentProjectKey]);
+  }, [data, mode, selectedId, currentProjectKey, localAgentWrites]);
 
   const doNudge = useCallback(
     async (issueKey) => {
       if (mode === 'local-dev') {
+        if (!localAgentWrites) {
+          return { blocked: true, reason: 'agent-writes-disabled', nudged: false, sample: true, issueKey };
+        }
         return { sample: true, nudged: true, issueKey };
       }
       const projectKey =
@@ -210,7 +218,7 @@ export default function App() {
         return { nudged: false, reason: 'error', issueKey, nextAllowedAt: String(e?.message || e) };
       }
     },
-    [data, mode, currentProjectKey],
+    [data, mode, currentProjectKey, localAgentWrites],
   );
 
   if (mode === 'loading') return <main style={{ padding: 16 }}>Loading Converge…</main>;
@@ -259,6 +267,32 @@ export default function App() {
             </select>
           </label>{' '}
           (clusters quiet longer than this get a stale signal + nudge)
+        </p>
+      )}
+      {mode !== 'panel' && (
+        <p style={{ fontSize: 13, color: '#626f86' }}>
+          <label>
+            <input
+              id="converge-agent-writes"
+              type="checkbox"
+              checked={mode === 'local-dev' ? localAgentWrites : data?.agentWrites !== false}
+              onChange={async (e) => {
+                const enabled = e.target.checked;
+                if (mode === 'local-dev') {
+                  setLocalAgentWrites(enabled);
+                  return;
+                }
+                try {
+                  const bridge = await import('@forge/bridge');
+                  await bridge.invoke('setAgentWrites', { projectKey: currentProjectKey, enabled });
+                  applyData(await bridge.invoke('getDashboard', { projectKey: currentProjectKey }));
+                } catch (err) {
+                  setError(`Could not save write policy: ${err?.message || err}`);
+                }
+              }}
+            />{' '}
+            Allow Converge writes (escalation & nudge comments)
+          </label>
         </p>
       )}
       {data?.twgStatus === 'unavailable' && (
