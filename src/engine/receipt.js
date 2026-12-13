@@ -91,7 +91,7 @@ export function buildReceiptText({ packet, cluster, generatedAt = null } = {}) {
  * Dashboard-level sweep digest (cycle 9): stale clusters + holder workload
  * as one copyable text block for standups/handover notes.
  */
-export function buildDigestText({ clusters = [], packets = {}, sweep = null, staleDays = 14, generatedAt = null, outcomes = [], coverage = {} } = {}) {
+export function buildDigestText({ clusters = [], packets = {}, sweep = null, staleDays = 14, generatedAt = null, outcomes = [], coverage = {}, exceptions = {} } = {}) {
   const stale = clusters.filter((c) =>
     c.signals?.some((s) => ['stale-cluster', 'promise-missed', 'promise-at-risk'].includes(s.type)),
   );
@@ -126,7 +126,7 @@ export function buildDigestText({ clusters = [], packets = {}, sweep = null, sta
     for (const o of outcomes) {
       lines.push(`- ${o.bugKey} (${o.version || 'no version'}): ${o.verdict} — ${o.detail}`);
     }
-    const gate = releaseGate(outcomes, coverage);
+    const gate = releaseGate(outcomes, coverage, exceptions);
     lines.push(`Release gate: ${gate.status.toUpperCase()} — ${gate.detail}`);
   }
   const implicated = decisionImpact(clusters, packets);
