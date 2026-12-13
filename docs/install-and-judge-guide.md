@@ -1,23 +1,23 @@
-# Baton — install & judge guide
+# Converge — install & judge guide
 
 ## For judges (60 seconds)
 
 1. Open the installation link from the Devpost submission. You must be a
    **site admin** of the target site to install.
 2. Approve the scopes (Jira read/write + app storage + Teamwork Graph
-   user/team read). If your admin declines the graph scopes, Baton still
+   user/team read). If your admin declines the graph scopes, Converge still
    works — it shows a "Teamwork Graph context unavailable" note instead.
-3. In Jira, open **Apps → Baton**. A labelled **sample workspace** appears
+3. In Jira, open **Apps → Converge**. A labelled **sample workspace** appears
    immediately — no configuration needed.
 4. Click the SUP-101/102/103 cluster → read the evidence packet →
    **Escalate → Confirm escalation** (in sample mode nothing is written;
    the result shows exactly what would be linked).
 5. Optional live test: type your project key into the yellow banner
-   ("Analyse live project"). Baton reads that project as you.
-6. Optional agent test: Rovo chat → Agents → **Baton Escalation Assistant**
+   ("Analyse live project"). Converge reads that project as you.
+6. Optional agent test: Rovo chat → Agents → **Converge Escalation Assistant**
    → "What is escalating across organisations right now?"
 7. Optional MCP test (admin-gated by Atlassian, off by default): Atlassian
-   Administration → Apps → Sites → your site → Connected apps → Baton →
+   Administration → Apps → Sites → your site → Connected apps → Converge →
    enable the tools, then connect an MCP client to
    `https://mcp.atlassian.com/forge/<appId>`.
 
@@ -34,7 +34,7 @@ forge register         # first time only: writes the real app id into manifest.y
 forge deploy -e production
 ```
 
-Then Developer Console → Baton → Distribution → Sharing = **anyone with
+Then Developer Console → Converge → Distribution → Sharing = **anyone with
 link**, product = Jira. Copy the install link into `docs/submission.md`.
 
 **Do NOT submit a Marketplace listing for this app** — apps submitted for
@@ -44,7 +44,7 @@ listing cannot be shared via installation link, which judges need.
 
 - [ ] Fresh demo/dev site (90-day demo sites fine), install as a
       non-contributor site admin via the Sharing link.
-- [ ] Apps → Baton opens WITH sample data (never empty/error).
+- [ ] Apps → Converge opens WITH sample data (never empty/error).
 - [ ] Escalate flow completes in sample mode; agent starter question answers.
 - [ ] Live mode on a scratch project: dashboard loads or shows the
       permissions note (installing user needs project access).
