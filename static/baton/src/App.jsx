@@ -3,6 +3,7 @@ import ClusterInbox from './components/ClusterInbox.jsx';
 import WhatIfPanel from './components/WhatIfPanel.jsx';
 import evalBaseline from '../../../eval/baseline.json';
 import { buildDigestText } from '../../../src/engine/receipt.js';
+import { blastRadius } from '../../../src/engine/blast.js';
 import PacketView from './components/PacketView.jsx';
 import SampleBanner from './components/SampleBanner.jsx';
 
@@ -189,6 +190,8 @@ export default function App() {
   if (mode === 'loading') return <main style={{ padding: 16 }}>Loading Converge…</main>;
   if (error && !data) return <main style={{ padding: 16 }}><p>{error}</p></main>;
 
+  const blast = blastRadius(data?.clusters || [], data?.packets || {});
+
   const selected =
     data?.clusters?.find((c) => c.id === selectedId) ||
     panelCluster ||
@@ -337,6 +340,23 @@ export default function App() {
             cases incl. the sample workspace — small labelled set, see{' '}
             <code>eval/scorecard.md</code> in the repo.
           </p>
+        </section>
+      )}
+      {mode !== 'panel' && blast.length > 0 && (
+        <section style={{ margin: '16px 0' }}>
+          <h3 style={{ marginBottom: 4 }}>Suspect blast radius</h3>
+          <p style={{ color: '#626f86', fontSize: 13, marginTop: 0 }}>
+            Exposure per top suspect change (one per cluster packet):
+          </p>
+          <ul style={{ fontSize: 14, marginTop: 0 }}>
+            {blast.slice(0, 5).map((b) => (
+              <li key={b.ref}>
+                <strong>{b.ref}</strong> — {b.clusterCount} cluster{b.clusterCount === 1 ? '' : 's'},{' '}
+                {b.requestCount} request{b.requestCount === 1 ? '' : 's'}
+                {b.bugKeys.length ? ` · bugs ${b.bugKeys.join(', ')}` : ''}
+              </li>
+            ))}
+          </ul>
         </section>
       )}
       <PacketView
