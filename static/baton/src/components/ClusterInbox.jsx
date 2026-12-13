@@ -7,6 +7,16 @@ export default function ClusterInbox({ clusters, selectedId, onSelect }) {
       {clusters.map((c) => (
         <button
           type="button"
+          className="cv-cluster-card"
+          data-severity={
+            c.signals?.some((s) => s.type === 'promise-missed' || s.detail?.startsWith('Critical'))
+              ? 'critical'
+              : c.signals?.some((s) =>
+                  ['stale-cluster', 'promise-at-risk', 'due-soon'].includes(s.type),
+                ) || c.matchQuality === 'weak'
+                ? 'warn'
+                : 'ok'
+          }
           key={c.id}
           onClick={() => onSelect(c.id)}
           style={{
@@ -25,7 +35,7 @@ export default function ClusterInbox({ clusters, selectedId, onSelect }) {
           {c.matchQuality === 'weak' && (
             <span style={{ color: '#974f00', fontWeight: 600 }}> · weak match — verify</span>
           )}
-          <div style={{ color: '#626f86', fontSize: 13, marginTop: 4 }}>
+          <div className="cv-muted" style={{ fontSize: 13, marginTop: 4 }}>
             {c.signals.map((s) => s.detail).join(' · ')}
           </div>
         </button>
