@@ -333,6 +333,14 @@ Every adopted idea below is implemented from scratch in Converge's engine.
   confirm-gated writes + audit already enforce human approval on our
   write paths without gating unrelated workflows.
 
+## Cycle 28 adopted (2026-12-13, v2.31.0)
+
+- **Receipt verification** (AssureLoop's fingerprint-verify concept, our
+  hash): paste any Converge receipt (text/markdown/digest) into the
+  dashboard verify box; the pure `verifyReceipt` recomputes the Receipt-ID
+  over the body and reports MATCH / MISMATCH / no-id-found. Client-side
+  only, no storage.
+
 ## Explicitly not adopted (recorded for later cycles)
 
 - Decision registry / TWG connector publishing (Precedent's core) — heavy,
