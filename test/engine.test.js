@@ -109,6 +109,16 @@ test('rank: recent checkout change outranks old docs change', () => {
   assert.ok(suspects[0].reasons.length > 0);
 });
 
+test('cluster: stale threshold parameter controls the stale signal', () => {
+  const staleReqs = requests.map((r) => ({ ...r, updatedAt: '2026-11-20T09:00:00Z' }));
+  const at30 = clusterRequests(staleReqs, bugs, '2026-12-13T09:00:00Z', 30);
+  const c30 = at30.find((x) => x.requestKeys.includes('SUP-1'));
+  assert.ok(!c30.signals.some((s) => s.type === 'stale-cluster'), '23d old is not stale at 30d threshold');
+  const at7 = clusterRequests(staleReqs, bugs, '2026-12-13T09:00:00Z', 7);
+  const c7 = at7.find((x) => x.requestKeys.includes('SUP-1'));
+  assert.ok(c7.signals.some((s) => s.type === 'stale-cluster'), '23d old is stale at 7d threshold');
+});
+
 test('packet: chain carries evidence at every hop; drift + holders present', () => {
   const clusters = clusterRequests(requests, bugs);
   const checkout = clusters.find((c) => c.requestKeys.includes('SUP-1'));
