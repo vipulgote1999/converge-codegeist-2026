@@ -532,6 +532,20 @@ Every adopted idea below is implemented from scratch in Converge's engine.
   effect dedup. Patient Context Relay reviewed (visit briefs as issue
   properties) — our receipts cover the brief need; no build.
 
+## Cycle 48 adopted (2026-12-13, dev-env deploy) + fresh-scan reviewed
+
+- **Dynamic next step** (handover-checklist depth from ShiftBridge):
+  checklist's Next step item now derives from the packet's top signal
+  (missed promise → nudge+update customer; at-risk → confirm ship date;
+  drift → confirm which decision stands; no match → review manually;
+  stale → nudge then escalate).
+- **Issue types in release notes**: outcome entries carry `issueType`;
+  shipped lines render `ENG-180 (Bug)` when known.
+- Fresh gh scan found no new entrants; Physis/Fault Line/TwinForm/
+  Mise-en-place/CounterSign reviewed from descriptions — overlaps
+  shipped packet/what-if/audit features or single-user-incompatible
+  maker-checker. No build.
+
 ## Explicitly not adopted (recorded for later cycles)
 
 - Decision registry / TWG connector publishing (Precedent's core) — heavy,
