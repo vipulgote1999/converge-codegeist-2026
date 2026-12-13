@@ -93,6 +93,8 @@ try {
   await page.locator('#converge-confirm-nudge').click();
   await expectVisible(page, page.getByText(/Nudged SUP-104/), 'nudge result visible');
 
+  await expectVisible(page, page.getByText(/sweep=/), 'debug footer shows sweep status');
+
   await page.screenshot({ path: SHOT, fullPage: true });
   console.log(`[e2e] PASS — screenshot: ${SHOT}`);
 } finally {
