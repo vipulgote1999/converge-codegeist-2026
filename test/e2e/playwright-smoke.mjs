@@ -160,6 +160,15 @@ try {
   }
   console.log('  ok - sweep digest lists stale SUP-104');
 
+  // Cycle 21: agent-write policy toggle flips local state.
+  const writesBox = page.locator('#converge-agent-writes');
+  await expectVisible(page, writesBox, 'agent writes policy toggle visible');
+  if (!(await writesBox.isChecked())) throw new Error('FAILED expectation: writes toggle initially checked');
+  await writesBox.uncheck();
+  if (await writesBox.isChecked()) throw new Error('FAILED expectation: writes toggle unchecks');
+  console.log('  ok - agent writes toggle flips off');
+  await writesBox.check();
+
   await page.screenshot({ path: SHOT, fullPage: true });
   console.log(`[e2e] PASS — screenshot: ${SHOT}`);
 } finally {
