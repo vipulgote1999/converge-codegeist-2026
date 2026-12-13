@@ -102,6 +102,9 @@
   with silence below threshold (symptom-word queries now rank clusters).
 - **v2.20.0 (competitor cycle 16, 2026-12-13):** suspect blast radius
   (top-suspect grouping on dashboard + digest). UI badge `2.5.0+19f2e76`.
+- **v2.21.0 (competitor cycle 17, 2026-12-13):** accessibility pass —
+  Lighthouse a11y 0.95→**1.0** (lang, focus-visible, live regions, target
+  sizes, reduced motion). UI badge `2.5.0+ae8353b`.
 
 ## For the team — production deploy checklist (Task 8, needs Atlassian login)
 
