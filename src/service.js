@@ -60,7 +60,7 @@ function analyze(items, links = []) {
 // documented display field; ANY failure degrades to twgStatus='unavailable'
 // (missing scopes fail silently in TWG — spec R2-4 — so we never throw here).
 export const USER_TEAMS_QUERY = `
-  query BatonUserTeams($userId: ID!) {
+  query ConvergeUserTeams($userId: ID!) {
     atlassianUserInTeams(userId: $userId, first: 25) {
       edges { node { ... on AtlassianTeam { name } } }
     }
@@ -94,7 +94,7 @@ export function createService({ jiraClient, kvs, now = () => Date.now(), teamwor
     await jiraClient.getProject(projectKey);
 
     // 2) KVS cache (normalized items only; comment bodies are never stored).
-    const cacheKey = `baton:issues:${projectKey}`;
+    const cacheKey = `converge:issues:${projectKey}`;
     const cached = kvs ? await kvs.get(cacheKey) : null;
     if (cached && now() - cached.at < CACHE_TTL_MS) {
       return { ...analyze(cached.items), source: 'live-cache' };
@@ -173,7 +173,7 @@ export function createService({ jiraClient, kvs, now = () => Date.now(), teamwor
           projectKey,
           summary: `Escalated: ${packet.symptom || cluster.requestKeys[0]}`,
           description:
-            `Baton evidence packet for ${cluster.requestKeys.join(', ')}:\n` +
+            `Converge evidence packet for ${cluster.requestKeys.join(', ')}:\n` +
             packet.chain.map((h) => `${h.from} -> ${h.to} (${h.evidence})`).join('\n'),
         });
       }
