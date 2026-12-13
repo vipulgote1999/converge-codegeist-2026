@@ -176,6 +176,35 @@ export function buildReleaseNotesText(outcomes = [], generatedAt = null) {
 }
 
 /**
+ * Answer-once FAQ (cycle 38, Unwritten-inspired): each duplicate cluster is
+ * a repeated question — emit Q (symptom) + A (verdict, evidence, who to ask).
+ */
+export function buildFaqText(clusters = [], packets = {}, generatedAt = null) {
+  const lines = ['# Converge FAQ (answer once)', ''];
+  const repeated = clusters.filter((c) => (c.requestKeys || []).length > 1);
+  if (!repeated.length) {
+    lines.push('No repeated questions yet — duplicate reports will appear here as answered entries.');
+  }
+  for (const cluster of repeated) {
+    const packet = packets[cluster.id];
+    lines.push(`## Q: ${packet?.symptom || cluster.requestKeys.join(', ')}`);
+    lines.push('');
+    lines.push(`Asked ${cluster.requestKeys.length} times (${cluster.requestKeys.join(', ')})${cluster.orgs?.length ? ` · orgs: ${cluster.orgs.join(', ')}` : ''}`);
+    const verdict = cluster.matchedBugKey
+      ? `Likely ${cluster.matchedBugKey} (${Math.round((cluster.confidence || 0) * 100)}%, ${cluster.matchQuality || 'none'} match)`
+      : 'No existing bug matched — escalation would create one';
+    lines.push(`A: ${verdict}.`);
+    const evidence = (packet?.chain || []).map((h) => h.evidence).filter(Boolean);
+    if (evidence.length) lines.push(`Evidence: ${evidence.join(' · ')}`);
+    const holder = packet?.contextHolders?.[0];
+    if (holder) lines.push(`Ask: ${holder.person} (${holder.role}) — “${holder.question}”`);
+    lines.push('');
+  }
+  if (generatedAt) lines.push(`Generated: ${generatedAt}`);
+  return withReceiptId(lines.join('\n'));
+}
+
+/**
  * Markdown variant of the packet receipt (cycle 11): structured for pasting
  * into coding agents / docs. Same data, same hash pinning as plain text.
  */
