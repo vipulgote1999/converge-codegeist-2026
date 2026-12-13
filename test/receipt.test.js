@@ -67,6 +67,7 @@ test('digest: lists stale clusters + workload, handles empty inputs', () => {
   assert.ok(text.startsWith('Converge sweep digest'));
   assert.ok(text.includes('SUP-104'), 'stale password cluster listed');
   assert.ok(text.includes('maya: 1 cluster(s), 1 as bug assignee'));
+  assert.ok(text.includes('priya: 2 cluster(s), 1 as bug assignee — overloaded'));
   assert.ok(text.includes('Suspect blast radius'), 'digest includes blast radius section');
   assert.ok(text.includes('ENG-190 ships 2026-12-05 vs promised 2026-12-01 (+4d slip)'), 'digest lists promise-at-risk slip');
   assert.ok(text.includes('Implicated decisions:'), 'digest lists implicated decisions');
