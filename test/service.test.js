@@ -258,6 +258,14 @@ test('outcomes: sample dashboard reports ENG-214 still-open after v2.14.0', asyn
   assert.equal(eng214.verdict, 'still-open');
 });
 
+test('sample dashboard: SUP-104 carries promise-missed + stale signals', async () => {
+  const svc = createService({ jiraClient: fakeClient(), kvs: fakeKvs(), now: () => Date.parse('2026-12-13T09:00:00Z') });
+  const dash = await svc.getDashboard('sample');
+  const c104 = dash.clusters.find((c) => c.requestKeys.includes('SUP-104'));
+  assert.ok(c104.signals.some((s) => s.type === 'promise-missed'));
+  assert.ok(c104.signals.some((s) => s.type === 'stale-cluster'));
+});
+
 test('normalizeIssue: ADF text flattened, comment bodies dropped, authors kept', () => {
   const raw = {
     key: 'SUP-7',
@@ -270,9 +278,11 @@ test('normalizeIssue: ADF text flattened, comment bodies dropped, authors kept',
       assignee: { displayName: 'Maya' },
       comment: { comments: [{ author: { displayName: 'Omar' }, body: 'SECRET_COMMENT_BODY' }] },
       fixVersions: [],
+      duedate: '2026-12-01',
     },
   };
   const n = normalizeIssue(raw);
+  assert.equal(n.duedate, '2026-12-01');
   assert.equal(n.description, 'payment timeout');
   assert.equal(n.org, 'Acme');
   assert.equal(n.area, 'checkout');
