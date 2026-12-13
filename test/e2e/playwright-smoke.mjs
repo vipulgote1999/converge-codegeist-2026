@@ -1,4 +1,4 @@
-// Headless Playwright smoke test for the Baton Custom UI (local-dev mode).
+// Headless Playwright smoke test for the Converge Custom UI (local-dev mode).
 // Run: npm run test:e2e   (auto-starts the Vite dev server if not running)
 // Exits non-zero on the first failed assertion, printing what it expected.
 import { chromium } from 'playwright-core';
@@ -8,7 +8,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const URL = process.env.BATON_UI_URL || 'http://localhost:3000';
+const URL = process.env.CONVERGE_UI_URL || 'http://localhost:3000';
 const SHOT = path.join(repoRoot, 'test/e2e/last-run.png');
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -75,12 +75,12 @@ try {
   await expectVisible(page, page.getByText(/Signature overlap with ENG-214/), 'evidence chain rendered');
   await expectVisible(page, page.getByText(/Who knows this/), 'context holders section visible');
 
-  await page.locator('#baton-escalate').click();
-  console.log('  ok - clicked #baton-escalate');
-  await expectVisible(page, page.locator('#baton-confirm-escalate'), 'confirm button appears after escalate tap');
+  await page.locator('#converge-escalate').click();
+  console.log('  ok - clicked #converge-escalate');
+  await expectVisible(page, page.locator('#converge-confirm-escalate'), 'confirm button appears after escalate tap');
 
-  await page.locator('#baton-confirm-escalate').click();
-  console.log('  ok - clicked #baton-confirm-escalate');
+  await page.locator('#converge-confirm-escalate').click();
+  console.log('  ok - clicked #converge-confirm-escalate');
   await expectVisible(page, page.getByText(/Escalated: bug/), 'escalation result visible');
   await expectVisible(page, page.getByText(/nothing was written/), 'sample-mode no-write notice visible');
 

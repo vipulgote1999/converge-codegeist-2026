@@ -7,7 +7,7 @@ export default function PacketView({ packet, cluster, onEscalate, escalateResult
       <h3 style={{ marginTop: 0 }}>Evidence packet</h3>
       {packet.symptom && <p><strong>Symptom:</strong> {packet.symptom}</p>}
 
-      <h4>How Baton connected this (evidence chain)</h4>
+      <h4>How Converge connected this (evidence chain)</h4>
       <ol>
         {packet.chain.map((hop, i) => (
           <li key={i}>
@@ -46,14 +46,14 @@ export default function PacketView({ packet, cluster, onEscalate, escalateResult
       )}
 
       {!escalateResult && !confirming && (
-        <button id="baton-escalate" type="button" onClick={() => setConfirming(true)} style={{ padding: '6px 12px' }}>
+        <button id="converge-escalate" type="button" onClick={() => setConfirming(true)} style={{ padding: '6px 12px' }}>
           Escalate — link {cluster.requestKeys.join(', ')}
           {cluster.matchedBugKey ? ` to ${cluster.matchedBugKey}` : ''}
         </button>
       )}
       {confirming && !escalateResult && (
         <span>
-          <button id="baton-confirm-escalate" type="button" onClick={onEscalate} style={{ padding: '6px 12px' }}>
+          <button id="converge-confirm-escalate" type="button" onClick={onEscalate} style={{ padding: '6px 12px' }}>
             Confirm escalation
           </button>{' '}
           <button type="button" onClick={() => setConfirming(false)} style={{ padding: '6px 12px' }}>
