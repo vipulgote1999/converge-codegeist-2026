@@ -42,6 +42,7 @@ function computeLocal() {
       packets: products,
       source: 'sample',
       coverage: { requests: ws.requests.length, bugs: ws.bugs.length, capped: false },
+      generatedAt: new Date().toISOString(),
     };
   });
 }
@@ -211,6 +212,7 @@ export default function App() {
         confirming={confirming}
         setConfirming={setConfirming}
         onNudge={doNudge}
+        generatedAt={data?.generatedAt || null}
       />
       {/* Debug footer: proves which exact bundle/mode this browser runs.
           If escalate says "sample mode" in live use, screenshot THIS line. */}
