@@ -100,6 +100,8 @@
   `2.5.0+7ab00ff`.
 - **v2.19.0 (competitor cycle 15, 2026-12-13):** token-scored agent search
   with silence below threshold (symptom-word queries now rank clusters).
+- **v2.20.0 (competitor cycle 16, 2026-12-13):** suspect blast radius
+  (top-suspect grouping on dashboard + digest). UI badge `2.5.0+19f2e76`.
 
 ## For the team — production deploy checklist (Task 8, needs Atlassian login)
 
