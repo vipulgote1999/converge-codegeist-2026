@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react';
 import { simulateAbsence, collectPeopleWithLoad } from '../../../../src/engine/whatif.js';
 
-export default function WhatIfPanel({ clusters, packets }) {
-  const [selected, setSelected] = useState([]);
+export default function WhatIfPanel({ clusters, packets, initialAway = [] }) {
+  const [selected, setSelected] = useState(() => [...initialAway]);
   const people = useMemo(() => collectPeopleWithLoad(packets || {}), [packets]);
   const result = useMemo(
     () => simulateAbsence(clusters || [], packets || {}, selected),
