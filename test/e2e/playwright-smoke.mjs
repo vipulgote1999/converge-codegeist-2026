@@ -189,6 +189,15 @@ try {
   console.log('  ok - agent writes toggle flips off');
   await writesBox.check();
 
+  await page.locator('summary', { hasText: 'Answer-once FAQ' }).click();
+  const faqBox = page.locator('textarea[aria-label="Answer-once FAQ plain text"]');
+  await expectVisible(page, faqBox, 'FAQ textarea visible after expand');
+  const faqVal = await faqBox.inputValue();
+  if (!faqVal.includes('## Q: Checkout payment timeout')) {
+    throw new Error(`FAILED expectation: FAQ content (got: ${faqVal.slice(0, 160)}…)`);
+  }
+  console.log('  ok - answer-once FAQ lists the checkout question');
+
   await page.screenshot({ path: SHOT, fullPage: true });
   console.log(`[e2e] PASS — screenshot: ${SHOT}`);
 } finally {
