@@ -8,6 +8,7 @@ const api = apiPkg.default || apiPkg;
 import { kvs } from '@forge/kvs';
 import { makeJiraClient } from './jira/client.js';
 import { createService } from './service.js';
+import { tokenize } from './engine/signature.js';
 
 // @forge/api v8 requires Route objects (tagged-template `route` export);
 // plain string URLs throw at runtime on a real site (rehearsal 2026-12-13).
@@ -77,15 +78,32 @@ const DATA_NOTICE =
 export async function searchClusters(payload = {}, context = {}) {
   const projectKey = payload.projectKey || 'sample';
   const dash = await service.getDashboard(projectKey, context?.accountId);
-  const q = String(payload.query || '').toLowerCase();
-  const clusters = dash.clusters
-    .filter(
-      (c) =>
-        !q ||
-        c.requestKeys.join(' ').toLowerCase().includes(q) ||
-        (c.matchedBugKey || '').toLowerCase().includes(q) ||
-        c.orgs.join(' ').toLowerCase().includes(q),
-    )
+  const qTerms = tokenize(payload.query || '');
+  let ranked = dash.clusters;
+  if (qTerms.length) {
+    // Token-overlap scoring over packet evidence (cycle 15): natural queries
+    // ("checkout timeout") rank by shared terms; below threshold the agent
+    // hears silence (empty list) rather than a forced weak match.
+    const qSet = new Set(qTerms);
+    ranked = dash.clusters
+      .map((c) => {
+        const packet = dash.packets?.[c.id];
+        const hay = [
+          ...(c.requestKeys || []),
+          c.matchedBugKey || '',
+          ...(c.orgs || []),
+          packet?.symptom || '',
+          ...(packet?.chain || []).flatMap((h) => [h.from, h.to, h.evidence]),
+        ].join(' ');
+        const hayTerms = new Set(tokenize(hay));
+        const hits = [...qSet].filter((t) => hayTerms.has(t)).length;
+        return { c, hits, score: hits / qSet.size };
+      })
+      .filter((x) => x.score >= 0.5)
+      .sort((a, b) => b.score - a.score || (b.c.confidence || 0) - (a.c.confidence || 0))
+      .map((x) => ({ ...x.c, matchScore: Math.round(x.score * 1000) / 1000 }));
+  }
+  const clusters = ranked
     .slice(0, 10)
     .map((c) => truncateStrings({
       clusterId: c.id,
@@ -94,6 +112,7 @@ export async function searchClusters(payload = {}, context = {}) {
       matchedBugKey: c.matchedBugKey,
       confidence: c.confidence,
       matchQuality: c.matchQuality || 'none',
+      matchScore: c.matchScore ?? null,
       signals: c.signals,
       firstSeenAt: c.firstSeenAt,
     }));
