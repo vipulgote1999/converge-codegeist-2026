@@ -18,7 +18,7 @@ const service = createService({ jiraClient, kvs, teamworkGraphFn });
 
 const resolver = new Resolver();
 
-resolver.define('ping', () => ({ ok: true, app: 'baton' }));
+resolver.define('ping', () => ({ ok: true, app: 'converge' }));
 
 resolver.define('getDashboard', async (req) => {
   // accountId comes from trusted invocation context, never from the payload.
