@@ -132,6 +132,20 @@ async function main() {
       'token used for `forge login` does NOT work for Jira REST).',
     );
   }
+  // Fail fast on bad credentials: several Jira endpoints answer anonymously
+  // (GET /project returns []), which masked an invalid token/email pair as a
+  // confusing 401 at project-creation time (found 2026-12-13).
+  try {
+    const me = await jira('/rest/api/3/myself');
+    console.log(`[seed] authenticated as ${me.displayName || me.emailAddress || 'unknown'} (${me.accountId || 'no-account-id'})`);
+  } catch (e) {
+    throw new Error(
+      `${e.message} — authentication failed. The API token must be created ` +
+      `under the SAME Atlassian account as JIRA_EMAIL=${EMAIL} ` +
+      '(sign in at https://id.atlassian.com/manage/api-tokens with that ' +
+      'account, create a token there, and retry).',
+    );
+  }
   // Env key → ensure it exists. No env key → first project, or auto-create
   // 'CD'. (Fixed 2026-12-13: fresh sites have no project, which used to fail
   // the seed before any ticket was created.)
