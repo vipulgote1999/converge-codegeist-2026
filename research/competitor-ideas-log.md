@@ -341,6 +341,17 @@ Every adopted idea below is implemented from scratch in Converge's engine.
   over the body and reports MATCH / MISMATCH / no-id-found. Client-side
   only, no storage.
 
+## Cycle 29 adopted (2026-12-13, TWG connector phase 1 — dev env only)
+
+- **TWG write connector phase 1** (revisiting the cycle-7 spike with SDK
+  evidence): `graph:connector` module publishing escalation packets as
+  `atlassian:document` objects via `@forge/teamwork-graph` `setObjects`
+  (≤100/request), triggered on connection create/update with a
+  projectKey form field + validateConnection. Deployed to the
+  **development** environment only — production (judge) version is
+  untouched until admin-configuration is verified on a real site.
+  Recurring sync tasks deferred to phase 2 (sweep hook).
+
 ## Explicitly not adopted (recorded for later cycles)
 
 - Decision registry / TWG connector publishing (Precedent's core) — heavy,
