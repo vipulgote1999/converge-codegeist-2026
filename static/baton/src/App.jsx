@@ -195,6 +195,10 @@ export default function App() {
         {' · project='}{currentProjectKey}
         {' · twg='}{data?.twgStatus ?? 'n/a'}
         {' · generated='}{data?.generatedAt || 'n/a'}
+        {' · analysed='}
+        {data?.coverage
+          ? `${data.coverage.requests} requests / ${data.coverage.bugs} bugs${data.coverage.capped ? ' (fetch capped at 300 — partial coverage)' : ''}`
+          : 'n/a'}
       </footer>
     </main>
   );
