@@ -74,4 +74,25 @@ lines.push('');
 const scorecard = lines.join('\n');
 console.log(scorecard);
 writeFileSync(new URL('./scorecard.md', import.meta.url), scorecard);
+
+// Machine-readable baseline for the in-product eval panel (cycle 8).
+// Rounded identically to the scorecard; regenerate with `npm run eval`.
+const round3 = (n) => Math.round(n * 1000) / 1000;
+const baseline = {
+  cases: results.map((r) => r.name),
+  pairwise: {
+    precision: round3(aggPrecision),
+    recall: round3(aggRecall),
+    f1: round3(aggF1),
+  },
+  bugMatch: {
+    accuracy: aggBm.accuracy,
+    correct: aggBm.correct,
+    total: aggBm.total,
+    falseMatches: aggBm.falseMatches,
+    strongPrecision: aggBm.strongPrecision,
+    weakPrecision: aggBm.weakPrecision,
+  },
+};
+writeFileSync(new URL('./baseline.json', import.meta.url), JSON.stringify(baseline, null, 2) + '\n');
 if (!pass) process.exit(1);
