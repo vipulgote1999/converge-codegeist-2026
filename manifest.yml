@@ -109,7 +109,7 @@ resources:
   - key: agent
     path: agent
 app:
-  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000
+  id: ari:cloud:ecosystem::app/89de854b-aa06-4617-b863-e6d8944ae5bc
   runtime:
     name: nodejs22.x
   rovo:
