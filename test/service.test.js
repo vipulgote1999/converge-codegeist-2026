@@ -202,6 +202,29 @@ test('audit: list capped at 50, newest first', async () => {
   assert.equal(list[0].action, 'nudge');
 });
 
+test('availability: self-only, validated, flags holders until date passes', async () => {
+  const svc = createService({
+    jiraClient: fakeClient({ items: liveItems }),
+    kvs: fakeKvs(),
+    now: () => Date.parse('2026-12-13T09:00:00Z'),
+  });
+  await assert.rejects(() => svc.setMyAvailability(null, '2026-12-20'), /accountId required/);
+  await assert.rejects(() => svc.setMyAvailability('maya', '20-12-2026'), /YYYY-MM-DD/);
+
+  const saved = await svc.setMyAvailability('maya', '2026-12-20');
+  assert.equal(saved.awayUntil, '2026-12-20');
+  const dash = await svc.getDashboard('ABC');
+  const packet = dash.packets[dash.clusters[0].id];
+  const maya = packet.contextHolders.find((h) => h.person === 'maya');
+  assert.equal(maya.awayUntil, '2026-12-20');
+
+  const cleared = await svc.setMyAvailability('maya', null);
+  assert.equal(cleared.awayUntil, null);
+  const dash2 = await svc.getDashboard('ABC');
+  const maya2 = dash2.packets[dash2.clusters[0].id].contextHolders.find((h) => h.person === 'maya');
+  assert.equal(maya2.awayUntil, undefined);
+});
+
 test('normalizeIssue: ADF text flattened, comment bodies dropped, authors kept', () => {
   const raw = {
     key: 'SUP-7',
