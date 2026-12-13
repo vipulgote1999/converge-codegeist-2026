@@ -106,6 +106,18 @@ Every adopted idea below is implemented from scratch in Converge's engine.
   runtime/app code paths change; the scorecard number is cited in the
   Devpost submission's testing evidence.
 
+## Cycle 7 adopted (2026-12-13, v2.12.0) + TWG connector spike
+
+- **TWG connector spike** (`research/twg-connector-spike.md`): verified
+  against current docs — graph:connector module + 5-family SDK + mandatory
+  admin configuration. Verdict: defer post-hackathon (3–5 day build,
+  judge-admin friction), future shape sketched in the spike.
+- **Configurable stale threshold** (Context Radar settings concept, our
+  implementation): per-project `staleDays` ∈ {7, 14, 30} stored in KVS,
+  default 14; dashboard select persists via a permission-checked resolver;
+  engine takes the threshold as a parameter (was hard-coded >14). Sweep
+  and dashboard share the same setting.
+
 ## Explicitly not adopted (recorded for later cycles)
 
 - Decision registry / TWG connector publishing (Precedent's core) — heavy,
