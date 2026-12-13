@@ -1,39 +1,164 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import ClusterInbox from './components/ClusterInbox.jsx';
+import PacketView from './components/PacketView.jsx';
+import SampleBanner from './components/SampleBanner.jsx';
 
-// Local-dev stand-in: outside Jira the Forge bridge rejects, so we fall back
-// to sample mode. On a real site getContext() tells us panel vs global page.
-async function detectMode() {
-  try {
-    const { getContext } = await import('@forge/bridge');
-    const ctx = await getContext();
-    return ctx?.extension?.type || 'unknown';
-  } catch {
-    return 'local-dev';
+// Local-dev path: run the REAL engine in-browser against the sample workspace
+// (same pattern Keystone proved). Imports reach the repo engine via fs.allow.
+let localEngine = null;
+async function loadLocalEngine() {
+  if (!localEngine) {
+    const [sample, cluster, rank, packet] = await Promise.all([
+      import('../../../src/engine/sample.js'),
+      import('../../../src/engine/cluster.js'),
+      import('../../../src/engine/rank.js'),
+      import('../../../src/engine/packet.js'),
+    ]);
+    localEngine = { sample, cluster, rank, packet };
   }
+  return localEngine;
+}
+
+function computeLocal() {
+  return loadLocalEngine().then(({ sample, cluster, rank, packet }) => {
+    const ws = sample.getSampleWorkspace();
+    const items = ws.requests.concat(ws.bugs);
+    const products = {};
+    const clusters = cluster.clusterRequests(ws.requests, ws.bugs);
+    const changes = ws.changes;
+    for (const c of clusters) {
+      const bug = ws.bugs.find((b) => b.key === c.matchedBugKey) || null;
+      products[c.id] = packet.buildPacket({
+        cluster: c,
+        bug,
+        suspects: rank.rankSuspects(c, changes),
+        links: ws.links,
+        requests: ws.requests,
+      });
+    }
+    void items;
+    return { clusters, packets: products, source: 'sample' };
+  });
 }
 
 export default function App() {
   const [mode, setMode] = useState('loading');
-  const [ping, setPing] = useState(null);
+  const [data, setData] = useState(null);
+  const [selectedId, setSelectedId] = useState(null);
+  const [panelCluster, setPanelCluster] = useState(null);
+  const [panelPacket, setPanelPacket] = useState(null);
+  const [confirming, setConfirming] = useState(false);
+  const [escalateResult, setEscalateResult] = useState(null);
+  const [error, setError] = useState(null);
+
+  const applyData = useCallback((d) => {
+    setData(d);
+    setSelectedId(d.clusters?.[0]?.id || null);
+    setEscalateResult(null);
+    setConfirming(false);
+  }, []);
 
   useEffect(() => {
     (async () => {
-      setMode(await detectMode());
       try {
-        const { invoke } = await import('@forge/bridge');
-        setPing(await invoke('ping'));
+        const bridge = await import('@forge/bridge');
+        const ctx = await bridge.getContext();
+        const extType = ctx?.extension?.type || '';
+        if (extType.includes('issuePanel')) {
+          const issueKey =
+            ctx.extension.issue?.key || ctx.extension.issueKey || ctx.context?.issueKey;
+          const panel = await bridge.invoke('getIssuePanel', { issueKey });
+          setMode('panel');
+          setPanelCluster(panel.cluster);
+          setPanelPacket(panel.packet);
+          setData({ source: panel.source, clusters: panel.cluster ? [panel.cluster] : [], packets: panel.cluster ? { [panel.cluster.id]: panel.packet } : {} });
+          setSelectedId(panel.cluster?.id || null);
+          return;
+        }
+        setMode('site');
+        applyData(await bridge.invoke('getDashboard', { projectKey: 'sample' }));
       } catch {
-        setPing({ ok: true, local: true });
+        setMode('local-dev');
+        try {
+          applyData(await computeLocal());
+        } catch (e) {
+          setError(String(e?.message || e));
+        }
       }
     })();
-  }, []);
+  }, [applyData]);
+
+  const switchProject = useCallback(
+    async (projectKey) => {
+      try {
+        const bridge = await import('@forge/bridge');
+        applyData(await bridge.invoke('getDashboard', { projectKey }));
+      } catch (e) {
+        setError(`Live analysis unavailable: ${e?.message || e}`);
+      }
+    },
+    [applyData],
+  );
+
+  const doEscalate = useCallback(async () => {
+    const cluster = data?.clusters?.find((c) => c.id === selectedId);
+    if (!cluster) return;
+    if (mode === 'local-dev') {
+      setEscalateResult({
+        sample: true,
+        bugKey: cluster.matchedBugKey || 'ENG-214',
+        linkedRequests: cluster.requestKeys,
+      });
+      return;
+    }
+    try {
+      const bridge = await import('@forge/bridge');
+      const res = await bridge.invoke('escalate', {
+        requestKey: cluster.requestKeys[0],
+        bugKey: cluster.matchedBugKey || undefined,
+        projectKey: data.source === 'sample' ? 'sample' : undefined,
+      });
+      setEscalateResult(res);
+    } catch (e) {
+      setError(`Escalation failed: ${e?.message || e}`);
+    }
+  }, [data, mode, selectedId]);
+
+  if (mode === 'loading') return <main style={{ padding: 16 }}>Loading Baton…</main>;
+  if (error && !data) return <main style={{ padding: 16 }}><p>{error}</p></main>;
+
+  const selected =
+    data?.clusters?.find((c) => c.id === selectedId) ||
+    panelCluster ||
+    data?.clusters?.[0];
+  const packet = selected ? data?.packets?.[selected.id] || panelPacket : null;
 
   return (
-    <main style={{ fontFamily: 'system-ui', padding: 16 }}>
-      <h2>Baton</h2>
-      <p>Mode: {mode}</p>
-      <p>Resolver: {ping ? JSON.stringify(ping) : '…'}</p>
-      <p>Support escalations that arrive engineering-ready.</p>
+    <main
+      style={{
+        fontFamily: 'system-ui, sans-serif', padding: 16,
+        color: 'var(--ds-text, #172b4d)',
+        background: 'var(--ds-background-neutral, #fff)',
+      }}
+    >
+      <h2 style={{ marginTop: 0 }}>Baton — escalation bridge</h2>
+      {mode === 'panel' && (
+        <p style={{ color: '#626f86', fontSize: 13 }}>Issue panel · mode: {mode}</p>
+      )}
+      <SampleBanner source={data?.source} onSwitch={switchProject} />
+      {error && <p style={{ color: '#ae2e24' }}>{error}</p>}
+
+      {mode !== 'panel' && (
+        <ClusterInbox clusters={data?.clusters} selectedId={selectedId} onSelect={setSelectedId} />
+      )}
+      <PacketView
+        packet={packet}
+        cluster={selected}
+        onEscalate={doEscalate}
+        escalateResult={escalateResult}
+        confirming={confirming}
+        setConfirming={setConfirming}
+      />
     </main>
   );
 }
