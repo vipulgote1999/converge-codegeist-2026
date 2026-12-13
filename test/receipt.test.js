@@ -51,7 +51,7 @@ test('digest: lists stale clusters + workload, handles empty inputs', () => {
     packets[c.id] = buildPacket({
       cluster: c,
       bug: ws.bugs.find((b) => b.key === c.matchedBugKey) || null,
-      suspects: [],
+      suspects: rankSuspects(c, ws.changes),
       links: ws.links,
       requests: ws.requests,
     });
@@ -65,6 +65,7 @@ test('digest: lists stale clusters + workload, handles empty inputs', () => {
   assert.ok(text.startsWith('Converge sweep digest'));
   assert.ok(text.includes('SUP-104'), 'stale password cluster listed');
   assert.ok(text.includes('maya: 1 cluster(s), 1 as bug assignee'));
+  assert.ok(text.includes('Suspect blast radius'), 'digest includes blast radius section');
   assert.ok(text.includes('Generated: 2026-12-13T10:00:00Z'));
   assert.ok(buildDigestText({}).includes('No stale clusters'));
 });
