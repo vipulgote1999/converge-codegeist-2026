@@ -17,9 +17,16 @@ function unionFindClusters(requests) {
     if (ra !== rb) parent[rb] = ra;
   };
   const sigs = requests.map(sigOf);
+  const sigSets = sigs.map((s) => new Set(s));
   for (let i = 0; i < requests.length; i += 1) {
     for (let j = i + 1; j < requests.length; j += 1) {
-      if (overlapCoefficient(sigs[i], sigs[j]) >= CLUSTER_THRESHOLD) union(i, j);
+      // Eval-driven precision fix (cycle 6): overlap ratio alone merges
+      // distinct symptoms sharing 2 generic words (e.g. "password reset
+      // email" into "account locked after password change"). Require at
+      // least 3 shared terms for a merge edge.
+      let shared = 0;
+      for (const t of sigSets[i]) if (sigSets[j].has(t)) shared += 1;
+      if (shared >= 3 && overlapCoefficient(sigs[i], sigs[j]) >= CLUSTER_THRESHOLD) union(i, j);
     }
   }
   const groups = new Map();
