@@ -21,7 +21,7 @@ modules:
       name: Search escalation clusters
       function: searchClustersFn
       actionVerb: GET
-      description: Search Converge escalation clusters (duplicate support requests grouped across orgs, each with a likely matching bug and confidence). Use for "what is escalating", "are these tickets the same?", "who else reported this?".
+      description: Search escalation clusters by symptom words, request/bug keys, or orgs. Ranked by term overlap; weak queries return nothing. Use for 'what is escalating' or 'who else reported this?'.
       inputs:
         query:
           title: Search query
