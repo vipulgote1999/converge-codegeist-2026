@@ -3,6 +3,7 @@ import ClusterInbox from './components/ClusterInbox.jsx';
 import WhatIfPanel from './components/WhatIfPanel.jsx';
 import evalBaseline from '../../../eval/baseline.json';
 import { buildDigestText, buildReleaseNotesText, verifyReceipt } from '../../../src/engine/receipt.js';
+import { releaseGate } from '../../../src/engine/outcome.js';
 import { blastRadius } from '../../../src/engine/blast.js';
 import PacketView from './components/PacketView.jsx';
 import SampleBanner from './components/SampleBanner.jsx';
@@ -462,6 +463,7 @@ export default function App() {
               staleDays: data?.staleDays ?? 14,
               generatedAt: data?.generatedAt || null,
               outcomes: data?.outcomes || [],
+              coverage: data?.coverage || {},
             })}
           />
         </details>
@@ -504,6 +506,14 @@ export default function App() {
       {mode !== 'panel' && data?.outcomes?.length > 0 && (
         <section style={{ margin: '16px 0' }}>
           <h3 style={{ marginBottom: 4 }}>Post-release outcome check</h3>
+          {(() => {
+            const gate = releaseGate(data.outcomes || [], data.coverage || {});
+            return (
+              <p style={{ fontSize: 14, marginTop: 0 }}>
+                <strong>Release gate: {gate.status.toUpperCase()}</strong> — {gate.detail}
+              </p>
+            );
+          })()}
           <ul style={{ fontSize: 14, marginTop: 0 }}>
             {data.outcomes.slice(0, 5).map((o) => (
               <li key={o.bugKey}>
