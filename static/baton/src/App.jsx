@@ -20,12 +20,12 @@ async function loadLocalEngine() {
   return localEngine;
 }
 
-function computeLocal() {
+function computeLocal(staleDays = 14) {
   return loadLocalEngine().then(({ sample, cluster, rank, packet }) => {
     const ws = sample.getSampleWorkspace();
     const items = ws.requests.concat(ws.bugs);
     const products = {};
-    const clusters = cluster.clusterRequests(ws.requests, ws.bugs, new Date().toISOString());
+    const clusters = cluster.clusterRequests(ws.requests, ws.bugs, new Date().toISOString(), staleDays);
     const changes = ws.changes;
     for (const c of clusters) {
       const bug = ws.bugs.find((b) => b.key === c.matchedBugKey) || null;
@@ -44,6 +44,7 @@ function computeLocal() {
       source: 'sample',
       coverage: { requests: ws.requests.length, bugs: ws.bugs.length, capped: false },
       generatedAt: new Date().toISOString(),
+      staleDays,
     };
   });
 }
@@ -55,6 +56,7 @@ export default function App() {
   const [panelCluster, setPanelCluster] = useState(null);
   const [panelPacket, setPanelPacket] = useState(null);
   const [currentProjectKey, setCurrentProjectKey] = useState('sample');
+  const [localStaleDays, setLocalStaleDays] = useState(14);
   const [confirming, setConfirming] = useState(false);
   const [escalateResult, setEscalateResult] = useState(null);
   const [error, setError] = useState(null);
@@ -95,6 +97,24 @@ export default function App() {
       }
     })();
   }, [applyData]);
+
+  const handleStaleChange = useCallback(
+    async (days) => {
+      if (mode === 'local-dev') {
+        setLocalStaleDays(days);
+        applyData(await computeLocal(days));
+        return;
+      }
+      try {
+        const bridge = await import('@forge/bridge');
+        await bridge.invoke('setStaleThreshold', { projectKey: currentProjectKey, staleDays: days });
+        applyData(await bridge.invoke('getDashboard', { projectKey: currentProjectKey }));
+      } catch (e) {
+        setError(`Could not save stale threshold: ${e?.message || e}`);
+      }
+    },
+    [applyData, currentProjectKey, mode],
+  );
 
   const switchProject = useCallback(
     async (projectKey) => {
@@ -185,6 +205,23 @@ export default function App() {
         <p style={{ color: '#626f86', fontSize: 13 }}>Issue panel · mode: {mode}</p>
       )}
       <SampleBanner source={data?.source} onSwitch={switchProject} />
+      {mode !== 'panel' && (
+        <p style={{ fontSize: 13, color: '#626f86' }}>
+          <label>
+            Stale after:{' '}
+            <select
+              aria-label="Stale threshold days"
+              value={data?.staleDays ?? localStaleDays}
+              onChange={(e) => handleStaleChange(Number(e.target.value))}
+            >
+              <option value={7}>7 days</option>
+              <option value={14}>14 days</option>
+              <option value={30}>30 days</option>
+            </select>
+          </label>{' '}
+          (clusters quiet longer than this get a stale signal + nudge)
+        </p>
+      )}
       {data?.twgStatus === 'unavailable' && (
         <p style={{ color: '#626f86', fontSize: 13 }}>
           Teamwork Graph context unavailable — your site admin may not have granted graph scopes yet.
