@@ -107,6 +107,9 @@
   sizes, reduced motion). UI badge `2.5.0+ae8353b`.
 - **v2.22.0 (competitor cycle 18, 2026-12-13):** panel-mode local simulation
   (`?panel=<KEY>`) + generated panel screenshot. UI badge `2.5.0+449e0d1`.
+- **v2.23.0 (competitor cycle 19, 2026-12-13):** post-release outcome
+  verification (verified/still-open/can't-check per fix-version bug).
+  UI badge `2.5.0+5ee1652`.
 
 ## For the team — production deploy checklist (Task 8, needs Atlassian login)
 
