@@ -16,7 +16,7 @@ const NOW = '2026-12-13T09:00:00Z';
 function sampleCase() {
   const ws = getSampleWorkspace();
   const expected = {
-    'SUP-101': 'ENG-214', 'SUP-102': 'ENG-214', 'SUP-103': 'ENG-214', 'SUP-104': 'ENG-190',
+    'SUP-101': 'ENG-214', 'SUP-102': 'ENG-214', 'SUP-103': 'ENG-214', 'SUP-104': 'ENG-190', 'SUP-105': 'ENG-180',
   };
   return {
     name: 'sample-workspace',
