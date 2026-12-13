@@ -12,7 +12,8 @@
     "build:ui": "npm --prefix static/baton run build",
     "dev:ui": "npm --prefix static/baton run dev",
     "test:e2e": "node test/e2e/playwright-smoke.mjs",
-    "eval": "node eval/clustering-eval.mjs"
+    "eval": "node eval/clustering-eval.mjs",
+    "preflight": "node scripts/preflight.mjs"
   },
   "dependencies": {
     "@forge/api": "latest",
