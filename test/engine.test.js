@@ -7,6 +7,7 @@ import { buildPacket } from '../src/engine/packet.js';
 import { simulateAbsence, collectPeople, collectPeopleWithLoad } from '../src/engine/whatif.js';
 import { blastRadius } from '../src/engine/blast.js';
 import { escalationReadiness } from '../src/engine/readiness.js';
+import { decisionImpact } from '../src/engine/drift.js';
 import { verifyOutcomes, releaseGate } from '../src/engine/outcome.js';
 
 const requests = [
@@ -241,6 +242,25 @@ test('readiness: strong clean scores high, penalties clamp, no-bug baseline', ()
   );
   assert.equal(noBug.score, 20);
   assert.ok(noBug.reasons.some((r) => r.includes('no existing bug')));
+});
+
+test('decisionImpact: groups drift by ref with clusters and bugs, sorted by blast', () => {
+  const clusters = [
+    { id: 'c-1', requestKeys: ['R-1'], matchedBugKey: 'B-1' },
+    { id: 'c-2', requestKeys: ['R-2'], matchedBugKey: 'B-2' },
+    { id: 'c-3', requestKeys: ['R-3'], matchedBugKey: null },
+  ];
+  const packets = {
+    'c-1': { driftSignals: [{ ref: 'CONF-1', detail: 'contradicts rollback' }] },
+    'c-2': { driftSignals: [{ ref: 'CONF-1', detail: 'superseded guidance' }, { ref: 'CONF-9', detail: 'stale assumption' }] },
+    'c-3': { driftSignals: [] },
+  };
+  const idx = decisionImpact(clusters, packets);
+  assert.equal(idx.length, 2);
+  assert.equal(idx[0].ref, 'CONF-1');
+  assert.equal(idx[0].clusterIds.length, 2);
+  assert.deepEqual(idx[0].bugKeys, ['B-1', 'B-2']);
+  assert.equal(idx[1].ref, 'CONF-9');
 });
 
 test('packet: chain carries evidence at every hop; drift + holders present', () => {
