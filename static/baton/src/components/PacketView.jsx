@@ -46,14 +46,14 @@ export default function PacketView({ packet, cluster, onEscalate, escalateResult
       )}
 
       {!escalateResult && !confirming && (
-        <button type="button" onClick={() => setConfirming(true)} style={{ padding: '6px 12px' }}>
+        <button id="baton-escalate" type="button" onClick={() => setConfirming(true)} style={{ padding: '6px 12px' }}>
           Escalate — link {cluster.requestKeys.join(', ')}
           {cluster.matchedBugKey ? ` to ${cluster.matchedBugKey}` : ''}
         </button>
       )}
       {confirming && !escalateResult && (
         <span>
-          <button type="button" onClick={onEscalate} style={{ padding: '6px 12px' }}>
+          <button id="baton-confirm-escalate" type="button" onClick={onEscalate} style={{ padding: '6px 12px' }}>
             Confirm escalation
           </button>{' '}
           <button type="button" onClick={() => setConfirming(false)} style={{ padding: '6px 12px' }}>
