@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { simulateAbsence, collectPeopleWithLoad } from '../../../../src/engine/whatif.js';
+import { simulateAbsenceRisk } from '../../../../src/engine/montecarlo.js';
 
 export default function WhatIfPanel({ clusters, packets, initialAway = [] }) {
   const [selected, setSelected] = useState(() => [...initialAway]);
@@ -8,6 +9,7 @@ export default function WhatIfPanel({ clusters, packets, initialAway = [] }) {
     () => simulateAbsence(clusters || [], packets || {}, selected),
     [clusters, packets, selected],
   );
+  const mc = useMemo(() => simulateAbsenceRisk(clusters || [], packets || {}), [clusters, packets]);
 
   if (!people.length) return null;
 
@@ -53,6 +55,25 @@ export default function WhatIfPanel({ clusters, packets, initialAway = [] }) {
           ⚠ <strong>{a.matchedBugKey}</strong> ({a.severity}) — {a.reason} · requests {a.requestKeys.join(', ')}
         </p>
       ))}
+      {mc.some((r) => r.fullRisk > 0) && (
+        <div style={{ marginTop: 12 }}>
+          <h4 style={{ marginBottom: 2 }}>Monte Carlo rehearsal</h4>
+          <p style={{ color: '#626f86', fontSize: 13, marginTop: 0 }}>
+            Seeded simulation (seed 42, 1000 runs): each holder independently unavailable with p=0.20.
+          </p>
+          <ul style={{ fontSize: 14, marginTop: 0 }}>
+            {mc
+              .filter((r) => r.fullRisk > 0)
+              .slice(0, 5)
+              .map((r) => (
+                <li key={r.clusterId}>
+                  <strong>{r.matchedBugKey || r.clusterId}</strong>: {Math.round(r.fullRisk * 100)}% full-loss risk (
+                  {Math.round(r.anyRisk * 100)}% any impact)
+                </li>
+              ))}
+          </ul>
+        </div>
+      )}
     </section>
   );
 }
