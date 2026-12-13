@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react';
-import { simulateAbsence, collectPeople } from '../../../../src/engine/whatif.js';
+import { simulateAbsence, collectPeopleWithLoad } from '../../../../src/engine/whatif.js';
 
 export default function WhatIfPanel({ clusters, packets }) {
   const [selected, setSelected] = useState([]);
-  const people = useMemo(() => collectPeople(packets || {}), [packets]);
+  const people = useMemo(() => collectPeopleWithLoad(packets || {}), [packets]);
   const result = useMemo(
     () => simulateAbsence(clusters || [], packets || {}, selected),
     [clusters, packets, selected],
@@ -21,7 +21,7 @@ export default function WhatIfPanel({ clusters, packets }) {
         Toggle people as unavailable to see which clusters lose their knowledge holders.
       </p>
       <div>
-        {people.map((person) => {
+        {people.map(({ person, clusterCount }) => {
           const active = selected.includes(person);
           return (
             <button
@@ -37,7 +37,7 @@ export default function WhatIfPanel({ clusters, packets }) {
                 fontWeight: active ? 700 : 400,
               }}
             >
-              {person}
+              {person} ({clusterCount} cluster{clusterCount === 1 ? '' : 's'})
             </button>
           );
         })}
