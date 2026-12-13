@@ -189,3 +189,12 @@ Codegeist 2026; Devpost gallery unpublished; 10,106 participants.
 R3-2 packet amendment. Fallback (only if a Task 8 rehearsal impossibility
 surfaces): Jira-only FollowThrough core — engine-first order keeps this alive
 through Task 2, after which Baton is committed.
+
+**Rename (2026-12-13, post-implementation):** "Baton" collides with at least
+three other Codegeist 2026 entries found via SearXNG (handoff-brief and
+agent-relay apps named Baton on Devpost/YouTube). Product renamed to
+**Converge** (no Codegeist-context collisions found for Converge/MergePoint/
+LinkSpan; tag `converge` = 8 chars fits `app.rovo`). Historical rounds above
+keep the working title Baton; all product-facing strings were renamed in
+atomic per-file commits and re-verified (22/22 unit tests, build, Playwright
+e2e PASS).
