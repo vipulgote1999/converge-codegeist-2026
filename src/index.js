@@ -56,6 +56,15 @@ resolver.define('setAgentWrites', async (req) => {
   return service.setAgentWrites(req.payload?.projectKey || 'sample', req.payload?.enabled);
 });
 
+resolver.define('setOutcomeException', async (req) => {
+  return service.setOutcomeException(
+    req.payload?.projectKey || 'sample',
+    req.payload?.bugKey,
+    req.payload?.until ?? null,
+    req.context?.accountId,
+  );
+});
+
 resolver.define('setMyAvailability', async (req) => {
   // accountId from trusted context only — payload can never set others' dates.
   return service.setMyAvailability(req.context?.accountId, req.payload?.until ?? null);
