@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import EvidenceReceipt from './EvidenceReceipt.jsx';
-import { buildReceiptText } from '../../../../src/engine/receipt.js';
+import { buildReceiptText, buildMarkdownReceipt } from '../../../../src/engine/receipt.js';
 
 export default function PacketView({ packet, cluster, onEscalate, escalateResult, confirming, setConfirming, onNudge, generatedAt }) {
   const [nudgeStage, setNudgeStage] = useState('idle');
@@ -8,7 +8,11 @@ export default function PacketView({ packet, cluster, onEscalate, escalateResult
   const [copied, setCopied] = useState(false);
   const receiptRef = useRef(null);
   const stale = cluster?.signals?.some((s) => s.type === 'stale-cluster');
-  const receiptText = buildReceiptText({ packet, cluster, generatedAt });
+  const [receiptFormat, setReceiptFormat] = useState('text');
+  const receiptText =
+    receiptFormat === 'markdown'
+      ? buildMarkdownReceipt({ packet, cluster, generatedAt })
+      : buildReceiptText({ packet, cluster, generatedAt });
   if (!packet || !cluster) return <p>Select a cluster to see its evidence packet.</p>;
   return (
     <div>
@@ -126,6 +130,27 @@ export default function PacketView({ packet, cluster, onEscalate, escalateResult
         <summary style={{ cursor: 'pointer', fontWeight: 600 }}>Copyable receipt (plain text)</summary>
         <p style={{ color: '#626f86', fontSize: 13 }}>
           The full packet as text — paste it into a ticket comment, chat, or handover note.
+        </p>
+        <p style={{ fontSize: 13 }}>
+          Format:{' '}
+          <button
+            id="receipt-format-text"
+            type="button"
+            aria-pressed={receiptFormat === 'text'}
+            onClick={() => setReceiptFormat('text')}
+            style={{ fontWeight: receiptFormat === 'text' ? 700 : 400 }}
+          >
+            Plain text
+          </button>{' '}
+          <button
+            id="receipt-format-markdown"
+            type="button"
+            aria-pressed={receiptFormat === 'markdown'}
+            onClick={() => setReceiptFormat('markdown')}
+            style={{ fontWeight: receiptFormat === 'markdown' ? 700 : 400 }}
+          >
+            Markdown (for coding agents)
+          </button>
         </p>
         <textarea
           ref={receiptRef}
