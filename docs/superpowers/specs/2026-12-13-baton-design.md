@@ -125,10 +125,58 @@ largest. In 9 days this is where schedules go to die.
 | R1-6 | Video/recording and install rehearsal typically get squeezed out | High | Day-7 freeze: recording + clean-site rehearsal scheduled *before* stretch work (see plan). |
 | R1-7 | Name "FollowThrough" collision/trademark unverified | Low | Working title only; final name check before Devpost submission. |
 
-## Review Round 2 (independent subagents) — PENDING
+## Review Round 2 (independent subagents, 2026-12-13)
 
-Three subagents on `opencode-go/deepseek-v4.1-flash` are running: (a) an
-independent 3-approaches generation + ranking, (b) Forge/TWG/agent/MCP
-verification against current docs, (c) rival-entry + incumbent scan. Their
-findings will be integrated here as Round 2 with accepted/rejected items and
-reasons, then the implementation plan is written against this revised spec.
+Subagents (model `opencode-go/deepseek-v4.1-flash`): (a) independent
+3-approaches generation, (b) Forge/TWG/agent/MCP verification against current
+docs. (c) Rival-entry scan still pending → Round 3 will fold it in before
+implementation lock. Round 2 findings:
+
+### Adjudication: controller's FollowThrough vs subagent's Baton
+
+| # | Finding | Effect on design |
+|---|---|---|
+| R2-1 | Subagent's independent #1 is **Baton** (support→engineering escalation bridge, Business Teams, 22/25): cluster duplicate customer requests, file/link an engineering-ready bug with evidence, sync status back. Its core runs on Jira/JSM REST — the exact proven pattern (Keystone) — while FollowThrough's core needs cross-product Confluence reads from a Jira-installed app, which the MCP/agent docs warn is scoped to the installed product's workspace without multi-product config. | **PIVOT: Baton becomes the core product.** FollowThrough survives as one evidence signal inside the packet (decision-drift: linked Confluence decision vs ticket state), sourced from links already on issues — no Confluence CQL search in v1. |
+| R2-2 | Baton's Bitbucket suspect-deploy signal needs Bitbucket Cloud API auth from Forge — unverified and historically friction-heavy (Keystone lists Bitbucket as future work). | Bitbucket API taken OUT of the critical path. Deploy proxy = Jira fixVersion/release dates + PR links already attached to issues. Bitbucket REST = stretch only. |
+| R2-3 | **Marketplace correction (supersedes brief):** listing review takes 5–10 business days *just to start*, AND apps submitted for listing **cannot be shared via installation link**. The Marketplace bonus is unreachable and actively harmful inside 9 days. | Marketplace bonus DROPPED entirely. Judges get the app via production deploy + Sharing install link. |
+| R2-4 | TWG curated queries verified: `jiraWorkItemGoals(id)`, `atlassianUserInTeams(userId)`, `atlassianUserGoalsAndProjects(userId)`; Relay edges, `first` ≤ 25, ARI ids. Scopes are per-object (`read:graph:issue:jira`, `read:graph:user:atlassian`, `read:graph:goal:atlassian`…) and **missing scopes silently omit data**. Object type is `JiraWorkItem`, not `JiraIssue`. | TWG used via curated queries only, fault-isolated, with an evidence-view debug note. No persisted Cypher in v1. Total scopes < 50. |
+| R2-5 | rovo:mcp external exposure is **disabled by default**; a site/org admin must enable tools per installation at Connected apps — judges doing this unprompted is unlikely. Rovo Studio custom agents can invoke tools without that toggle. `app.rovo` metadata (tag ≤8 chars, description ≤100, keywords ≤50 total) required from Jan 5, 2027. | Demo leads with UI + Rovo agent. MCP implemented (same actions, manifest-cheap) and shown in video as optional/admin-enabled. `app.rovo` added from day one. |
+| R2-6 | Judge install mechanics verified: deploy to **production** env (dev/staging get title suffixes), Distribution → Sharing (anyone with link), installer must be site admin, products selected in sharing constrain install sites. | Plan includes a clean-site rehearsal as a non-contributor admin (Task 8) — scheduled Dec 21, not Dec 22. |
+| R2-7 | Platform caps: 1 `jira:globalPage` per app, 10 resources, 150 modules, 200KB manifest; agent prompt via `resource:<key>;<path>` needs CLI ≥10.6.0; automation-triggered agents won't call CREATE/UPDATE/DELETE actions; 5MB/call action limit. | One shared Custom UI resource for panel+global page. Write actions invoked from UI/agent conversation with human confirmation, never from automation. |
+| R2-8 | Subagent steals adopted: Attest's evidence-receipt UI (every claim expands to its proving artifact) + cluster inbox queue; Premise's requirement↔artifact mapping becomes packet's symptom→path→deploy→issue chain. | Built into Baton surfaces (Tasks 2, 5). |
+
+### Revised final concept (supersedes "Picked design" above)
+
+**Baton — support escalations that arrive engineering-ready.**
+Category: **Apps for Business Teams** (support operations buyer; thinner pool
+than Software Teams, per subagent category-arbitrage analysis).
+Working name check still required before submission.
+
+- **User moment:** JSM agent on request → issue panel shows "3 similar
+  requests from 2 orgs; likely existing bug ENG-x (77%); suspect change:
+  release 2.14 / PR #812 linked from ENG-x" → one-click **Escalate**:
+  files/links the bug with an evidence packet, links the request cluster,
+  posts status back to every clustered request when the bug moves.
+- **Engine (pure, unit-tested):** signature extraction from request text →
+  BM25 + entity/org overlap + temporal clustering against open requests and
+  bugs → suspect-change ranking (path overlap × recency × baseline report
+  rate) → packet builder (symptom→artifact→decision chain, incl. the
+  FollowThrough drift signal from linked Confluence pages) → sync actions.
+- **Surfaces:** `jira:issuePanel` (works on JSM requests and Jira bugs —
+  one module, two audiences), one `jira:globalPage` cluster inbox,
+  `rovo:agent` (+ actions) for "what's escalating across orgs?",
+  `rovo:mcp` exposing the same actions. Sample workspace first-run.
+- **Demo arc (3 min):** 4 requests nobody connected → Escalate → evidence
+  packet → bug linked, requests synced → agent question answered →
+  "time-to-link 3s vs 40min".
+- **Bonus claim:** Rovo Agent (primary; visible without extra admin steps).
+  MCP implemented and shown optional. TWG curated-query enrichment included
+  only if verified on our site (fault-isolated). Marketplace: **dropped (R2-3)**.
+
+### Round 3 (scheduled, pre-implementation-lock)
+
+Fold in the rival-entry/incumbent scan when it returns: confirm no closer
+incumbent kills the Baton wedge, check name collisions, and re-score crowding
+by category. If Round 3 surfaces a blocker, the fallback concept is the
+original FollowThrough (Jira-only decision sources) — the engine-first task
+order in the plan keeps both alive through Task 2.
