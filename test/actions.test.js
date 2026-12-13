@@ -6,7 +6,9 @@ test('action searchClusters: sample dashboard search by org finds checkout clust
   const res = await searchClusters({ query: 'Globex', projectKey: 'sample' });
   assert.ok(res.notice.includes('DATA'));
   assert.ok(res.clusters.length >= 1);
-  assert.ok(res.clusters[0].requestKeys.includes('SUP-101'));
+  // Both Globex clusters match (SUP-101..103 and SUP-105); order between
+  // equal-score ties is by confidence, so assert presence not position.
+  assert.ok(res.clusters.some((c) => c.requestKeys.includes('SUP-101')));
 });
 
 test('action searchClusters: natural symptom words rank the right cluster first', async () => {
