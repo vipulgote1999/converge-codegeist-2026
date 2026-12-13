@@ -115,7 +115,7 @@ export function makeJiraClient(fetchAsUser) {
     },
     async addComment(issueKey, text) {
       // Text is labelled as app-generated data, never as instructions.
-      const body = `[Baton packet] ${text}`;
+      const body = `[Converge packet] ${text}`;
       return call(`/rest/api/3/issue/${encodeURIComponent(issueKey)}/comment`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
