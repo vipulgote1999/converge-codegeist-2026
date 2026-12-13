@@ -197,6 +197,20 @@ test('cluster: promise-at-risk when planned ship date slips past promise', () =>
   assert.equal(sig(mkBug(null)), undefined);
 });
 
+test('cluster: attentionScore orders promise-missed first regardless of org count', () => {
+  const now = '2026-12-13T09:00:00Z';
+  const reqs = [
+    { key: 'A-1', summary: 'Checkout payment timeout', description: 'payment timeout checkout', org: 'Acme', area: 'checkout', createdAt: '2026-12-10T09:00:00Z' },
+    { key: 'A-2', summary: 'Checkout fails payment timeout', description: 'checkout payment timeout', org: 'Globex', area: 'checkout', createdAt: '2026-12-10T10:00:00Z' },
+    { key: 'P-1', summary: 'Password reset email not arriving', description: 'reset mail missing account recovery', org: 'Acme', area: 'identity', duedate: '2026-12-01', status: 'Open', createdAt: '2026-11-20T09:00:00Z', updatedAt: '2026-11-20T09:00:00Z' },
+  ];
+  const clusters = clusterRequests(reqs, [], now);
+  assert.equal(clusters[0].requestKeys[0], 'P-1');
+  assert.equal(clusters[0].attentionScore, 90);
+  const clean = clusters.find((c) => c.requestKeys.includes('A-1'));
+  assert.equal(clean.attentionScore, 0);
+});
+
 test('packet: chain carries evidence at every hop; drift + holders present', () => {
   const clusters = clusterRequests(requests, bugs);
   const checkout = clusters.find((c) => c.requestKeys.includes('SUP-1'));
