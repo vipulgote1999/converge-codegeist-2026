@@ -150,6 +150,8 @@
   `2.5.0+1a9d493`.
 - **Cycle 43 (2026-12-13) — DEVELOPMENT ONLY:** holder overload flags
   (≥2 clusters) + verified ratio in outcome header. Dev badge `2.5.0+871b038`.
+- **Cycle 47 (2026-12-13) — DEVELOPMENT ONLY:** idempotent escalate writes
+  (effect keys; repeats return alreadyApplied, no duplicate comments).
 - **Cycle 42 (2026-12-13) — DEVELOPMENT ONLY:** outcome exceptions
   (time-boxed accepted gaps; gate blocks only on unexplained).
 - **Cycle 45 (2026-12-13) — DEVELOPMENT ONLY:** receipt freshness in
