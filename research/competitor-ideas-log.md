@@ -184,6 +184,14 @@ Every adopted idea below is implemented from scratch in Converge's engine.
   scheduled sweeps / nudge storage / settings — all adopted in cycles
   2/3/7. Corrected.
 
+## Cycle 14 adopted (2026-12-13, v2.18.0)
+
+- **Sweep trend history** (Keystone's trend-tracking roadmap concept, our
+  implementation): each daily sweep appends `{at, staleCount}` to a capped
+  7-entry per-project KVS history; the dashboard banner shows the trend
+  (`2 → 3 → 1`) so teams see whether stale work is growing or clearing,
+  not just today's snapshot.
+
 ## Explicitly not adopted (recorded for later cycles)
 
 - Decision registry / TWG connector publishing (Precedent's core) — heavy,
