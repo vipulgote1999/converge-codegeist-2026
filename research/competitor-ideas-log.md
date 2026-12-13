@@ -463,6 +463,18 @@ Every adopted idea below is implemented from scratch in Converge's engine.
   untrusted-wrapping overlaps our grounded-evidence/DATA-label design;
   no further build.
 
+## Cycle 41 adopted (2026-12-13, dev-env deploy) + Fault Line/GoldenSet reviewed
+
+- **Activity ledger** (Drift Ledger's evidence-ledger concept, our
+  streams): audit actions + outcome transitions + latest sweep merged
+  into one chronological trace on the dashboard. Pure builder in
+  `src/engine/ledger.js`; sources already collected by earlier cycles.
+- **Fault Line reviewed** (chaos-engineering drills): our what-if +
+  Monte Carlo (cycles 5/39) already cover failure rehearsal for
+  escalations; game-day drills are a different product. No build.
+- **Golden-Set reviewed**: KB-edit regression impact needs Confluence
+  content fetching (cross-product scope deferred with the connector).
+
 ## Explicitly not adopted (recorded for later cycles)
 
 - Decision registry / TWG connector publishing (Precedent's core) — heavy,
