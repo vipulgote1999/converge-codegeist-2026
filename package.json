@@ -8,7 +8,7 @@
     "node": ">=22"
   },
   "scripts": {
-    "test": "node --test test/engine.test.js test/sample.test.js test/service.test.js test/actions.test.js",
+    "test": "node --test test/engine.test.js test/sample.test.js test/service.test.js test/actions.test.js test/twg.test.js",
     "build:ui": "npm --prefix static/baton run build",
     "dev:ui": "npm --prefix static/baton run dev"
   },
