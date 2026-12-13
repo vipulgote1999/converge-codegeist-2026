@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildReceiptText, buildDigestText, buildMarkdownReceipt, receiptHash, buildReleaseNotesText } from '../src/engine/receipt.js';
+import { buildReceiptText, buildDigestText, buildMarkdownReceipt, receiptHash, buildReleaseNotesText, verifyReceipt } from '../src/engine/receipt.js';
 import { getSampleWorkspace } from '../src/engine/sample.js';
 import { clusterRequests } from '../src/engine/cluster.js';
 import { rankSuspects } from '../src/engine/rank.js';
@@ -116,6 +116,23 @@ test('release notes: groups by version with shipped/still-open/cant-check', () =
   assert.ok(text.includes("Can't verify yet:"));
   assert.ok(/Receipt-ID: #[0-9a-f]{8}$/.test(text.trim()));
   assert.ok(buildReleaseNotesText([]).includes('No fix-version outcomes'));
+});
+
+test('verifyReceipt: match for intact receipt, mismatch when tampered, no-id otherwise', () => {
+  const { packet, cluster } = samplePacket();
+  const text = buildReceiptText({ packet, cluster });
+  const ok = verifyReceipt(text);
+  assert.equal(ok.status, 'match');
+  assert.equal(ok.expectedId, ok.actualId);
+
+  const tampered = verifyReceipt(text.replace('SUP-101', 'SUP-999'));
+  assert.equal(tampered.status, 'mismatch');
+
+  assert.equal(verifyReceipt('just some text').status, 'no-id');
+  assert.equal(verifyReceipt('').status, 'no-id');
+
+  const md = buildMarkdownReceipt({ packet, cluster });
+  assert.equal(verifyReceipt(md).status, 'match');
 });
 
 test('receipt: null packet degrades gracefully', () => {
