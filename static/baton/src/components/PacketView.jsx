@@ -1,10 +1,14 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import EvidenceReceipt from './EvidenceReceipt.jsx';
+import { buildReceiptText } from '../../../../src/engine/receipt.js';
 
-export default function PacketView({ packet, cluster, onEscalate, escalateResult, confirming, setConfirming, onNudge }) {
+export default function PacketView({ packet, cluster, onEscalate, escalateResult, confirming, setConfirming, onNudge, generatedAt }) {
   const [nudgeStage, setNudgeStage] = useState('idle');
   const [nudgeResult, setNudgeResult] = useState(null);
+  const [copied, setCopied] = useState(false);
+  const receiptRef = useRef(null);
   const stale = cluster?.signals?.some((s) => s.type === 'stale-cluster');
+  const receiptText = buildReceiptText({ packet, cluster, generatedAt });
   if (!packet || !cluster) return <p>Select a cluster to see its evidence packet.</p>;
   return (
     <div>
@@ -111,6 +115,37 @@ export default function PacketView({ packet, cluster, onEscalate, escalateResult
             : `Nudge already sent recently — next allowed ${nudgeResult.nextAllowedAt || 'soon'}.`}
         </p>
       )}
+
+      <details style={{ marginTop: 16 }}>
+        <summary style={{ cursor: 'pointer', fontWeight: 600 }}>Copyable receipt (plain text)</summary>
+        <p style={{ color: '#626f86', fontSize: 13 }}>
+          The full packet as text — paste it into a ticket comment, chat, or handover note.
+        </p>
+        <textarea
+          ref={receiptRef}
+          readOnly
+          aria-label="Evidence receipt plain text"
+          value={receiptText}
+          rows={12}
+          onFocus={(e) => e.target.select()}
+          style={{ width: '100%', fontFamily: 'monospace', fontSize: 12, padding: 8 }}
+        />
+        <button
+          type="button"
+          style={{ padding: '6px 12px', marginTop: 6 }}
+          onClick={async () => {
+            try {
+              await navigator.clipboard.writeText(receiptText);
+              setCopied(true);
+            } catch {
+              receiptRef.current?.focus();
+              receiptRef.current?.select();
+            }
+          }}
+        >
+          {copied ? 'Copied ✓' : 'Copy receipt'}
+        </button>
+      </details>
     </div>
   );
 }
