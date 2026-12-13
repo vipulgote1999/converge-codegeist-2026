@@ -141,6 +141,9 @@
   `2.5.0+d4166df`.
 - **v2.31.0 (competitor cycle 28, 2026-12-13):** receipt verification box
   (paste receipt → recompute Receipt-ID). UI badge `2.5.0+df94517`.
+- **Cycle 34 (2026-12-13) — DEVELOPMENT ONLY:** outcome regression tracking
+  (sweep records verified→still-open transitions; dashboard section).
+  Dev badge `2.5.0+590c5c5`.
 - **Cycle 32 (2026-12-13) — DEVELOPMENT ONLY, production held at v2.31.0:**
   fail-closed release gate (BLOCKED/CLEAR/UNKNOWN from outcomes+coverage).
   Production deploy was refused by Forge pending a major-version approval
