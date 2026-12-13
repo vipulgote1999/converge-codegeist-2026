@@ -118,6 +118,10 @@ modules:
         - get-packet
         - create-escalation
         - nudge-assignee
+  scheduledTrigger:
+    - key: converge-daily-sweep
+      function: sweepFn
+      interval: day
   function:
     - key: resolver
       handler: index.handler
@@ -129,6 +133,9 @@ modules:
       handler: index.createEscalation
     - key: nudgeFn
       handler: index.nudgeAssignee
+    - key: sweepFn
+      handler: index.sweepStale
+      timeoutSeconds: 120
 resources:
   - key: main
     path: static/baton/build
