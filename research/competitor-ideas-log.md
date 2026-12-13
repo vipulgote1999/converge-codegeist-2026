@@ -411,6 +411,17 @@ Every adopted idea below is implemented from scratch in Converge's engine.
   min(60, idle days), due-soon 40) and the inbox sorts by it — the most
   urgent escalation is first instead of by org count.
 
+## Cycle 36 adopted (2026-12-13, dev-env deploy) + TwinContext reviewed
+
+- **Escalation readiness score** (FlightDeck's Ship Confidence 0–100
+  concept, our rules): packet-level score = match confidence adjusted by
+  signal penalties (weak −15, promise-missed −25, at-risk −15, drift
+  −10/signal capped −20, stale tier −5/−10/−20, due-soon −5), banded
+  Ready/Caution/Needs attention. Advisory only — never blocks escalate.
+- **TwinContext Vault reviewed** (Apache-2.0): FF1 format-preserving
+  PII sanitization for regulated MCP flows — not applicable to evidence
+  packets whose purpose is quoted evidence. No build.
+
 ## Explicitly not adopted (recorded for later cycles)
 
 - Decision registry / TWG connector publishing (Precedent's core) — heavy,
