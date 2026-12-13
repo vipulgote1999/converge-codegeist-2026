@@ -25,6 +25,25 @@ export function rotateBugTexts(cases) {
   });
 }
 
+/**
+ * Control mutation: rotate org labels among requests. Orgs are display-only
+ * in our engine, so metrics MUST stay green — a control that breaks means
+ * the harness is measuring noise, not signal (SpecFence principle).
+ */
+export function rotateOrgLabels(cases) {
+  return cases.map((c) => {
+    const copy = clone(c);
+    if (copy.requests.length > 1) {
+      const orgs = copy.requests.map((r) => r.org);
+      copy.requests = copy.requests.map((r, i) => ({
+        ...r,
+        org: orgs[(i + 1) % orgs.length],
+      }));
+    }
+    return copy;
+  });
+}
+
 /** Replace every request text with unique nonsense tokens (no overlaps). */
 export function scrambleRequestTexts(cases) {
   let n = 0;
