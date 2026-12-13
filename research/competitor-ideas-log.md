@@ -475,6 +475,14 @@ Every adopted idea below is implemented from scratch in Converge's engine.
 - **Golden-Set reviewed**: KB-edit regression impact needs Confluence
   content fetching (cross-product scope deferred with the connector).
 
+## Cycle 42 adopted (2026-12-13, dev-env deploy)
+
+- **Outcome exceptions** (AssureLoop's time-boxed accepted-gap concept,
+  our rules): a still-open outcome can carry an expiring exception
+  (`{until, note, by}` in KVS); the release gate then blocks only on
+  *unexplained* still-open items and reports explained count. Exceptions
+  expire by date comparison — no silent permanent acceptance.
+
 ## Explicitly not adopted (recorded for later cycles)
 
 - Decision registry / TWG connector publishing (Precedent's core) — heavy,
