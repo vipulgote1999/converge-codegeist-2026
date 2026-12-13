@@ -61,6 +61,12 @@ export default function PacketView({ packet, cluster, onEscalate, escalateResult
       )}
       {confirming && !escalateResult && (
         <span>
+          <p style={{ fontSize: 13 }}>
+            Preview: link {cluster.requestKeys.join(', ')} to{' '}
+            {cluster.matchedBugKey || 'a new bug'} and post on each:
+            “Linked to {cluster.matchedBugKey || 'the new bug'} as the same underlying issue (
+            {cluster.requestKeys.length} reports, orgs: {cluster.orgs?.join(', ') || 'n/a'}).”
+          </p>
           <button id="converge-confirm-escalate" type="button" onClick={onEscalate} style={{ padding: '6px 12px' }}>
             Confirm escalation
           </button>{' '}
