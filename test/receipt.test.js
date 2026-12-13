@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildReceiptText, buildDigestText } from '../src/engine/receipt.js';
+import { buildReceiptText, buildDigestText, buildMarkdownReceipt, receiptHash } from '../src/engine/receipt.js';
 import { getSampleWorkspace } from '../src/engine/sample.js';
 import { clusterRequests } from '../src/engine/cluster.js';
 import { rankSuspects } from '../src/engine/rank.js';
@@ -67,6 +67,29 @@ test('digest: lists stale clusters + workload, handles empty inputs', () => {
   assert.ok(text.includes('maya: 1 cluster(s), 1 as bug assignee'));
   assert.ok(text.includes('Generated: 2026-12-13T10:00:00Z'));
   assert.ok(buildDigestText({}).includes('No stale clusters'));
+});
+
+test('markdown receipt: structured headings + verdict + hash pin', () => {
+  const { packet, cluster } = samplePacket();
+  const md = buildMarkdownReceipt({ packet, cluster, generatedAt: '2026-12-13T10:00:00Z' });
+  assert.ok(md.startsWith('# Converge evidence packet'));
+  assert.ok(md.includes('## Evidence chain'));
+  assert.ok(md.includes('## Verdict'));
+  assert.ok(md.includes('**customer symptom → SUP-101**'));
+  assert.ok(/Receipt-ID: #[0-9a-f]{8}$/.test(md.trim()));
+});
+
+test('receipt hash: deterministic, content-sensitive, verifies its own body', () => {
+  assert.equal(receiptHash('abc'), receiptHash('abc'));
+  assert.notEqual(receiptHash('abc'), receiptHash('abd'));
+  const { packet, cluster } = samplePacket();
+  const text = buildReceiptText({ packet, cluster });
+  const cut = text.lastIndexOf('\nReceipt-ID: #');
+  const body = text.slice(0, cut);
+  const id = text.slice(cut + '\nReceipt-ID: #'.length);
+  assert.equal(receiptHash(body), id);
+  const digest = buildDigestText({ clusters: [cluster], packets: { [cluster.id]: packet } });
+  assert.ok(/Receipt-ID: #[0-9a-f]{8}$/.test(digest.trim()));
 });
 
 test('receipt: null packet degrades gracefully', () => {
