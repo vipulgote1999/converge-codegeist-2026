@@ -38,6 +38,21 @@ Every adopted idea below is implemented from scratch in Converge's engine.
    the packet's drift section is visible in the demo (Precedent's problem
    space, our link-based mechanism — no decision extraction/registry).
 
+## Cycle 2 adopted (2026-12-13, v2.7.0)
+
+- **Nudge with cooldown** (Context Radar concept, our implementation):
+  clusters carrying the `stale-cluster` signal (cycle 1) get a one-click
+  "Nudge assignee" action — UI button + Rovo/MCP action `nudge-assignee` —
+  that posts a status-request comment via the existing escalate write path,
+  rate-limited to once per 7 days per issue in Forge KVS. Confirmation-gated
+  like escalate; sample mode simulates without writes, same as escalate.
+  Nothing copied: their nudge template/storage/UI are theirs; ours reuses
+  Converge's service/client/confirmation machinery.
+- **Deferred with reason:** scheduled daily sweep (Precedent) needs a
+  project-config store + a day-cycle to verify on a live site; the nudge is
+  its actionable half and ships first. TWG write connector likewise deferred
+  (connector registration + worse failure modes than our read-only curation).
+
 ## Explicitly not adopted (recorded for later cycles)
 
 - Decision registry / TWG connector publishing (Precedent's core) — heavy,
