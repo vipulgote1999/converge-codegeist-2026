@@ -7,10 +7,13 @@ import { getSampleWorkspace } from './engine/sample.js';
 
 export const CACHE_TTL_MS = 6 * 60 * 60 * 1000;
 
-function isRequest(item) {
+function isBug(item) {
   const t = (item.issueType || '').toLowerCase();
-  return t.includes('request') || t === 'service request' || t === 'support';
+  return t.includes('bug') || t.includes('defect');
 }
+// Everything non-bug (Service Request, Task, Story, Support…) is clusterable
+// "request" material. Classifying by exclusion keeps live mode working on
+// plain Jira Software projects, not just JSM (found via sample-seed testing).
 
 function toChanges(bugs) {
   const seen = new Set();
@@ -32,12 +35,10 @@ function toChanges(bugs) {
 }
 
 function analyze(items, links = []) {
-  const requests = items.filter(isRequest);
-  const bugs = items.filter((i) => !isRequest(i));
-  // Fallback: if nothing classifies as a request (unusual project setup),
-  // treat every item as a clusterable request with no bug matching.
-  const clusterSource = requests.length ? requests : items;
-  const bugSource = requests.length ? bugs : [];
+  const bugs = items.filter(isBug);
+  const requests = items.filter((i) => !isBug(i));
+  const clusterSource = requests;
+  const bugSource = bugs;
   const clusters = clusterRequests(clusterSource, bugSource);
   const changes = toChanges(bugSource);
   const packets = {};
