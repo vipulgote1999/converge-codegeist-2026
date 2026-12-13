@@ -50,4 +50,51 @@ export const CASES = [
     ],
     truthClusters: [['PAYREQ-1', 'PAYREQ-2'], ['EXPREQ-1']],
   },
+  {
+    // Near-miss: both mention "payment" but are different symptoms/products.
+    name: 'billing-vs-checkout',
+    requests: [
+      { key: 'BILLREQ-1', summary: 'Invoice payment link expired', description: 'customer cannot pay invoice link expired payment', org: 'Acme', area: 'billing', expectedBug: 'BILL-9' },
+      { key: 'BILLREQ-2', summary: 'Payment link for invoice keeps expiring', description: 'invoice payment link expired customer billing', org: 'Globex', area: 'billing', expectedBug: 'BILL-9' },
+      { key: 'CHKREQ-1', summary: 'Checkout payment button does nothing', description: 'checkout pay button click payment page', org: 'Acme', area: 'checkout', expectedBug: 'CHK-4' },
+    ],
+    bugs: [
+      { key: 'BILL-9', summary: 'Invoice payment link expires too quickly', description: 'billing invoice payment link expired validity', area: 'billing', assignee: 'sam', commenters: [] },
+      { key: 'CHK-4', summary: 'Checkout pay button unresponsive', description: 'checkout payment button click handler', area: 'checkout', assignee: 'maya', commenters: [] },
+    ],
+    truthClusters: [['BILLREQ-1', 'BILLREQ-2'], ['CHKREQ-1']],
+  },
+  {
+    name: 'exact-duplicates',
+    requests: [
+      { key: 'DUP-1', summary: 'Login page returns 500 error', description: 'login page 500 error server crash', org: 'Acme', area: 'identity', expectedBug: 'LOGIN-1' },
+      { key: 'DUP-2', summary: 'Login page returns 500 error', description: 'login page 500 error server crash', org: 'Umbrella Health', area: 'identity', expectedBug: 'LOGIN-1' },
+    ],
+    bugs: [
+      { key: 'LOGIN-1', summary: 'Login page returns 500 error', description: 'login page server 500 error crash auth', area: 'identity', assignee: 'lee', commenters: [] },
+    ],
+    truthClusters: [['DUP-1', 'DUP-2']],
+  },
+  {
+    name: 'performance-near-miss',
+    requests: [
+      { key: 'PERFREQ-1', summary: 'Dashboard slow loading charts', description: 'dashboard charts slow loading performance widgets', org: 'Acme', area: 'dashboard', expectedBug: 'DASH-1' },
+      { key: 'APIREQ-1', summary: 'API slow responses timeout', description: 'api response timeout slow endpoints integration', org: 'Globex', area: 'api', expectedBug: 'API-2' },
+    ],
+    bugs: [
+      { key: 'DASH-1', summary: 'Dashboard charts slow to load', description: 'dashboard charts loading performance slow widgets', area: 'dashboard', assignee: 'sam', commenters: [] },
+      { key: 'API-2', summary: 'API responses slow and timing out', description: 'api slow timeout responses endpoints latency', area: 'api', assignee: 'kim', commenters: [] },
+    ],
+    truthClusters: [['PERFREQ-1'], ['APIREQ-1']],
+  },
+  {
+    name: 'weak-correct-match',
+    requests: [
+      { key: 'WEAKREQ-1', summary: 'Nightly finance reconciliation report generation failing', description: 'finance reconciliation report generation failing enterprise tenants region', org: 'Globex', area: 'finance', expectedBug: 'RPT-9' },
+    ],
+    bugs: [
+      { key: 'RPT-9', summary: 'Report generation slow', description: 'report generation performance slow nightly batch timeout queries database', area: 'reporting', assignee: 'sam', commenters: [] },
+    ],
+    truthClusters: [['WEAKREQ-1']],
+  },
 ];
