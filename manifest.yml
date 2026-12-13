@@ -1,26 +1,26 @@
-# Baton — Codegeist 2026. App id below is a placeholder:
+# Converge — Codegeist 2026. App id below is a placeholder:
 # `forge register` (Task 8, needs Atlassian login) rewrites it with the real ARI.
 modules:
   jira:issuePanel:
-    - key: baton-issue-panel
+    - key: converge-issue-panel
       resource: main
       resolver:
         function: resolver
       viewportSize: medium
-      title: Baton
+      title: Converge
   jira:globalPage:
-    - key: baton-global-page
+    - key: converge-global-page
       resource: main
       resolver:
         function: resolver
       layout: blank
-      title: Baton
+      title: Converge
   action:
     - key: search-clusters
       name: Search escalation clusters
       function: searchClustersFn
       actionVerb: GET
-      description: Search Baton escalation clusters (duplicate support requests grouped across orgs, each with a likely matching bug and confidence). Use for "what is escalating", "are these tickets the same?", "who else reported this?".
+      description: Search Converge escalation clusters (duplicate support requests grouped across orgs, each with a likely matching bug and confidence). Use for "what is escalating", "are these tickets the same?", "who else reported this?".
       inputs:
         query:
           title: Search query
@@ -75,15 +75,15 @@ modules:
           required: true
           description: "Must be true only after the user explicitly confirmed the described linkage."
   rovo:mcp:
-    - key: baton-mcp
-      name: Baton MCP
+    - key: converge-mcp
+      name: Converge MCP
       tools:
         - search-clusters
         - get-packet
         - create-escalation
   rovo:agent:
-    - key: baton-agent
-      name: Baton Escalation Assistant
+    - key: converge-agent
+      name: Converge Escalation Assistant
       description: Bridges support escalations to engineering with evidence-backed bug linkage
       prompt: resource:agent;prompt.txt
       conversationStarters:
@@ -113,7 +113,7 @@ app:
   runtime:
     name: nodejs22.x
   rovo:
-    tag: baton
+    tag: converge
     description: Clusters support escalations into evidence-backed engineering bugs
     keywords: [support, escalations, triage]
 permissions:
