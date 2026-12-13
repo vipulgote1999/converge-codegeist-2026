@@ -4,8 +4,10 @@
 // The app itself already defaults to an in-app sample workspace — this script
 // is only for testing against real project data.
 //
-// Usage (your standard Atlassian API token — NOT the Forge scoped token;
-// create one at https://id.atlassian.com/manage/api-tokens):
+// Easiest: fill the repo-root .env (gitignored; see .env.example) and run
+// `node scripts/seed-sample.mjs` — this file loads it automatically.
+// Or inline env (your standard Atlassian API token — NOT the Forge scoped
+// token; create one at https://id.atlassian.com/manage/api-tokens):
 //
 //   JIRA_BASE=https://agentstestingvipul.atlassian.net \
 //   JIRA_EMAIL=you@example.com \
@@ -17,23 +19,55 @@
 // used. Idempotent: seeded issues carry the label `converge-sample` and a
 // re-run skips creation unless you pass --force.
 import { getSampleWorkspace } from '../src/engine/sample.js';
-import { pathToFileURL } from 'node:url';
+import { pathToFileURL, fileURLToPath } from 'node:url';
+import { existsSync, readFileSync } from 'node:fs';
+import nodePath from 'node:path';
 
-const BASE = (process.env.JIRA_BASE || 'https://agentstestingvipul.atlassian.net').replace(/\/$/, '');
-const EMAIL = process.env.JIRA_EMAIL;
-const TOKEN = process.env.JIRA_API_TOKEN;
+// Mutable: populated in main() after .env load. Env presence is checked
+// inside main() so importing this module in tests has no side effects.
+let BASE = 'https://agentstestingvipul.atlassian.net';
+let EMAIL;
+let TOKEN;
 const FORCE = process.argv.includes('--force');
 
-// Env presence is checked inside main() so importing this module in tests
-// (sanitizeProjectKey) has no side effects.
+/** Minimal .env parser (KEY=VALUE lines, # comments, optional quotes). */
+export function parseDotEnv(text) {
+  const out = {};
+  for (const rawLine of String(text).split(/\r?\n/)) {
+    const line = rawLine.trim();
+    if (!line || line.startsWith('#')) continue;
+    const eq = line.indexOf('=');
+    if (eq === -1) continue;
+    const key = line.slice(0, eq).trim();
+    let value = line.slice(eq + 1).trim();
+    if (
+      (value.startsWith('"') && value.endsWith('"')) ||
+      (value.startsWith("'") && value.endsWith("'"))
+    ) {
+      value = value.slice(1, -1);
+    }
+    if (key) out[key] = value;
+  }
+  return out;
+}
 
-const auth = Buffer.from(`${EMAIL}:${TOKEN}`).toString('base64');
+/** Load repo-root .env into process.env without overriding real env vars. */
+export function loadDotEnvFile() {
+  const repoRoot = nodePath.resolve(nodePath.dirname(fileURLToPath(import.meta.url)), '..');
+  const envPath = nodePath.join(repoRoot, '.env');
+  if (!existsSync(envPath)) return false;
+  const parsed = parseDotEnv(readFileSync(envPath, 'utf8'));
+  for (const [k, v] of Object.entries(parsed)) {
+    if (!(k in process.env)) process.env[k] = v;
+  }
+  return true;
+}
 
 async function jira(pathname, init = {}) {
   const res = await fetch(`${BASE}${pathname}`, {
     ...init,
     headers: {
-      Authorization: `Basic ${auth}`,
+      Authorization: `Basic ${Buffer.from(`${EMAIL}:${TOKEN}`).toString('base64')}`,
       Accept: 'application/json',
       'Content-Type': 'application/json',
       ...(init.headers || {}),
@@ -125,6 +159,10 @@ async function alreadySeeded(projectKey) {
 }
 
 async function main() {
+  loadDotEnvFile();
+  BASE = (process.env.JIRA_BASE || BASE).replace(/\/$/, '');
+  EMAIL = process.env.JIRA_EMAIL;
+  TOKEN = process.env.JIRA_API_TOKEN;
   if (!EMAIL || !TOKEN) {
     throw new Error(
       'Missing JIRA_EMAIL and/or JIRA_API_TOKEN. Create a standard API token ' +
