@@ -174,6 +174,7 @@ try {
   }
   console.log('  ok - release notes draft lists shipped ENG-180 under v2.13.0');
   await expectVisible(page, page.getByText(/maya \(1 cluster\)/), 'what-if chip shows holder workload');
+  await expectVisible(page, page.getByText(/priya \(2 clusters\) · overloaded/), 'overloaded holder flagged on chip');
   // Threshold was raised to 30d above; restore 14d so the digest lists SUP-104.
   await page.locator('select[aria-label="Stale threshold days"]').selectOption('14');
   await page.waitForTimeout(800);
