@@ -1,5 +1,6 @@
 import { collectPeopleWithLoad } from './whatif.js';
 import { blastRadius } from './blast.js';
+import { releaseGate } from './outcome.js';
 
 /** djb2 fingerprint (8 hex chars) — pin a receipt to its exact content. */
 export function receiptHash(text) {
@@ -79,7 +80,7 @@ export function buildReceiptText({ packet, cluster, generatedAt = null } = {}) {
  * Dashboard-level sweep digest (cycle 9): stale clusters + holder workload
  * as one copyable text block for standups/handover notes.
  */
-export function buildDigestText({ clusters = [], packets = {}, sweep = null, staleDays = 14, generatedAt = null, outcomes = [] } = {}) {
+export function buildDigestText({ clusters = [], packets = {}, sweep = null, staleDays = 14, generatedAt = null, outcomes = [], coverage = {} } = {}) {
   const stale = clusters.filter((c) =>
     c.signals?.some((s) => ['stale-cluster', 'promise-missed', 'promise-at-risk'].includes(s.type)),
   );
@@ -114,6 +115,8 @@ export function buildDigestText({ clusters = [], packets = {}, sweep = null, sta
     for (const o of outcomes) {
       lines.push(`- ${o.bugKey} (${o.version || 'no version'}): ${o.verdict} — ${o.detail}`);
     }
+    const gate = releaseGate(outcomes, coverage);
+    lines.push(`Release gate: ${gate.status.toUpperCase()} — ${gate.detail}`);
   }
   const workload = collectPeopleWithLoad(packets);
   if (workload.length) {
