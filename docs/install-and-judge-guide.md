@@ -68,6 +68,10 @@
   (person chips → clusters losing holders, full/partial severity). UI badge
   `2.5.0+bc51994`. Still pending user visual verification of footer badge +
   sweep record on the live site (hard-refresh screenshot).
+- **v2.11.0 (competitor cycle 6, 2026-12-13):** offline clustering eval
+  scorecard (`npm run eval`, F1 1.000 / bug-match 8/8 on labelled cases)
+  which found + fixed a merge-precision flaw (≥3 shared terms required).
+  UI badge `2.5.0+b6b4ea5`.
 
 ## For the team — production deploy checklist (Task 8, needs Atlassian login)
 
