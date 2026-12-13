@@ -225,6 +225,30 @@ test('availability: self-only, validated, flags holders until date passes', asyn
   assert.equal(maya2.awayUntil, undefined);
 });
 
+test('sweep trend: history appends per run, caps at 7, surfaces on dashboard', async () => {
+  const items = [
+    { key: 'ABC-1', summary: 'Checkout payment timeout', description: 'payment timeout checkout', org: 'Acme', area: 'checkout', issueType: 'Task', createdAt: '2026-10-20T09:00:00Z', updatedAt: '2026-11-01T09:00:00Z', fixVersions: [] },
+  ];
+  const client = fakeClient({ items, projects: [{ key: 'ABC' }] });
+  const kvs = fakeKvs();
+  let t = Date.parse('2026-12-13T09:00:00Z');
+  const svc = createService({ jiraClient: client, kvs, now: () => t });
+
+  await svc.runStalenessSweep(); // stale (Nov 1 -> Dec 13 = 42d)
+  t = Date.parse('2026-12-14T09:00:00Z');
+  items.length = 0; // fresh items on second run: no stale clusters
+  items.push({ ...liveItems[0] });
+  await svc.runStalenessSweep();
+
+  const hist = kvs.map.get('baton:sweepHistory:ABC');
+  assert.equal(hist.length, 2);
+  assert.deepEqual(hist.map((h) => h.staleCount), [1, 0]);
+
+  const dash = await svc.getDashboard('ABC');
+  assert.deepEqual(dash.sweep.trend, [1, 0]);
+  assert.equal(dash.sweep.staleCount, 0);
+});
+
 test('normalizeIssue: ADF text flattened, comment bodies dropped, authors kept', () => {
   const raw = {
     key: 'SUP-7',
