@@ -30,8 +30,13 @@
 - **Production deploy v2.0.0 succeeded** (`forge deploy list` shows Success,
   2026-12-13T13:56:57Z); eligible for Runs on Atlassian.
 - Console: https://developer.atlassian.com/console/myapps/89de854b-aa06-4617-b863-e6d8944ae5bc/manage/distribution
+- **Installed** on `agentstestingvipul.atlassian.net` (Jira, production,
+  all scopes granted incl. TWG graph reads): `forge install list` shows
+  installation `f02ab215-…`, version 2, Up-to-date. App URL:
+  https://agentstestingvipul.atlassian.net/jira/apps/89de854b-aa06-4617-b863-e6d8944ae5bc/ff70e233-80ac-444a-bb1c-72c447bca511
 - Remaining: enable Distribution → Sharing (anyone with link, Jira) in the
-  console to mint the judge install link, then clean-site rehearsal.
+  console to mint the judge install link, then user visual rehearsal
+  (authenticated site UI can only be verified in the owner's browser).
 
 ## For the team — production deploy checklist (Task 8, needs Atlassian login)
 
