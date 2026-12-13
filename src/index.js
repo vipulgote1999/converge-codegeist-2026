@@ -19,6 +19,12 @@ const teamworkGraphFn = async (query, variables) => {
 };
 const service = createService({ jiraClient, kvs, teamworkGraphFn });
 
+// Scheduled triggers run WITHOUT a user context, so the sweep must read as
+// the app (asApp). Records it writes are keys-only; the dashboard still
+// permission-checks the project as the signed-in user before showing them.
+const appJiraClient = makeJiraClient((url, init) => api.asApp().requestJira(url, init), route);
+const appService = createService({ jiraClient: appJiraClient, kvs });
+
 const resolver = new Resolver();
 
 resolver.define('ping', () => ({ ok: true, app: 'converge' }));
@@ -99,6 +105,21 @@ export async function getPacket(payload = {}) {
     return { error: `No packet for cluster ${payload.clusterId}`, availableClusters: dash.clusters.map((c) => c.id) };
   }
   return { notice: DATA_NOTICE, packet: truncateStrings(packet) };
+}
+
+export async function sweepStale() {
+  try {
+    const result = await appService.runStalenessSweep();
+    console.log('[converge-sweep]', JSON.stringify(result));
+    return result;
+  } catch (e) {
+    const message = String(e?.message || e);
+    console.error('[converge-sweep] failed', message);
+    try {
+      if (kvs) await kvs.set('baton:sweep:error', { at: Date.now(), message: message.slice(0, 200) });
+    } catch { /* platform logs still carry the failure */ }
+    return { error: message };
+  }
 }
 
 export async function nudgeAssignee(payload = {}) {
