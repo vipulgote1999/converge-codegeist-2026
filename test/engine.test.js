@@ -6,7 +6,7 @@ import { rankSuspects } from '../src/engine/rank.js';
 import { buildPacket } from '../src/engine/packet.js';
 import { simulateAbsence, collectPeople, collectPeopleWithLoad } from '../src/engine/whatif.js';
 import { blastRadius } from '../src/engine/blast.js';
-import { verifyOutcomes } from '../src/engine/outcome.js';
+import { verifyOutcomes, releaseGate } from '../src/engine/outcome.js';
 
 const requests = [
   {
@@ -135,6 +135,19 @@ test('outcome: verified / still-open / cannot-check verdicts', () => {
   assert.equal(byKey['B-2'], 'still-open');
   assert.equal(byKey['B-3'], 'cannot-check');
   assert.equal(out[0].verdict, 'still-open'); // sorted worst-first
+});
+
+test('releaseGate: blocked on capped/still-open, unknown on unchecked, clear when verified', () => {
+  const verified = [{ bugKey: 'B-1', version: 'v1', verdict: 'verified' }];
+  const stillOpen = [{ bugKey: 'B-2', version: 'v2', verdict: 'still-open' }];
+  const unchecked = [{ bugKey: 'B-3', version: null, verdict: 'cannot-check' }];
+
+  assert.equal(releaseGate(verified, {}).status, 'clear');
+  assert.equal(releaseGate(stillOpen, {}).status, 'blocked');
+  assert.equal(releaseGate(verified, { capped: true }).status, 'blocked');
+  assert.equal(releaseGate(unchecked, {}).status, 'unknown');
+  assert.equal(releaseGate([], {}).status, 'unknown');
+  assert.equal(releaseGate([...verified, ...unchecked], {}).status, 'unknown');
 });
 
 test('cluster: promise-missed fires only for past duedate + not done', () => {
