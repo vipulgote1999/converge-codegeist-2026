@@ -93,6 +93,19 @@ test('live mode: plain Jira Task items cluster and match bugs (not just JSM requ
   assert.equal(cluster.matchedBugKey, 'ABC-9');
 });
 
+test('sample dashboard: coverage reported and suspect hop present via fixVersions', async () => {
+  const svc = createService({ jiraClient: fakeClient(), kvs: fakeKvs() });
+  const dash = await svc.getDashboard('sample');
+  assert.ok(dash.coverage.requests >= 4);
+  assert.ok(dash.coverage.bugs >= 2);
+  assert.equal(dash.coverage.capped, false);
+  const main = dash.clusters.find((c) => c.requestKeys.includes('SUP-101'));
+  assert.ok(main.matchQuality === 'strong' || main.matchQuality === 'weak');
+  const packet = dash.packets[main.id];
+  assert.ok(packet.chain.some((h) => h.to === 'v2.14.0'), JSON.stringify(packet.chain));
+  assert.ok(packet.driftSignals.some((d) => d.ref === 'CONF-88'));
+});
+
 test('normalizeIssue: ADF text flattened, comment bodies dropped, authors kept', () => {
   const raw = {
     key: 'SUP-7',
