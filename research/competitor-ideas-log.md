@@ -453,6 +453,16 @@ Every adopted idea below is implemented from scratch in Converge's engine.
   explainable ranking + partial-data honesty already match our
   confirm/audit/policy design; no further build.
 
+## Cycle 40 adopted (2026-12-13, dev-env deploy) + Incident Memory reviewed
+
+- **Handover checklist** (ShiftBridge's incoming-shift checklist concept,
+  our derivation): per packet, deterministic items (owner identified,
+  evidence chain complete, promise status, freshness, decision drift,
+  next step) with ok/watch/missing statuses — rendered in the packet and
+  the receipt. Incident Memory reviewed (MIT): citation-validator +
+  untrusted-wrapping overlaps our grounded-evidence/DATA-label design;
+  no further build.
+
 ## Explicitly not adopted (recorded for later cycles)
 
 - Decision registry / TWG connector publishing (Precedent's core) — heavy,
