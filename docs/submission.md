@@ -65,8 +65,9 @@ privilege scopes: `read:jira-work`, `read:jira-user`, `write:jira-work`,
 signed-in user (`requestJira asUser()`); a live permission check precedes
 any cached data; comment bodies are never stored. No egress, no API keys,
 no Forge LLM cost — the analysis engine is pure, deterministic, and unit
-tested (51 unit tests in-repo, plus an offline clustering eval scorecard —
-pairwise F1 1.000 and 8/8 bug matches on hand-labelled cases, `npm run eval`),
+tested (53 unit tests in-repo, plus an offline clustering eval scorecard —
+pairwise F1 1.000 and 14/14 bug matches on hand-labelled cases incl.
+adversarial near-misses, `npm run eval`),
 with the Rovo agent as the explanation layer.
 
 ## Judging walkthrough for reviewers (2 minutes)
