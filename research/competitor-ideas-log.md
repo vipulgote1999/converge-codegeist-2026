@@ -522,6 +522,16 @@ Every adopted idea below is implemented from scratch in Converge's engine.
   degrade. A harness that only detects damage but also breaks on
   harmless change is as untrustworthy as one that detects nothing.
 
+## Cycle 47 adopted (2026-12-13, dev-env deploy) + Patient Relay reviewed
+
+- **Idempotent escalate writes** (Ticket Conductor's effect-key concept —
+  theirs keys sha256(runId|stepId|kind|discriminator); ours keys
+  `escalate:<bugKey>:<sorted request keys>` in KVS): a repeat escalate for
+  the same cluster→bug returns `alreadyApplied` without re-posting
+  links/comments. Nudge already had cooldown dedup; escalate now has
+  effect dedup. Patient Context Relay reviewed (visit briefs as issue
+  properties) — our receipts cover the brief need; no build.
+
 ## Explicitly not adopted (recorded for later cycles)
 
 - Decision registry / TWG connector publishing (Precedent's core) — heavy,
