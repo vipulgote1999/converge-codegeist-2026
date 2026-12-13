@@ -110,6 +110,8 @@
 - **v2.23.0 (competitor cycle 19, 2026-12-13):** post-release outcome
   verification (verified/still-open/can't-check per fix-version bug).
   UI badge `2.5.0+5ee1652`.
+- **v2.24.0 (competitor cycle 20, 2026-12-13):** promise-missed signal
+  (overdue duedate + not done; nudge-eligible). UI badge `2.5.0+177ec7a`.
 
 ## For the team — production deploy checklist (Task 8, needs Atlassian login)
 
