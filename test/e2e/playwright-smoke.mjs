@@ -118,6 +118,12 @@ try {
     throw new Error(`FAILED expectation: receipt content (got: ${receiptVal.slice(0, 160)}…)`);
   }
   console.log('  ok - receipt text contains header + verdict');
+  await page.locator('#receipt-format-markdown').click();
+  const mdVal = await receiptBox.inputValue();
+  if (!mdVal.includes('## Evidence chain') || !mdVal.includes('Receipt-ID: #')) {
+    throw new Error(`FAILED expectation: markdown receipt (got: ${mdVal.slice(0, 160)}…)`);
+  }
+  console.log('  ok - markdown receipt format with hash pin');
 
   // Cycle 5: what-if absence simulation over sample holders.
   await page.locator('#whatif-person-maya').click();
