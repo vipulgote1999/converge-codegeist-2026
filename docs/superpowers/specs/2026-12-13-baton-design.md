@@ -173,10 +173,19 @@ Working name check still required before submission.
   MCP implemented and shown optional. TWG curated-query enrichment included
   only if verified on our site (fault-isolated). Marketplace: **dropped (R2-3)**.
 
-### Round 3 (scheduled, pre-implementation-lock)
+### Round 3 (rival census, 2026-12-13) — incorporated
 
-Fold in the rival-entry/incumbent scan when it returns: confirm no closer
-incumbent kills the Baton wedge, check name collisions, and re-score crowding
-by category. If Round 3 surfaces a blocker, the fallback concept is the
-original FollowThrough (Jira-only decision sources) — the engine-first task
-order in the plan keeps both alive through Task 2.
+Full evidence: `research/competitive-census.md`. ~750 GitHub repos match
+Codegeist 2026; Devpost gallery unpublished; 10,106 participants.
+
+| # | Finding | Effect |
+|---|---|---|
+| R3-1 | Triage (42/500), ship gates (87), decision memory (28 — five repos literally named "Precedent") are saturated. Onboarding has 1 entry; Business Teams claimed by only 7/750. | Baton stays, positioned explicitly as a *write-back workflow, not a score/radar* (the crowded genre is score-then-list; Baton files, links, and syncs). Business Teams category choice is validated by census, not just theory. |
+| R3-2 | Scan's recommended pivot (onboarding "truth brief" at first ticket, TWG-verified claims) targets the emptiest field but its proof obligation needs TWG decision/service-match coverage verified only for goals/teams (R2-4), plus Confluence/Bitbucket matching — highest-risk data path in the set. | Pivot rejected for v1; recorded as the post-hackathon roadmap direction. Cheap steal adopted: packet section "who knows this — and the specific question to ask them", derived from matched-bug assignees/commenters in the pure engine. |
+| R3-3 | Market incumbents don't block Baton: stale-content leaders are archiving tools with usability complaints; decision space ceiling is Atlassian Labs at 252 installs/3.33★. No incumbent does cross-org escalation clustering with write-back sync. | Wedge stands. Submission impact story cites the incumbent gaps (no rollback, stuck archival, useless decision summaries) as "why now". |
+| R3-4 | Name collision risk is real in this field (5× "Precedent"). | "Baton" name check (GitHub/Devpost/Marketplace search) becomes a Task 9 submission prerequisite; working title only until checked. |
+
+**Implementation lock:** Baton as revised in Round 2 + R3-1 positioning +
+R3-2 packet amendment. Fallback (only if a Task 8 rehearsal impossibility
+surfaces): Jira-only FollowThrough core — engine-first order keeps this alive
+through Task 2, after which Baton is committed.
