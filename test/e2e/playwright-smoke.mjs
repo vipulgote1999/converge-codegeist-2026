@@ -95,6 +95,13 @@ try {
 
   await expectVisible(page, page.getByText(/sweep=/), 'debug footer shows sweep status');
 
+  // Cycle 7: raising the stale threshold to 30d clears the stale signal.
+  await page.locator('select[aria-label="Stale threshold days"]').selectOption('30');
+  await page.waitForTimeout(800);
+  const nudgeAfter = await page.locator('#converge-nudge').count();
+  if (nudgeAfter !== 0) throw new Error(`FAILED expectation: nudge hidden at 30d threshold (count=${nudgeAfter})`);
+  console.log('  ok - 30d threshold clears stale nudge');
+
   // Cycle 4: copyable plain-text receipt.
   await page.locator('summary', { hasText: 'Copyable receipt' }).click();
   const receiptBox = page.locator('textarea[aria-label="Evidence receipt plain text"]');
