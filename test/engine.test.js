@@ -7,6 +7,7 @@ import { buildPacket } from '../src/engine/packet.js';
 import { simulateAbsence, collectPeople, collectPeopleWithLoad } from '../src/engine/whatif.js';
 import { blastRadius } from '../src/engine/blast.js';
 import { escalationReadiness } from '../src/engine/readiness.js';
+import { simulateAbsenceRisk } from '../src/engine/montecarlo.js';
 import { decisionImpact } from '../src/engine/drift.js';
 import { verifyOutcomes, releaseGate } from '../src/engine/outcome.js';
 
@@ -261,6 +262,31 @@ test('decisionImpact: groups drift by ref with clusters and bugs, sorted by blas
   assert.equal(idx[0].clusterIds.length, 2);
   assert.deepEqual(idx[0].bugKeys, ['B-1', 'B-2']);
   assert.equal(idx[1].ref, 'CONF-9');
+});
+
+test('montecarlo: seeded deterministic; single-holder risk >> three-holder', () => {
+  const clusters = [
+    { id: 'c-1', requestKeys: ['R-1'], matchedBugKey: 'B-1' },
+    { id: 'c-2', requestKeys: ['R-2'], matchedBugKey: 'B-2' },
+  ];
+  const packets = {
+    'c-1': { contextHolders: [{ person: 'solo', role: 'bug-assignee' }] },
+    'c-2': {
+      contextHolders: [
+        { person: 'a', role: 'bug-assignee' },
+        { person: 'b', role: 'bug-commenter' },
+        { person: 'c', role: 'bug-commenter' },
+      ],
+    },
+  };
+  const run1 = simulateAbsenceRisk(clusters, packets);
+  const run2 = simulateAbsenceRisk(clusters, packets);
+  assert.deepEqual(run1, run2);
+  const solo = run1.find((r) => r.clusterId === 'c-1');
+  const trio = run1.find((r) => r.clusterId === 'c-2');
+  assert.ok(solo.fullRisk > 0.1 && solo.fullRisk < 0.3, `solo ~p=0.2 got ${solo.fullRisk}`);
+  assert.ok(trio.fullRisk < 0.05, `trio ~p^3=0.008 got ${trio.fullRisk}`);
+  assert.equal(run1[0].clusterId, 'c-1', 'sorted by fullRisk desc');
 });
 
 test('packet: chain carries evidence at every hop; drift + holders present', () => {
