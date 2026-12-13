@@ -234,6 +234,7 @@ async function main() {
           ...(item.issueTypeName === 'Bug' && item.fixVersions?.length
             ? { fixVersions: item.fixVersions.map((v) => ({ name: v.ref })) }
             : {}),
+          ...(item.duedate ? { duedate: item.duedate } : {}),
         },
       }),
     });
