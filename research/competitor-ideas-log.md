@@ -53,6 +53,19 @@ Every adopted idea below is implemented from scratch in Converge's engine.
   its actionable half and ships first. TWG write connector likewise deferred
   (connector registration + worse failure modes than our read-only curation).
 
+## Cycle 3 adopted (2026-12-13, v2.8.0)
+
+- **Scheduled staleness sweep** (Precedent's daily-sweep concept, our
+  implementation): a `scheduledTrigger` (`interval: day`) runs with **app**
+  context (`asApp()` — scheduled triggers have no user), scans up to 5
+  projects, recomputes clusters via the same engine, and stores only
+  `{at, staleClusters[{id, requestKeys, matchedBugKey}]}` per project in
+  KVS. The dashboard (which first permission-checks the project *as the
+  user*) surfaces "Daily sweep: N stale clusters · last run …" when a fresh
+  record exists; the debug footer shows `sweep=` status. No issue text is
+  ever stored by the sweep. Duplicate invocations are harmless (overwrite).
+  Deferred TWG write connector remains deferred (registration risk).
+
 ## Explicitly not adopted (recorded for later cycles)
 
 - Decision registry / TWG connector publishing (Precedent's core) — heavy,
