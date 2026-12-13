@@ -15,18 +15,96 @@ modules:
         function: resolver
       layout: blank
       title: Baton
+  action:
+    - key: search-clusters
+      name: Search escalation clusters
+      function: searchClustersFn
+      actionVerb: GET
+      description: Search Baton escalation clusters (duplicate support requests grouped across orgs, each with a likely matching bug and confidence). Use for "what is escalating", "are these tickets the same?", "who else reported this?".
+      inputs:
+        query:
+          title: Search query
+          type: string
+          required: false
+          description: "Request key, bug key, or organisation name to filter by. Leave empty for all clusters."
+        projectKey:
+          title: Jira project key
+          type: string
+          required: false
+          description: "Jira project containing the requests. Use 'sample' for the demo workspace."
+    - key: get-packet
+      name: Get evidence packet
+      function: getPacketFn
+      actionVerb: GET
+      description: Fetch the full evidence packet for one cluster - symptom, evidence chain (request to bug to suspect change to linked pages), decision-drift signals, and who knows the area.
+      inputs:
+        clusterId:
+          title: Cluster ID
+          type: string
+          required: true
+          description: "Cluster ID returned by search-clusters."
+        projectKey:
+          title: Jira project key
+          type: string
+          required: false
+          description: "Jira project key, or 'sample' for the demo workspace."
+    - key: create-escalation
+      name: Create escalation linkage
+      function: createEscalationFn
+      actionVerb: CREATE
+      description: Link every request in a cluster to its matched engineering bug and post a status comment on each. WRITE action — only call after describing the exact linkage to the user and receiving an explicit yes, then pass confirmed=true.
+      inputs:
+        requestKey:
+          title: Leading request key
+          type: string
+          required: true
+          description: "Any request key in the cluster, e.g. SUP-101."
+        bugKey:
+          title: Bug key
+          type: string
+          required: false
+          description: "Bug to link to. Creates a new bug if omitted."
+        projectKey:
+          title: Jira project key
+          type: string
+          required: false
+          description: "Jira project key, or 'sample' for the demo workspace."
+        confirmed:
+          title: User confirmed
+          type: boolean
+          required: true
+          description: "Must be true only after the user explicitly confirmed the described linkage."
+  rovo:agent:
+    - key: baton-agent
+      name: Baton Escalation Assistant
+      description: Bridges support escalations to engineering with evidence-backed bug linkage
+      prompt: resource:agent;prompt.txt
+      conversationStarters:
+        - What is escalating across organisations right now?
+        - Are SUP-101 and SUP-102 the same underlying bug?
+        - Who knows the checkout area, and what should I ask them?
+      actions:
+        - search-clusters
+        - get-packet
+        - create-escalation
   function:
     - key: resolver
       handler: index.handler
+    - key: searchClustersFn
+      handler: index.searchClusters
+    - key: getPacketFn
+      handler: index.getPacket
+    - key: createEscalationFn
+      handler: index.createEscalation
 resources:
   - key: main
     path: static/baton/build
+  - key: agent
+    path: agent
 app:
   id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000
   runtime:
     name: nodejs22.x
-  # app.rovo metadata is added in Task 7 together with the rovo:mcp module
-  # (docs: required only when rovo:skill/rovo:mcp is defined; lint rejects it otherwise).
 permissions:
   scopes:
     - read:jira-work
