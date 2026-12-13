@@ -1,5 +1,5 @@
 // Pure clustering of support requests against each other and known bugs. No I/O.
-import { extractSignature, termSimilarity } from './signature.js';
+import { extractSignature, overlapCoefficient } from './signature.js';
 
 const CLUSTER_THRESHOLD = 0.3; // request↔request term jaccard
 const BUG_MATCH_THRESHOLD = 0.25; // cluster↔bug term jaccard
@@ -19,7 +19,7 @@ function unionFindClusters(requests) {
   const sigs = requests.map(sigOf);
   for (let i = 0; i < requests.length; i += 1) {
     for (let j = i + 1; j < requests.length; j += 1) {
-      if (termSimilarity(sigs[i], sigs[j]) >= CLUSTER_THRESHOLD) union(i, j);
+      if (overlapCoefficient(sigs[i], sigs[j]) >= CLUSTER_THRESHOLD) union(i, j);
     }
   }
   const groups = new Map();
@@ -37,7 +37,7 @@ function bestBugMatch(members, bugs) {
   let best = null;
   for (const bug of bugs) {
     const bugSig = sigOf(bug);
-    const sims = memberSigs.map((s) => termSimilarity(s, bugSig));
+    const sims = memberSigs.map((s) => overlapCoefficient(s, bugSig));
     const avg = sims.reduce((a, b) => a + b, 0) / sims.length;
     const memberArea = members[0]?.area;
     const areaBonus = memberArea && bug.area && memberArea === bug.area ? 0.15 : 0;

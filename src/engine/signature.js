@@ -24,6 +24,18 @@ export function extractSignature(text = '') {
   return { terms };
 }
 
+/** Overlap coefficient |A∩B| / min(|A|,|B|) — better than Jaccard for short
+ *  request texts of differing lengths (a 3-term core symptom in an 8-term
+ *  request should still match). */
+export function overlapCoefficient(aTerms = [], bTerms = []) {
+  const a = new Set(aTerms);
+  const b = new Set(bTerms);
+  if (a.size === 0 || b.size === 0) return 0;
+  let inter = 0;
+  for (const t of a) if (b.has(t)) inter += 1;
+  return inter / Math.min(a.size, b.size);
+}
+
 /** Jaccard similarity over term arrays (deterministic). */
 export function termSimilarity(aTerms = [], bTerms = []) {
   const a = new Set(aTerms);
