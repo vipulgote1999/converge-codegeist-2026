@@ -17,8 +17,8 @@
   },
   "bugMatch": {
     "accuracy": 1,
-    "correct": 14,
-    "total": 14,
+    "correct": 15,
+    "total": 15,
     "falseMatches": 0,
     "strongPrecision": 1,
     "weakPrecision": 1
