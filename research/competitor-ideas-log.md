@@ -422,6 +422,14 @@ Every adopted idea below is implemented from scratch in Converge's engine.
   PII sanitization for regulated MCP flows — not applicable to evidence
   packets whose purpose is quoted evidence. No build.
 
+## Cycle 37 adopted (2026-12-13, dev-env deploy)
+
+- **Decision impact index** (Archon-Deciso's decision-impact concept, our
+  data): drift signals across all packets grouped by decision ref —
+  `{ref, clusterIds, bugKeys, details}` sorted by blast count — shown as a
+  dashboard section and in the digest. Their registry/graph/gates verdict
+  taxonomy is theirs; ours reuses Converge packet drift only.
+
 ## Explicitly not adopted (recorded for later cycles)
 
 - Decision registry / TWG connector publishing (Precedent's core) — heavy,
