@@ -62,3 +62,21 @@ export function collectPeople(packetsByClusterId = {}) {
   }
   return [...people].sort();
 }
+
+/**
+ * Workload per holder (Context Radar grouping concept, our data):
+ * clusterCount = packets where the person is any holder;
+ * bugCount = packets where the person is the bug assignee.
+ */
+export function collectPeopleWithLoad(packetsByClusterId = {}) {
+  const byPerson = new Map();
+  for (const packet of Object.values(packetsByClusterId)) {
+    for (const h of packet?.contextHolders || []) {
+      const rec = byPerson.get(h.person) || { person: h.person, clusterCount: 0, bugCount: 0 };
+      rec.clusterCount += 1;
+      if (h.role === 'bug-assignee') rec.bugCount += 1;
+      byPerson.set(h.person, rec);
+    }
+  }
+  return [...byPerson.values()].sort((a, b) => b.clusterCount - a.clusterCount || a.person.localeCompare(b.person));
+}
