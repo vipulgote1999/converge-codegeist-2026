@@ -201,6 +201,21 @@ Every adopted idea below is implemented from scratch in Converge's engine.
   instead of substring misses on natural-language queries. Prompt rule 4
   (say nothing found, suggest dashboard) already covers the empty case.
 
+## Cycle 16 adopted (2026-12-13, v2.20.0) + Tripwire reviewed
+
+- **Tripwire reviewed** (github.com/sohaibzahid197/tripwire, MIT):
+  assumption verdicts (Holds / No longer holds / Can't check), hourly
+  checks, one deduped Revisit item per at-risk decision. Assessment: our
+  drift signals, coverage disclosure, match-quality labels, sweep, and
+  escalate-onto-matched-bug already cover the transferable parts for
+  escalation clusters; a Confluence decision-card surface would be a
+  second product. No build from Tripwire this cycle.
+- **Suspect blast radius** (census ShipGuard concept — release-gate/blast
+  entries; our derivation): group clusters by their packet's top suspect
+  (`verifiedStamp.against`) so one change's total exposure (clusters +
+  requests) is visible at a glance. Pure engine fn + dashboard section +
+  digest line. v1 definition is top-suspect only (documented in UI copy).
+
 ## Explicitly not adopted (recorded for later cycles)
 
 - Decision registry / TWG connector publishing (Precedent's core) — heavy,
