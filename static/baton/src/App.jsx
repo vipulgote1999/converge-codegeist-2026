@@ -12,19 +12,20 @@ import SampleBanner from './components/SampleBanner.jsx';
 let localEngine = null;
 async function loadLocalEngine() {
   if (!localEngine) {
-    const [sample, cluster, rank, packet] = await Promise.all([
+    const [sample, cluster, rank, packet, outcome] = await Promise.all([
       import('../../../src/engine/sample.js'),
       import('../../../src/engine/cluster.js'),
       import('../../../src/engine/rank.js'),
       import('../../../src/engine/packet.js'),
+      import('../../../src/engine/outcome.js'),
     ]);
-    localEngine = { sample, cluster, rank, packet };
+    localEngine = { sample, cluster, rank, packet, outcome };
   }
   return localEngine;
 }
 
 function computeLocal(staleDays = 14) {
-  return loadLocalEngine().then(({ sample, cluster, rank, packet }) => {
+  return loadLocalEngine().then(({ sample, cluster, rank, packet, outcome }) => {
     const ws = sample.getSampleWorkspace();
     const items = ws.requests.concat(ws.bugs);
     const products = {};
@@ -40,10 +41,11 @@ function computeLocal(staleDays = 14) {
         requests: ws.requests,
       });
     }
-    void items;
+    const itemsByKey = Object.fromEntries(items.map((i) => [i.key, i]));
     return {
       clusters,
       packets: products,
+      outcomes: outcome.verifyOutcomes(clusters, ws.bugs, itemsByKey),
       source: 'sample',
       coverage: { requests: ws.requests.length, bugs: ws.bugs.length, capped: false },
       generatedAt: new Date().toISOString(),
@@ -355,6 +357,7 @@ export default function App() {
               sweep: data?.sweep || null,
               staleDays: data?.staleDays ?? 14,
               generatedAt: data?.generatedAt || null,
+              outcomes: data?.outcomes || [],
             })}
           />
         </details>
@@ -389,6 +392,32 @@ export default function App() {
                 <strong>{b.ref}</strong> — {b.clusterCount} cluster{b.clusterCount === 1 ? '' : 's'},{' '}
                 {b.requestCount} request{b.requestCount === 1 ? '' : 's'}
                 {b.bugKeys.length ? ` · bugs ${b.bugKeys.join(', ')}` : ''}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {mode !== 'panel' && data?.outcomes?.length > 0 && (
+        <section style={{ margin: '16px 0' }}>
+          <h3 style={{ marginBottom: 4 }}>Post-release outcome check</h3>
+          <ul style={{ fontSize: 14, marginTop: 0 }}>
+            {data.outcomes.slice(0, 5).map((o) => (
+              <li key={o.bugKey}>
+                <strong>{o.bugKey}</strong> ({o.version || 'no version'}) —{' '}
+                <span
+                  style={{
+                    fontWeight: 700,
+                    color:
+                      o.verdict === 'verified'
+                        ? '#216e4e'
+                        : o.verdict === 'still-open'
+                          ? '#ae2e24'
+                          : '#974f00',
+                  }}
+                >
+                  {o.verdict}
+                </span>
+                : {o.detail}
               </li>
             ))}
           </ul>
