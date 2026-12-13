@@ -157,6 +157,7 @@ try {
   // phrase and is first in DOM order while its <details> is closed.
   await expectVisible(page, page.locator('h3', { hasText: 'Suspect blast radius' }), 'suspect blast radius section visible');
   await expectVisible(page, page.getByText(/Post-release outcome check/), 'outcome verification section visible');
+  await expectVisible(page, page.getByText(/Decisions implicated/), 'decision impact section visible');
   await expectVisible(page, page.locator('strong', { hasText: 'Release gate:' }), 'release gate blocked line visible (still-open outcomes)');
   await page.locator('summary', { hasText: 'Release notes draft' }).click();
   const rnBox = page.locator('textarea[aria-label="Release notes draft plain text"]');
