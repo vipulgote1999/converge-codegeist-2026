@@ -102,6 +102,7 @@ test('digest: outcomes section lists verdicts', () => {
   });
   assert.ok(text.includes('Post-release outcomes:'));
   assert.ok(text.includes('ENG-214 (v2.14.0): still-open'));
+  assert.ok(text.includes('Release gate: BLOCKED'));
 });
 
 test('release notes: groups by version with shipped/still-open/cant-check', () => {
