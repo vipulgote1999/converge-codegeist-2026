@@ -125,6 +125,9 @@
 - **v2.29.0 (UI polish cycle 26, 2026-12-13):** stat strip, severity-accented
   cards, timeline evidence chain, styled controls, dark-safe tokens.
   Lighthouse a11y re-verified 1.0. UI badge `2.5.0+888d230`.
+- **v2.30.0 (competitor cycle 27, 2026-12-13):** TWG scope-honesty tri-state
+  (ok/inconclusive/unavailable) in enrichment + UI copy. UI badge
+  `2.5.0+d4166df`.
 
 ## For the team — production deploy checklist (Task 8, needs Atlassian login)
 
