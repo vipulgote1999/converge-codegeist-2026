@@ -51,6 +51,7 @@ export function getSampleWorkspace() {
       status: 'In Progress',
       assignee: 'maya',
       commenters: ['omar', 'priya'],
+      fixVersions: [{ ref: 'v2.14.0', at: '2026-12-09T18:00:00Z' }],
       createdAt: '2026-12-10T13:00:00Z',
     },
     {
@@ -62,6 +63,7 @@ export function getSampleWorkspace() {
       status: 'Open',
       assignee: 'lee',
       commenters: [],
+      fixVersions: [{ ref: 'v2.13.2', at: '2026-12-05T18:00:00Z' }],
       createdAt: '2026-12-09T15:00:00Z',
     },
   ];
@@ -90,6 +92,13 @@ export function getSampleWorkspace() {
       title: 'Incident decision: roll back gateway retry if timeouts persist',
       evidence: 'Decided in incident channel: roll back PR-812 if payment timeouts persist past noon.',
       contradicts: false,
+    },
+    {
+      type: 'decision',
+      ref: 'CONF-88',
+      title: 'Decision: keep gateway retry enabled while investigating',
+      evidence: 'Later decision supersedes CONF-77 rollback guidance: keep PR-812 retry enabled until timeout rate is understood.',
+      contradicts: true,
     },
     {
       type: 'page',
