@@ -1,0 +1,35 @@
+# Baton — Codegeist 2026. App id below is a placeholder:
+# `forge register` (Task 8, needs Atlassian login) rewrites it with the real ARI.
+modules:
+  jira:issuePanel:
+    - key: baton-issue-panel
+      resource: main
+      resolver:
+        function: resolver
+      viewportSize: medium
+      title: Baton
+  jira:globalPage:
+    - key: baton-global-page
+      resource: main
+      resolver:
+        function: resolver
+      layout: blank
+      title: Baton
+  function:
+    - key: resolver
+      handler: index.handler
+resources:
+  - key: main
+    path: static/baton/build
+app:
+  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000
+  runtime:
+    name: nodejs22.x
+  # app.rovo metadata is added in Task 7 together with the rovo:mcp module
+  # (docs: required only when rovo:skill/rovo:mcp is defined; lint rejects it otherwise).
+permissions:
+  scopes:
+    - read:jira-work
+    - read:jira-user
+    - write:jira-work
+    - storage:app
